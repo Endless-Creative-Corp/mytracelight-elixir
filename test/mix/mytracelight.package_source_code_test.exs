@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.MyTraceLight.PackageSourceCodeTest do
+defmodule Mix.Tasks.Mytracelight.PackageSourceCodeTest do
   use MyTraceLight.Case, async: false
 
   import MyTraceLight.TestHelpers

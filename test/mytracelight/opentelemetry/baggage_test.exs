@@ -6,14 +6,14 @@ defmodule MyTraceLight.OpenTelemetry.BaggageTest do
   @moduletag skip: not MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?()
 
   describe "mytracelight_entries/1" do
-    test "takes the mytracelight- entries, keyed without the prefix" do
+    test "takes the sentry- entries, keyed without the prefix" do
       assert Baggage.mytracelight_entries(
                "sentry-trace_id=abc,sentry-sample_rate=0.25,other-vendor=x,sentry-sampled=true"
              ) == %{"trace_id" => "abc", "sample_rate" => "0.25", "sampled" => "true"}
     end
 
     test "tolerates whitespace around entries, keys and values" do
-      assert Baggage.mytracelight_entries(" sentry-trace_id = abc ,\tmytracelight-sample_rate\t=\t0.25\t") ==
+      assert Baggage.mytracelight_entries(" sentry-trace_id = abc ,\tsentry-sample_rate\t=\t0.25\t") ==
                %{"trace_id" => "abc", "sample_rate" => "0.25"}
     end
 
@@ -29,7 +29,7 @@ defmodule MyTraceLight.OpenTelemetry.BaggageTest do
     end
 
     test "drops entries whose key is empty or no UTF-8" do
-      assert Baggage.mytracelight_entries("sentry-trace_id=abc,mytracelight-=x," <> <<"sentry-", 255, "=x">>) ==
+      assert Baggage.mytracelight_entries("sentry-trace_id=abc,sentry-=x," <> <<"sentry-", 255, "=x">>) ==
                %{"trace_id" => "abc"}
     end
 
@@ -53,7 +53,7 @@ defmodule MyTraceLight.OpenTelemetry.BaggageTest do
     end
 
     test "has none past 64 entries of any vendor, the W3C Baggage count limit" do
-      entries = Enum.map(1..63, &"mytracelight-k#{&1}=v")
+      entries = Enum.map(1..63, &"sentry-k#{&1}=v")
 
       assert %{"trace_id" => "abc"} =
                Baggage.mytracelight_entries(Enum.join(["sentry-trace_id=abc" | entries], ","))
@@ -62,7 +62,7 @@ defmodule MyTraceLight.OpenTelemetry.BaggageTest do
                %{}
     end
 
-    test "has none without a header or without mytracelight- entries" do
+    test "has none without a header or without sentry- entries" do
       assert Baggage.mytracelight_entries(nil) == %{}
       assert Baggage.mytracelight_entries("") == %{}
       assert Baggage.mytracelight_entries("other-vendor=x") == %{}

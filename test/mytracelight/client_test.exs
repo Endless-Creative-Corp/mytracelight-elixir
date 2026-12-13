@@ -15,7 +15,7 @@ defmodule MyTraceLight.ClientTest do
       assert %{
                user: %{id: 1},
                exception: [%{type: "RuntimeError", value: "foo"}],
-               sdk: %{name: "mytracelight-elixir"}
+               sdk: %{name: "mytracelight.elixir"}
              } = Client.render_event(event)
     end
 

@@ -110,7 +110,7 @@ defmodule MyTraceLight.Integrations.Oban.CronTest do
     assert_mytracelight_report(check_in_body,
       check_in_id: id,
       status: "in_progress",
-      monitor_slug: "mytracelight-my-worker",
+      monitor_slug: "my-trace-light-my-worker",
       duration: nil,
       environment: "test",
       monitor_config: %{
@@ -157,7 +157,7 @@ defmodule MyTraceLight.Integrations.Oban.CronTest do
       assert_mytracelight_report(check_in_body,
         check_in_id: id,
         status: unquote(expected_status),
-        monitor_slug: "mytracelight-my-worker",
+        monitor_slug: "my-trace-light-my-worker",
         duration: 12.099,
         environment: "test",
         monitor_config: %{
@@ -279,7 +279,7 @@ defmodule MyTraceLight.Integrations.Oban.CronTest do
     assert_mytracelight_report(check_in_body,
       check_in_id: id,
       status: "error",
-      monitor_slug: "mytracelight-my-worker",
+      monitor_slug: "my-trace-light-my-worker",
       duration: 12.099,
       environment: "test",
       monitor_config: %{
@@ -342,7 +342,7 @@ defmodule MyTraceLight.Integrations.Oban.CronTest do
     })
 
     [check_in_body] = MyTraceLightTest.collect_mytracelight_check_ins(ref, 1)
-    assert_mytracelight_report(check_in_body, monitor_slug: "mytracelight-my-worker")
+    assert_mytracelight_report(check_in_body, monitor_slug: "my-trace-light-my-worker")
   end
 
   @tag attach_opts: [monitor_slug_generator: {__MODULE__, :custom_name_generator}]
@@ -360,7 +360,7 @@ defmodule MyTraceLight.Integrations.Oban.CronTest do
     })
 
     [check_in_body] = MyTraceLightTest.collect_mytracelight_check_ins(ref, 1)
-    assert_mytracelight_report(check_in_body, monitor_slug: "mytracelight-client-worker-my-client")
+    assert_mytracelight_report(check_in_body, monitor_slug: "my-trace-light-client-worker-my-client")
   end
 
   test "custom options overide job metadata", %{ref: ref} do
@@ -421,7 +421,7 @@ defmodule MyTraceLight.Integrations.Oban.CronTest do
 
             assert_mytracelight_report(check_in_body,
               status: "in_progress",
-              monitor_slug: "mytracelight-my-worker"
+              monitor_slug: "my-trace-light-my-worker"
             )
           end)
 
@@ -436,9 +436,9 @@ defmodule MyTraceLight.Integrations.Oban.CronTest do
 
   describe "when mytracelight_check_in_configuration/1 fails" do
     for {kind, worker, slug} <- [
-          {:raise, MyTraceLight.RaisingConfigWorker, "mytracelight-raising-config-worker"},
-          {:throw, MyTraceLight.ThrowingConfigWorker, "mytracelight-throwing-config-worker"},
-          {:exit, MyTraceLight.ExitingConfigWorker, "mytracelight-exiting-config-worker"}
+          {:raise, MyTraceLight.RaisingConfigWorker, "my-trace-light-raising-config-worker"},
+          {:throw, MyTraceLight.ThrowingConfigWorker, "my-trace-light-throwing-config-worker"},
+          {:exit, MyTraceLight.ExitingConfigWorker, "my-trace-light-exiting-config-worker"}
         ] do
       test "still reports the check-in with the SDK-derived options when it #{kind}s", %{ref: ref} do
         log =
@@ -581,7 +581,7 @@ defmodule MyTraceLight.Integrations.Oban.CronTest do
           |> MyTraceLightTest.collect_mytracelight_check_ins(2)
           |> Enum.map(& &1["monitor_slug"])
 
-        assert "mytracelight-later-worker" in slugs
+        assert "my-trace-light-later-worker" in slugs
       end
     end
 

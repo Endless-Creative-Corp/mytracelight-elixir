@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.MyTraceLight.InstallTest do
+defmodule Mix.Tasks.Mytracelight.InstallTest do
   use MyTraceLight.Case, async: false
 
   import Igniter.Test
@@ -40,7 +40,7 @@ defmodule Mix.Tasks.MyTraceLight.InstallTest do
   test "installation adds dependencies required by the current Elixir version", %{
     igniter: igniter
   } do
-    dependencies = Mix.Tasks.MyTraceLight.Install.info([], nil).adds_deps
+    dependencies = Mix.Tasks.Mytracelight.Install.info([], nil).adds_deps
 
     assert {:finch, "~> 0.21"} in dependencies
 

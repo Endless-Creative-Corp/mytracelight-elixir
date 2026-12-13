@@ -7,7 +7,7 @@ defmodule MyTraceLight.OpenTelemetry.DynamicSamplingContextTest do
   alias MyTraceLight.OpenTelemetry.SpanRecord
 
   describe "from_baggage/2" do
-    test "is the baggage's mytracelight- entries" do
+    test "is the baggage's sentry- entries" do
       assert DynamicSamplingContext.from_baggage("sentry-trace_id=abc,sentry-sampled=true", "abc") ==
                %{"trace_id" => "abc", "sampled" => "true"}
     end

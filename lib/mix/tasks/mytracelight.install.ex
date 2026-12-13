@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.MyTraceLight.Install.Docs do
+defmodule Mix.Tasks.Mytracelight.Install.Docs do
   @moduledoc false
 
   def short_doc do
@@ -32,7 +32,7 @@ defmodule Mix.Tasks.MyTraceLight.Install.Docs do
 end
 
 if Code.ensure_loaded?(Igniter) do
-  defmodule Mix.Tasks.MyTraceLight.Install do
+  defmodule Mix.Tasks.Mytracelight.Install do
     @shortdoc "#{__MODULE__.Docs.short_doc()}"
 
     @moduledoc __MODULE__.Docs.long_doc()
@@ -197,7 +197,7 @@ if Code.ensure_loaded?(Igniter) do
     end
   end
 else
-  defmodule Mix.Tasks.MyTraceLight.Install do
+  defmodule Mix.Tasks.Mytracelight.Install do
     @shortdoc "#{__MODULE__.Docs.short_doc()} | Install `igniter` to use"
 
     @moduledoc __MODULE__.Docs.long_doc()

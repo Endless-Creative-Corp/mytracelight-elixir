@@ -83,7 +83,7 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
 
       continue_mytracelight_trace_with_baggage(
         "sentry-trace_id=#{@trace_id},sentry-public_key=upstream," <>
-          "sentry-sample_rate = 0.25,\tmytracelight-sample_rand\t=0.1 , sentry-sampled=true," <>
+          "sentry-sample_rate = 0.25,\tsentry-sample_rand\t=0.1 , sentry-sampled=true," <>
           "sentry-release=upstream-7,sentry-environment=prod," <>
           "sentry-transaction=GET%20%2Fupstream;prop=1,other-vendor=x"
       )
@@ -138,7 +138,7 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
 
       continue_mytracelight_trace_with_baggage(
         "sentry-trace_id=#{@trace_id},sentry-sample_rate=0.25," <>
-          Enum.map_join(1..70, ",", &"mytracelight-member_#{&1}=#{String.duplicate("x", 200)}")
+          Enum.map_join(1..70, ",", &"sentry-member_#{&1}=#{String.duplicate("x", 200)}")
       )
 
       Tracer.with_span "job.run" do

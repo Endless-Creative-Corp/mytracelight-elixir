@@ -920,7 +920,7 @@ defmodule MyTraceLight.Config do
       type_doc: "`t:Path.t/0`",
       doc: """
       The path to the source code map file. See
-      [`mix mytracelight.package_source_code`](`Mix.Tasks.MyTraceLight.PackageSourceCode`).
+      [`mix mytracelight.package_source_code`](`Mix.Tasks.Mytracelight.PackageSourceCode`).
       Defaults to a private path inside MyTraceLight's `priv` directory. *Available since v10.2.0*.
       """
     ],

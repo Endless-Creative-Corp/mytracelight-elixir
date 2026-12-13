@@ -262,7 +262,7 @@ defmodule MyTraceLight do
   To support this functionality, MyTraceLight needs to **package** source code
   and store it so that it's available in the compiled application. Packaging source
   code is an active step you have to take; use the [`mix
-  mytracelight.package_source_code`](`Mix.Tasks.MyTraceLight.PackageSourceCode`) Mix task to do that.
+  mytracelight.package_source_code`](`Mix.Tasks.Mytracelight.PackageSourceCode`) Mix task to do that.
 
   MyTraceLight stores the packaged source code in its `priv` directory. This is included by
   default in [Mix releases](`Mix.Tasks.Release`). Once the source code is packaged

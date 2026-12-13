@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.MyTraceLight.PackageSourceCode do
+defmodule Mix.Tasks.Mytracelight.PackageSourceCode do
   @shortdoc "Packages source code for MyTraceLight to use when reporting errors"
 
   @moduledoc """

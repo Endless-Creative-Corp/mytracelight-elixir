@@ -37,7 +37,7 @@ defmodule MyTraceLight.TransportTest do
         assert [mytracelight_auth_header] = Plug.Conn.get_req_header(conn, "x-sentry-auth")
 
         assert mytracelight_auth_header =~
-                 ~r/^Sentry sentry_version=5, sentry_client=mytracelight-elixir\/#{Application.spec(:mytracelight, :vsn)}, sentry_timestamp=\d{10}, sentry_key=public, sentry_secret=secret$/
+                 ~r/^Sentry sentry_version=5, sentry_client=mytracelight\.elixir\/#{Application.spec(:mytracelight, :vsn)}, sentry_timestamp=\d{10}, sentry_key=public, sentry_secret=secret$/
 
         assert {:ok, ^body} = Envelope.to_binary(envelope)
 

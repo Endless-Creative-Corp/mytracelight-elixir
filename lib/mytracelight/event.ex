@@ -11,7 +11,7 @@ defmodule MyTraceLight.Event do
   alias MyTraceLight.{Attachment, Config, Interfaces, Sources, UUID, Options}
 
   @sdk %Interfaces.SDK{
-    name: "mytracelight-elixir",
+    name: "mytracelight.elixir",
     version: Mix.Project.config()[:version]
   }
 

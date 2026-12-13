@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.MyTraceLight.SendTestEventTest do
+defmodule Mix.Tasks.Mytracelight.SendTestEventTest do
   use MyTraceLight.Case
 
   import ExUnit.CaptureIO
@@ -16,7 +16,7 @@ defmodule Mix.Tasks.MyTraceLight.SendTestEventTest do
 
     output =
       capture_io(fn ->
-        Mix.Tasks.MyTraceLight.SendTestEvent.run([])
+        Mix.Tasks.Mytracelight.SendTestEvent.run([])
       end)
 
     assert output =~ """
@@ -36,7 +36,7 @@ defmodule Mix.Tasks.MyTraceLight.SendTestEventTest do
 
     output =
       capture_io(fn ->
-        Mix.Tasks.MyTraceLight.SendTestEvent.run([])
+        Mix.Tasks.Mytracelight.SendTestEvent.run([])
       end)
 
     assert_mytracelight_report(:event,
@@ -65,7 +65,7 @@ defmodule Mix.Tasks.MyTraceLight.SendTestEventTest do
     end)
 
     assert_raise Mix.Error, ~r/Error sending event/, fn ->
-      capture_io(fn -> Mix.Tasks.MyTraceLight.SendTestEvent.run([]) end)
+      capture_io(fn -> Mix.Tasks.Mytracelight.SendTestEvent.run([]) end)
     end
   end
 end

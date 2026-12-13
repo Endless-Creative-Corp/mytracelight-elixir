@@ -191,7 +191,7 @@ defmodule MyTraceLight.EventTest do
       assert is_binary(event.server_name)
       assert event.level == :error
       assert event.breadcrumbs == []
-      assert %Interfaces.SDK{name: "mytracelight-elixir"} = event.sdk
+      assert %Interfaces.SDK{name: "mytracelight.elixir"} = event.sdk
       assert %{} = event.user
       assert %{} = event.request
       assert %{} = event.contexts

@@ -10,7 +10,7 @@ defmodule MyTraceLight.Transaction do
   alias MyTraceLight.{Config, UUID, Interfaces, Interfaces.Span, Interfaces.SDK}
 
   @sdk %Interfaces.SDK{
-    name: "mytracelight-elixir",
+    name: "mytracelight.elixir",
     version: Mix.Project.config()[:version]
   }
 

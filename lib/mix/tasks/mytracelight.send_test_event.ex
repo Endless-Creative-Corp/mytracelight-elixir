@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.MyTraceLight.SendTestEvent do
+defmodule Mix.Tasks.Mytracelight.SendTestEvent do
   use Mix.Task
   alias MyTraceLight.Config
 

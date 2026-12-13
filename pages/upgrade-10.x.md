@@ -12,7 +12,7 @@ In MyTraceLight `10.0.0`, we've revised this approach for a couple of reasons:
 
   * To simplify the compilation/recompilation step mentioned above.
 
-Now, packaging source code is an active step that you have to take. The [`mix mytracelight.package_source_code`](`Mix.Tasks.MyTraceLight.PackageSourceCode`) Mix task stores the source code in a compressed file inside the `priv` directory of the `:mytracelight` application. MyTraceLight then loads this file when the `:mytracelight` application starts. This approach works well because users of MyTraceLight are not interested in packaging source code within non-production environments, so this new task can be added to release scripts (or `Dockerfile`s, for example) only in production environments.
+Now, packaging source code is an active step that you have to take. The [`mix mytracelight.package_source_code`](`Mix.Tasks.Mytracelight.PackageSourceCode`) Mix task stores the source code in a compressed file inside the `priv` directory of the `:mytracelight` application. MyTraceLight then loads this file when the `:mytracelight` application starts. This approach works well because users of MyTraceLight are not interested in packaging source code within non-production environments, so this new task can be added to release scripts (or `Dockerfile`s, for example) only in production environments.
 
 *All the configuration options related to source code remain the same*. See [the documentation in the `MyTraceLight` module](MyTraceLight.html#module-reporting-source-code).
 
