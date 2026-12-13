@@ -1,7 +1,7 @@
-defmodule Sentry.Integrations.Phoenix.LogsTest do
+defmodule MyTraceLight.Integrations.Phoenix.LogsTest do
   use PhoenixAppWeb.ConnCase, async: false
 
-  import Sentry.Test.Assertions
+  import MyTraceLight.Test.Assertions
 
   setup do
     original_level = Logger.level()
@@ -11,7 +11,7 @@ defmodule Sentry.Integrations.Phoenix.LogsTest do
       Logger.configure(level: original_level)
     end)
 
-    Sentry.Test.setup_sentry()
+    MyTraceLight.Test.setup_mytracelight()
     :ok
   end
 
@@ -30,9 +30,9 @@ defmodule Sentry.Integrations.Phoenix.LogsTest do
       traced_logs = Enum.filter(app_logs, &(&1.span_id != nil))
       assert length(traced_logs) >= 2
 
-      find_sentry_report!(app_logs, body: ~r/User session started/)
-      find_sentry_report!(app_logs, body: ~r/Inside traced span/)
-      find_sentry_report!(app_logs, body: ~r/Database query completed/)
+      find_mytracelight_report!(app_logs, body: ~r/User session started/)
+      find_mytracelight_report!(app_logs, body: ~r/Inside traced span/)
+      find_mytracelight_report!(app_logs, body: ~r/Database query completed/)
     end
 
     test "GET /logs app logs share trace_id within same request", %{conn: conn} do
@@ -50,9 +50,9 @@ defmodule Sentry.Integrations.Phoenix.LogsTest do
     test "GET /logs captures logs at different levels", %{conn: conn} do
       get(conn, ~p"/logs")
 
-      assert_sentry_log(:info, ~r/User session started/)
-      assert_sentry_log(:warn, ~r/Sample warning log/)
-      assert_sentry_log(:error, ~r/Sample error log/)
+      assert_mytracelight_log(:info, ~r/User session started/)
+      assert_mytracelight_log(:warn, ~r/Sample warning log/)
+      assert_mytracelight_log(:error, ~r/Sample error log/)
     end
 
     test "GET /logs logs have proper span hierarchy", %{conn: conn} do
@@ -86,7 +86,7 @@ defmodule Sentry.Integrations.Phoenix.LogsTest do
     test "GET /logs-with-structs captures struct attributes", %{conn: conn} do
       get(conn, ~p"/logs-with-structs")
 
-      log = assert_sentry_log(:info, "Log with struct metadata")
+      log = assert_mytracelight_log(:info, "Log with struct metadata")
 
       assert %URI{} = log.attributes[:uri]
       assert log.attributes[:uri] == URI.parse("https://example.com/path")
@@ -96,9 +96,9 @@ defmodule Sentry.Integrations.Phoenix.LogsTest do
   end
 
   defp pop_app_logs do
-    Sentry.TelemetryProcessor.flush()
+    MyTraceLight.TelemetryProcessor.flush()
 
-    Sentry.Test.pop_sentry_logs()
+    MyTraceLight.Test.pop_mytracelight_logs()
     |> Enum.filter(fn log ->
       body = log.body
 

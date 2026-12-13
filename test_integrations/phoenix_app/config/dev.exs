@@ -80,11 +80,11 @@ config :phoenix_live_view,
 config :swoosh, :api_client, false
 
 dsn =
-  if System.get_env("SENTRY_LOCAL"),
-    do: System.get_env("SENTRY_DSN_LOCAL"),
-    else: System.get_env("SENTRY_DSN")
+  if System.get_env("MYTRACELIGHT_LOCAL"),
+    do: System.get_env("MYTRACELIGHT_DSN_LOCAL"),
+    else: System.get_env("MYTRACELIGHT_DSN")
 
-config :sentry,
+config :mytracelight,
   dsn: dsn,
   environment_name: :dev,
   enable_source_code_context: true,

@@ -3,7 +3,7 @@ defmodule PhoenixAppWeb.AsyncTraceController do
   Scenarios where spans outlive the HTTP request that started them.
 
   Exercised by the tracing e2e suite, and useful for manually verifying
-  reported traces in the Sentry UI: run the server with a real `SENTRY_DSN`
+  reported traces in the MyTraceLight UI: run the server with a real `MYTRACELIGHT_DSN`
   and click through `/async-traces`.
   """
 

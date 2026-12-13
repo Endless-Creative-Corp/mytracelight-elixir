@@ -1,10 +1,10 @@
 defmodule LegacyTelemetryPollerTest do
   use ExUnit.Case, async: false
 
-  alias Sentry.Test, as: SentryTest
+  alias MyTraceLight.Test, as: MyTraceLightTest
 
   setup do
-    SentryTest.setup_sentry()
+    MyTraceLightTest.setup_mytracelight()
   end
 
   test "runs against telemetry_poller 0.5 and telemetry 0.4" do
@@ -32,25 +32,25 @@ defmodule LegacyTelemetryPollerTest do
     assert "process.runtime.elixir.port.count" in names
   end
 
-  test "reports scheduler utilization from the poller Sentry starts" do
-    poller = Process.whereis(Sentry.Metrics.Runtime)
+  test "reports scheduler utilization from the poller MyTraceLight starts" do
+    poller = Process.whereis(MyTraceLight.Metrics.Runtime)
     assert is_pid(poller)
 
-    :ok = SentryTest.allow_sentry_reports(self(), poller)
+    :ok = MyTraceLightTest.allow_mytracelight_reports(self(), poller)
     collect_once(poller)
     collect_once(poller)
-    Sentry.TelemetryProcessor.flush()
+    MyTraceLight.TelemetryProcessor.flush()
 
-    names = metric_names(SentryTest.pop_sentry_metrics())
+    names = metric_names(MyTraceLightTest.pop_mytracelight_metrics())
 
     assert "process.runtime.elixir.scheduler.utilization" in names
   end
 
   defp collect_from(poller) do
-    :ok = SentryTest.allow_sentry_reports(self(), poller)
+    :ok = MyTraceLightTest.allow_mytracelight_reports(self(), poller)
     collect_once(poller)
-    Sentry.TelemetryProcessor.flush()
-    SentryTest.pop_sentry_metrics()
+    MyTraceLight.TelemetryProcessor.flush()
+    MyTraceLightTest.pop_mytracelight_metrics()
   end
 
   defp collect_once(poller) do

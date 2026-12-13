@@ -5,10 +5,10 @@ defmodule LegacyOtelTest do
 
   describe "OpenTelemetry version compatibility" do
     test "older OpenTelemetry versions are detected as incompatible" do
-      refute Sentry.OpenTelemetry.VersionChecker.tracing_compatible?()
+      refute MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?()
 
       assert {:error, {:incompatible_versions, errors}} =
-        Sentry.OpenTelemetry.VersionChecker.check_compatibility()
+        MyTraceLight.OpenTelemetry.VersionChecker.check_compatibility()
 
       assert length(errors) > 0
       error_deps = Enum.map(errors, fn {dep, _reason} -> dep end)
@@ -17,14 +17,14 @@ defmodule LegacyOtelTest do
       assert Enum.any?(expected_deps, fn dep -> dep in error_deps end)
     end
 
-    test "Sentry OpenTelemetry modules are not defined with older versions" do
-      refute Code.ensure_loaded?(Sentry.OpenTelemetry.SpanProcessor)
-      refute Code.ensure_loaded?(Sentry.OpenTelemetry.Sampler)
-      refute Code.ensure_loaded?(Sentry.OpenTelemetry.SpanRecord)
+    test "MyTraceLight OpenTelemetry modules are not defined with older versions" do
+      refute Code.ensure_loaded?(MyTraceLight.OpenTelemetry.SpanProcessor)
+      refute Code.ensure_loaded?(MyTraceLight.OpenTelemetry.Sampler)
+      refute Code.ensure_loaded?(MyTraceLight.OpenTelemetry.SpanRecord)
     end
 
-    test "LegacyOtel.test_sentry_otel_integration/0 returns expected results" do
-      result = LegacyOtel.test_sentry_otel_integration()
+    test "LegacyOtel.test_mytracelight_otel_integration/0 returns expected results" do
+      result = LegacyOtel.test_mytracelight_otel_integration()
 
       assert is_map(result)
       assert Map.has_key?(result, :span_processor_defined)
@@ -52,26 +52,26 @@ defmodule LegacyOtelTest do
     end
   end
 
-  describe "Sentry configuration with older OpenTelemetry" do
-    test "tracing should be disabled in Sentry config" do
-      refute Sentry.Config.tracing?
+  describe "MyTraceLight configuration with older OpenTelemetry" do
+    test "tracing should be disabled in MyTraceLight config" do
+      refute MyTraceLight.Config.tracing?
     end
 
     test "Config.validate! warns when traces_sample_rate is set but dependencies are not satisfied" do
       config = [
-        dsn: "https://public@sentry.example.com/1",
+        dsn: "https://public@mytracelight.example.com/1",
         traces_sample_rate: 0.5
       ]
 
       log_output = capture_log(fn ->
-        validated_config = Sentry.Config.validate!(config)
+        validated_config = MyTraceLight.Config.validate!(config)
 
         assert Keyword.get(validated_config, :traces_sample_rate) == 0.5
         dsn = Keyword.get(validated_config, :dsn)
-        assert dsn.original_dsn == "https://public@sentry.example.com/1"
+        assert dsn.original_dsn == "https://public@mytracelight.example.com/1"
       end)
 
-      assert log_output =~ "Sentry tracing is configured with traces_sample_rate: 0.5"
+      assert log_output =~ "MyTraceLight tracing is configured with traces_sample_rate: 0.5"
       assert log_output =~ "but the required OpenTelemetry dependencies are not satisfied"
       assert log_output =~ "Tracing will be disabled"
       assert log_output =~ "opentelemetry (>= 1.5.0)"
@@ -82,36 +82,36 @@ defmodule LegacyOtelTest do
 
     test "Config.validate! does not warn when traces_sample_rate is nil" do
       config = [
-        dsn: "https://public@sentry.example.com/1",
+        dsn: "https://public@mytracelight.example.com/1",
         traces_sample_rate: nil
       ]
 
       log_output = capture_log(fn ->
-        validated_config = Sentry.Config.validate!(config)
+        validated_config = MyTraceLight.Config.validate!(config)
 
         assert Keyword.get(validated_config, :traces_sample_rate) == nil
         dsn = Keyword.get(validated_config, :dsn)
-        assert dsn.original_dsn == "https://public@sentry.example.com/1"
+        assert dsn.original_dsn == "https://public@mytracelight.example.com/1"
       end)
 
-      refute log_output =~ "Sentry tracing is configured"
+      refute log_output =~ "MyTraceLight tracing is configured"
       refute log_output =~ "OpenTelemetry dependencies are not satisfied"
     end
 
     test "Config.validate! does not warn when traces_sample_rate is not set" do
       config = [
-        dsn: "https://public@sentry.example.com/1"
+        dsn: "https://public@mytracelight.example.com/1"
       ]
 
       log_output = capture_log(fn ->
-        validated_config = Sentry.Config.validate!(config)
+        validated_config = MyTraceLight.Config.validate!(config)
 
         assert Keyword.get(validated_config, :traces_sample_rate) == nil
         dsn = Keyword.get(validated_config, :dsn)
-        assert dsn.original_dsn == "https://public@sentry.example.com/1"
+        assert dsn.original_dsn == "https://public@mytracelight.example.com/1"
       end)
 
-      refute log_output =~ "Sentry tracing is configured"
+      refute log_output =~ "MyTraceLight tracing is configured"
       refute log_output =~ "OpenTelemetry dependencies are not satisfied"
     end
   end

@@ -5,14 +5,14 @@ import {
   waitForEvents,
   validateSpanHierarchy,
   getDirectChildSpans,
-  type SentryEvent,
+  type MyTraceLightEvent,
   type TransactionWithSpans,
   type Span,
 } from "./helpers";
 
-const PHOENIX_URL = process.env.SENTRY_E2E_PHOENIX_APP_URL;
+const PHOENIX_URL = process.env.MYTRACELIGHT_E2E_PHOENIX_APP_URL;
 if (!PHOENIX_URL) {
-  throw new Error("Required environment variable SENTRY_E2E_PHOENIX_APP_URL is not set.");
+  throw new Error("Required environment variable MYTRACELIGHT_E2E_PHOENIX_APP_URL is not set.");
 }
 
 async function waitForLiveView(page: Page) {
@@ -741,7 +741,7 @@ test.describe("Tracing", () => {
   });
 
   test.describe("Strict trace continuation", () => {
-    // Must match SENTRY_ORG_ID set in playwright.config.ts webServer command
+    // Must match MYTRACELIGHT_ORG_ID set in playwright.config.ts webServer command
     const SDK_ORG_ID = "123";
 
     test.beforeEach(() => {
@@ -752,7 +752,7 @@ test.describe("Tracing", () => {
     // that enables strict mode doesn't bleed into the next one.
     test.afterEach(async ({ page }) => {
       await page.evaluate(async (phoenixUrl) => {
-        await fetch(`${phoenixUrl}/sentry-test-config`, {
+        await fetch(`${phoenixUrl}/mytracelight-test-config`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ strict_trace_continuation: false }),
@@ -918,7 +918,7 @@ test.describe("Tracing", () => {
 
       // Enable strict mode for this test
       await page.evaluate(async (phoenixUrl) => {
-        await fetch(`${phoenixUrl}/sentry-test-config`, {
+        await fetch(`${phoenixUrl}/mytracelight-test-config`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ strict_trace_continuation: true }),
@@ -996,13 +996,13 @@ test.describe("Tracing", () => {
         }
       );
 
-      const isApiDataTransaction = (e: SentryEvent) =>
+      const isApiDataTransaction = (e: MyTraceLightEvent) =>
         e.type === "transaction" &&
         (e.transaction?.includes("/api/data") ||
           e.transaction?.includes("fetch_data") ||
           e.contexts?.trace?.data?.["http.route"] === "/api/data");
 
-      const isUnsampledTrace = (e: SentryEvent) =>
+      const isUnsampledTrace = (e: MyTraceLightEvent) =>
         e.contexts?.trace?.trace_id === unsampledTraceId;
 
       const logged = await waitForEvents(

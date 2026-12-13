@@ -1,8 +1,8 @@
 # This file is used to test the Phoenix integration, it has to be here
 # instead of in test/fixtures/phoenix_app because phoenix_app cannot
-# have a dependency on sentry as sentry depends on phoenix_app.
+# have a dependency on mytracelight as mytracelight depends on phoenix_app.
 defmodule PhoenixAppWeb.Endpoint do
-  use Sentry.PlugCapture
+  use MyTraceLight.PlugCapture
   use Phoenix.Endpoint, otp_app: :phoenix_app
 
   # The session will be stored in the cookie and signed,

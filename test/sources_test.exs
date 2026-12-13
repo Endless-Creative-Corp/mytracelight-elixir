@@ -1,10 +1,10 @@
-defmodule Sentry.SourcesTest do
+defmodule MyTraceLight.SourcesTest do
   # Not async because we're capturing IO.
-  use Sentry.Case, async: false
+  use MyTraceLight.Case, async: false
 
   import ExUnit.CaptureIO
 
-  alias Sentry.Sources
+  alias MyTraceLight.Sources
 
   @tag :tmp_dir
   test "hibernates after loading source code into ETS", %{tmp_dir: tmp_dir} do
@@ -12,7 +12,7 @@ defmodule Sentry.SourcesTest do
     lines = %{1 => "defmodule Example do", 2 => "end"}
     path = Path.join(tmp_dir, "sources.map")
     File.write!(path, Sources.encode_source_code_map(%{file => lines}))
-    Sentry.TestHelpers.put_test_config(source_code_map_path: path)
+    MyTraceLight.TestHelpers.put_test_config(source_code_map_path: path)
     on_exit(fn -> :ets.delete(Sources, file) end)
 
     assert {:noreply, :no_state, :hibernate} =
@@ -73,7 +73,7 @@ defmodule Sentry.SourcesTest do
 
                lib/module_a.ex
 
-             Sentry cannot report the right source code context if this happens, because
+             MyTraceLight cannot report the right source code context if this happens, because
              it won't be able to retrieve the correct file from exception stacktraces.
 
              To fix this, you'll have to rename one of the conflicting paths.
@@ -143,7 +143,7 @@ defmodule Sentry.SourcesTest do
           assert {:error, :decoding_error} = Sources.load_source_code_map_if_present(path)
         end)
 
-      assert output =~ "Sentry found a source code map file"
+      assert output =~ "MyTraceLight found a source code map file"
       assert output =~ "but it was unable to decode"
     end
 

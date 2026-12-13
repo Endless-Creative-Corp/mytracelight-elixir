@@ -1,11 +1,11 @@
 defmodule PhoenixApp.TestClient do
   @moduledoc """
-  A test Sentry client that logs envelopes to a file for e2e test validation.
+  A test MyTraceLight client that logs envelopes to a file for e2e test validation.
   """
 
   require Logger
 
-  @behaviour Sentry.HTTPClient
+  @behaviour MyTraceLight.HTTPClient
 
   @impl true
   def post(_url, _headers, body) do
@@ -16,7 +16,7 @@ defmodule PhoenixApp.TestClient do
   end
 
   defp log_envelope(body) when is_binary(body) do
-    log_file = Path.join([File.cwd!(), "tmp", "sentry_debug_events.log"])
+    log_file = Path.join([File.cwd!(), "tmp", "mytracelight_debug_events.log"])
 
     # Ensure the tmp directory exists
     log_dir = Path.dirname(log_file)
@@ -39,7 +39,7 @@ defmodule PhoenixApp.TestClient do
 
   defp parse_envelope(body) when is_binary(body) do
     # Envelope format: header\nitem_header\nitem_payload[\nitem_header\nitem_payload...]
-    # See: https://develop.sentry.dev/sdk/envelopes/
+    # See: https://docs.mytracelight.my.id/develop/sdk/envelopes/
 
     lines = String.split(body, "\n")
 

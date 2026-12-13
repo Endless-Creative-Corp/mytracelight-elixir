@@ -1,18 +1,18 @@
-defmodule Sentry.Integrations.Phoenix.ObanTest do
+defmodule MyTraceLight.Integrations.Phoenix.ObanTest do
   use PhoenixAppWeb.ConnCase, async: false
   use Oban.Testing, repo: PhoenixApp.Repo
 
   import ExUnit.CaptureLog
-  import Sentry.Test.Assertions
-  import Sentry.TestHelpers
+  import MyTraceLight.Test.Assertions
+  import MyTraceLight.TestHelpers
 
   require OpenTelemetry.Tracer
 
-  alias Sentry.Integrations.Oban.Cron
-  alias Sentry.Integrations.Oban.ErrorReporter
+  alias MyTraceLight.Integrations.Oban.Cron
+  alias MyTraceLight.Integrations.Oban.ErrorReporter
 
   setup do
-    Sentry.Test.setup_sentry(collect_envelopes: true, traces_sample_rate: 1.0)
+    MyTraceLight.Test.setup_mytracelight(collect_envelopes: true, traces_sample_rate: 1.0)
   end
 
   defmodule TestWorker do
@@ -64,15 +64,15 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
     :ok = perform_job(TestWorker, %{test: "args"})
 
     tx =
-      assert_sentry_report(:transaction,
-        transaction: "Sentry.Integrations.Phoenix.ObanTest.TestWorker",
+      assert_mytracelight_report(:transaction,
+        transaction: "MyTraceLight.Integrations.Phoenix.ObanTest.TestWorker",
         transaction_info: %{source: :custom}
       )
 
     trace = tx.contexts.trace
     assert trace.origin == "opentelemetry_oban"
     assert trace.op == "queue.process"
-    assert trace.description == "Sentry.Integrations.Phoenix.ObanTest.TestWorker"
+    assert trace.description == "MyTraceLight.Integrations.Phoenix.ObanTest.TestWorker"
     assert trace.data["oban.job.job_id"]
     assert trace.data["messaging.destination.name"] == "default"
     assert trace.data["oban.job.attempt"] == 1
@@ -95,10 +95,10 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
     # Drain the queue to execute the job
     Oban.drain_queue(queue: :default)
 
-    transactions = collect_sentry_transactions(ref, 100, timeout: 500)
+    transactions = collect_mytracelight_transactions(ref, 100, timeout: 500)
 
     oban_tx =
-      find_sentry_report!(transactions, contexts: %{trace: %{origin: "opentelemetry_oban"}})
+      find_mytracelight_report!(transactions, contexts: %{trace: %{origin: "opentelemetry_oban"}})
 
     trace = oban_tx["contexts"]["trace"]
     assert trace["op"] == "queue.process"
@@ -120,8 +120,8 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
     :ok = perform_job(WorkerWithDatabaseQuery, %{})
 
     tx =
-      assert_sentry_report(:transaction,
-        transaction: "Sentry.Integrations.Phoenix.ObanTest.WorkerWithDatabaseQuery"
+      assert_mytracelight_report(:transaction,
+        transaction: "MyTraceLight.Integrations.Phoenix.ObanTest.WorkerWithDatabaseQuery"
       )
 
     assert length(tx.spans) > 0
@@ -163,7 +163,7 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
       assert %Oban.Job{} = received_job
       assert received_job.args == %{"should_fail" => true}
 
-      assert [] == Sentry.Test.pop_sentry_reports()
+      assert [] == MyTraceLight.Test.pop_mytracelight_reports()
     end
 
     test "reports error when callback returns true" do
@@ -186,12 +186,12 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
       assert_receive {:callback_invoked, _worker, _job}
 
       event =
-        find_sentry_report!(Sentry.Test.pop_sentry_reports(),
-          tags: %{oban_worker: "Sentry.Integrations.Phoenix.ObanTest.FailingWorker"}
+        find_mytracelight_report!(MyTraceLight.Test.pop_mytracelight_reports(),
+          tags: %{oban_worker: "MyTraceLight.Integrations.Phoenix.ObanTest.FailingWorker"}
         )
 
       assert [
-               %Sentry.Interfaces.Exception{
+               %MyTraceLight.Interfaces.Exception{
                  type: "RuntimeError",
                  value: "intentional failure for testing"
                }
@@ -224,7 +224,7 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
 
       assert %Oban.Job{} = job
       assert job.args == %{"should_fail" => true, "user_id" => 123}
-      assert job.worker == "Sentry.Integrations.Phoenix.ObanTest.FailingWorker"
+      assert job.worker == "MyTraceLight.Integrations.Phoenix.ObanTest.FailingWorker"
       assert job.queue == "default"
       assert job.max_attempts == 3
       assert is_integer(job.attempt)
@@ -254,7 +254,7 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
       assert max_attempts == 3
       assert should_report == false
 
-      assert [] == Sentry.Test.pop_sentry_reports()
+      assert [] == MyTraceLight.Test.pop_mytracelight_reports()
     end
 
     test "handles callback errors gracefully and defaults to reporting" do
@@ -279,12 +279,12 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
       assert log =~ "callback crashed!"
 
       event =
-        find_sentry_report!(Sentry.Test.pop_sentry_reports(),
-          tags: %{oban_worker: "Sentry.Integrations.Phoenix.ObanTest.FailingWorker"}
+        find_mytracelight_report!(MyTraceLight.Test.pop_mytracelight_reports(),
+          tags: %{oban_worker: "MyTraceLight.Integrations.Phoenix.ObanTest.FailingWorker"}
         )
 
       assert [
-               %Sentry.Interfaces.Exception{
+               %MyTraceLight.Interfaces.Exception{
                  type: "RuntimeError",
                  value: "intentional failure for testing"
                }
@@ -304,12 +304,12 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
       Oban.drain_queue(queue: :default)
 
       event =
-        find_sentry_report!(Sentry.Test.pop_sentry_reports(),
-          tags: %{oban_worker: "Sentry.Integrations.Phoenix.ObanTest.FailingWorker"}
+        find_mytracelight_report!(MyTraceLight.Test.pop_mytracelight_reports(),
+          tags: %{oban_worker: "MyTraceLight.Integrations.Phoenix.ObanTest.FailingWorker"}
         )
 
       assert [
-               %Sentry.Interfaces.Exception{
+               %MyTraceLight.Interfaces.Exception{
                  type: "RuntimeError",
                  value: "intentional failure for testing"
                }
@@ -338,7 +338,7 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
 
       assert_receive {:worker_check, FailingWorker, false}
 
-      assert [] == Sentry.Test.pop_sentry_reports()
+      assert [] == MyTraceLight.Test.pop_mytracelight_reports()
     end
 
     test "callback receives nil and logs warning for non-existent worker module" do
@@ -386,7 +386,7 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
       assert received_job.worker == "NonExistent.Worker.Module"
 
       event =
-        assert_sentry_report(:event,
+        assert_mytracelight_report(:event,
           tags: %{oban_worker: "NonExistent.Worker.Module"}
         )
 
@@ -398,7 +398,7 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
     setup %{bypass: bypass} do
       on_exit(fn -> :telemetry.detach(Cron) end)
 
-      %{ref: Sentry.Test.setup_bypass_envelope_collector(bypass, type: "check_in")}
+      %{ref: MyTraceLight.Test.setup_bypass_envelope_collector(bypass, type: "check_in")}
     end
 
     test "should not report a failed check-in when a cron job succeeds on retry", %{ref: ref} do
@@ -416,36 +416,36 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
       assert %{failure: 1, success: 1} =
                Oban.drain_queue(queue: :default, with_recursion: true, with_scheduled: true)
 
-      check_ins = Sentry.Test.collect_sentry_check_ins(ref, 4, timeout: 200)
+      check_ins = MyTraceLight.Test.collect_mytracelight_check_ins(ref, 4, timeout: 200)
 
       assert Enum.map(check_ins, & &1["status"]) == ["in_progress", "in_progress", "ok"]
       assert [_] = check_ins |> Enum.map(& &1["check_in_id"]) |> Enum.uniq()
     end
   end
 
-  describe "allow_sentry_reports/2 with a real Oban worker process" do
+  describe "allow_mytracelight_reports/2 with a real Oban worker process" do
     setup do
-      Sentry.Test.setup_sentry()
-      Sentry.Integrations.Oban.ErrorReporter.attach()
-      on_exit(fn -> :telemetry.detach(Sentry.Integrations.Oban.ErrorReporter) end)
+      MyTraceLight.Test.setup_mytracelight()
+      MyTraceLight.Integrations.Oban.ErrorReporter.attach()
+      on_exit(fn -> :telemetry.detach(MyTraceLight.Integrations.Oban.ErrorReporter) end)
     end
 
     test "events from the worker process are dropped without an explicit allow" do
       run_failing_worker_in_detached_process(before_perform: fn -> :ok end)
 
-      assert [] == Sentry.Test.pop_sentry_reports()
+      assert [] == MyTraceLight.Test.pop_mytracelight_reports()
     end
 
     test "events from the worker process are captured when allowed via a telemetry hook" do
       test_pid = self()
-      handler_id = {:sentry_allow_test, System.unique_integer([:positive])}
+      handler_id = {:mytracelight_allow_test, System.unique_integer([:positive])}
 
       try do
         :telemetry.attach(
           handler_id,
           [:oban, :job, :start],
           fn _event, _measurements, _metadata, _config ->
-            Sentry.Test.allow_sentry_reports(test_pid, self())
+            MyTraceLight.Test.allow_mytracelight_reports(test_pid, self())
           end,
           nil
         )
@@ -455,14 +455,14 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
         :telemetry.detach(handler_id)
       end
 
-      assert [%Sentry.Event{} = event] = Sentry.Test.pop_sentry_reports()
+      assert [%MyTraceLight.Event{} = event] = MyTraceLight.Test.pop_mytracelight_reports()
 
       assert [exception] = event.exception
       assert exception.type == "RuntimeError"
       assert exception.value == "intentional failure for testing"
 
       assert event.tags[:oban_worker] ==
-               "Sentry.Integrations.Phoenix.ObanTest.FailingWorker"
+               "MyTraceLight.Integrations.Phoenix.ObanTest.FailingWorker"
     end
   end
 
@@ -476,7 +476,7 @@ defmodule Sentry.Integrations.Phoenix.ObanTest do
       job = %Oban.Job{
         id: System.unique_integer([:positive]),
         args: %{"should_fail" => true},
-        worker: "Sentry.Integrations.Phoenix.ObanTest.FailingWorker",
+        worker: "MyTraceLight.Integrations.Phoenix.ObanTest.FailingWorker",
         queue: "background",
         attempt: 1,
         max_attempts: 1,

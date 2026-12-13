@@ -1,6 +1,6 @@
 defmodule PhoenixAppWeb.TracingTestLive do
   @moduledoc """
-  LiveView for testing Sentry tracing integration via Playwright e2e tests.
+  LiveView for testing MyTraceLight tracing integration via Playwright e2e tests.
 
   This LiveView provides simple actions that generate traceable events:
   - mount: Initial page load (static render + WebSocket connection)

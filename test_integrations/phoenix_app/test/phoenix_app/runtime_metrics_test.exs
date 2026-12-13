@@ -1,16 +1,16 @@
-defmodule Sentry.Integrations.Phoenix.RuntimeMetricsTest do
+defmodule MyTraceLight.Integrations.Phoenix.RuntimeMetricsTest do
   use PhoenixAppWeb.ConnCase, async: false
 
-  import Sentry.TestHelpers
+  import MyTraceLight.TestHelpers
 
-  alias Sentry.Metrics.Runtime
-  alias Sentry.Test, as: SentryTest
+  alias MyTraceLight.Metrics.Runtime
+  alias MyTraceLight.Test, as: MyTraceLightTest
 
   @memory_types ["processes", "atom", "binary", "code", "ets", "other"]
 
   describe "memory metrics from a real telemetry_poller" do
     setup do
-      SentryTest.setup_sentry(collect_envelopes: [type: "trace_metric"])
+      MyTraceLightTest.setup_mytracelight(collect_envelopes: [type: "trace_metric"])
     end
 
     test "reports one process.runtime.elixir.memory.used gauge in bytes per memory type" do
@@ -36,11 +36,11 @@ defmodule Sentry.Integrations.Phoenix.RuntimeMetricsTest do
       assert sum_by_type(metrics, "process.runtime.elixir.memory.used", "process.runtime.elixir.memory.type") == total
     end
 
-    test "delivers the gauges to Sentry as trace_metric envelope items", %{ref: ref} do
+    test "delivers the gauges to MyTraceLight as trace_metric envelope items", %{ref: ref} do
       [:memory] |> start_vm_poller() |> allow_and_collect()
-      Sentry.TelemetryProcessor.flush()
+      MyTraceLight.TelemetryProcessor.flush()
 
-      [batch] = collect_sentry_metric_items(ref, 1, timeout: 2000)
+      [batch] = collect_mytracelight_metric_items(ref, 1, timeout: 2000)
       item = Enum.find(batch["items"], &(&1["name"] == "process.runtime.elixir.memory.used"))
 
       assert item["type"] == "gauge"
@@ -53,7 +53,7 @@ defmodule Sentry.Integrations.Phoenix.RuntimeMetricsTest do
 
   describe "run queue metrics from a real telemetry_poller" do
     setup do
-      SentryTest.setup_sentry()
+      MyTraceLightTest.setup_mytracelight()
       :ok
     end
 
@@ -94,7 +94,7 @@ defmodule Sentry.Integrations.Phoenix.RuntimeMetricsTest do
 
   describe "system count metrics from a real telemetry_poller" do
     setup do
-      SentryTest.setup_sentry()
+      MyTraceLightTest.setup_mytracelight()
       :ok
     end
 
@@ -129,7 +129,7 @@ defmodule Sentry.Integrations.Phoenix.RuntimeMetricsTest do
 
   describe "scheduler utilization from the SDK poller" do
     setup do
-      SentryTest.setup_sentry()
+      MyTraceLightTest.setup_mytracelight()
       :ok
     end
 
@@ -137,14 +137,14 @@ defmodule Sentry.Integrations.Phoenix.RuntimeMetricsTest do
       %{start: {:telemetry_poller, :start_link, [opts]}} = Runtime.child_spec([])
 
       poller = start_vm_poller(opts[:measurements])
-      :ok = SentryTest.allow_sentry_reports(self(), poller)
+      :ok = MyTraceLightTest.allow_mytracelight_reports(self(), poller)
 
       collect_once(poller)
       collect_once(poller)
-      Sentry.TelemetryProcessor.flush()
+      MyTraceLight.TelemetryProcessor.flush()
 
       metric =
-        SentryTest.pop_sentry_metrics()
+        MyTraceLightTest.pop_mytracelight_metrics()
         |> find_metric!("process.runtime.elixir.scheduler.utilization")
 
       assert metric.unit == "ratio"
@@ -157,7 +157,7 @@ defmodule Sentry.Integrations.Phoenix.RuntimeMetricsTest do
     test "attaches the runtime metrics handler at boot" do
       handler_ids = [:vm, :memory] |> :telemetry.list_handlers() |> Enum.map(& &1.id)
 
-      assert "sentry-runtime-metrics" in handler_ids
+      assert "mytracelight-runtime-metrics" in handler_ids
     end
 
     test "runs the default telemetry_poller the SDK relies on for its events" do
@@ -165,7 +165,7 @@ defmodule Sentry.Integrations.Phoenix.RuntimeMetricsTest do
     end
 
     test "starts the SDK scheduler poller at boot" do
-      assert is_pid(Process.whereis(Sentry.Metrics.Runtime))
+      assert is_pid(Process.whereis(MyTraceLight.Metrics.Runtime))
     end
   end
 
@@ -175,9 +175,9 @@ defmodule Sentry.Integrations.Phoenix.RuntimeMetricsTest do
 
   defp collect_metrics_from(poller) do
     allow_and_collect(poller)
-    Sentry.TelemetryProcessor.flush()
+    MyTraceLight.TelemetryProcessor.flush()
 
-    metrics = SentryTest.pop_sentry_metrics()
+    metrics = MyTraceLightTest.pop_mytracelight_metrics()
     refute metrics == []
     metrics
   end
@@ -195,7 +195,7 @@ defmodule Sentry.Integrations.Phoenix.RuntimeMetricsTest do
   end
 
   defp allow_and_collect(poller) do
-    :ok = SentryTest.allow_sentry_reports(self(), poller)
+    :ok = MyTraceLightTest.allow_mytracelight_reports(self(), poller)
     collect_once(poller)
   end
 

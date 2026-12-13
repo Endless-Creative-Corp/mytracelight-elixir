@@ -1,10 +1,10 @@
-defmodule Sentry.EventTest do
-  use Sentry.Case, async: false
+defmodule MyTraceLight.EventTest do
+  use MyTraceLight.Case, async: false
 
-  import Sentry.TestHelpers
+  import MyTraceLight.TestHelpers
 
-  alias Sentry.Event
-  alias Sentry.Interfaces
+  alias MyTraceLight.Event
+  alias MyTraceLight.Interfaces
 
   defmodule SampleStruct do
     defstruct [:name, :payload]
@@ -31,7 +31,7 @@ defmodule Sentry.EventTest do
   defp vars_for_failing_frame(event) do
     Enum.find_value(event.exception, fn %Interfaces.Exception{} = exception ->
       Enum.find_value(exception.stacktrace.frames, fn frame ->
-        if frame.function == "Sentry.Event.not_a_function/1", do: frame.vars
+        if frame.function == "MyTraceLight.Event.not_a_function/1", do: frame.vars
       end)
     end)
   end
@@ -46,7 +46,7 @@ defmodule Sentry.EventTest do
     assert [
              %Interfaces.Exception{
                type: "UndefinedFunctionError",
-               value: "function Sentry.Event.not_a_function/3 is undefined or private",
+               value: "function MyTraceLight.Event.not_a_function/3 is undefined or private",
                module: nil,
                stacktrace: stacktrace
              }
@@ -61,10 +61,10 @@ defmodule Sentry.EventTest do
              %Interfaces.Stacktrace.Frame{
                context_line: nil,
                filename: nil,
-               function: "Sentry.Event.not_a_function/3",
+               function: "MyTraceLight.Event.not_a_function/3",
                in_app: false,
                lineno: nil,
-               module: Sentry.Event,
+               module: MyTraceLight.Event,
                post_context: [],
                pre_context: [],
                vars: %{"arg0" => "1", "arg1" => "2", "arg2" => "3"}
@@ -72,10 +72,10 @@ defmodule Sentry.EventTest do
              %Interfaces.Stacktrace.Frame{
                context_line: nil,
                filename: "test/event_test.exs",
-               function: "Sentry.EventTest.event_generated_by_exception/1",
+               function: "MyTraceLight.EventTest.event_generated_by_exception/1",
                in_app: false,
                lineno: _,
-               module: Sentry.EventTest,
+               module: MyTraceLight.EventTest,
                post_context: [],
                pre_context: [],
                vars: %{}
@@ -109,7 +109,7 @@ defmodule Sentry.EventTest do
       event = event_with_stacktrace_args([struct])
 
       assert %{"arg0" => arg0} = vars_for_failing_frame(event)
-      assert String.starts_with?(arg0, "%Sentry.EventTest.SampleStruct{")
+      assert String.starts_with?(arg0, "%MyTraceLight.EventTest.SampleStruct{")
     end
 
     test "respects a higher :max_stacktrace_arg_length than the old 513 default" do
@@ -165,7 +165,7 @@ defmodule Sentry.EventTest do
     put_test_config(enable_source_code_context: false)
 
     :ok =
-      Sentry.Scrubber.put_conn_scrubber(
+      MyTraceLight.Scrubber.put_conn_scrubber(
         url_scrubber: fn conn ->
           conn |> Plug.Conn.request_url() |> String.replace("leaky-token", "redacted")
         end
@@ -191,7 +191,7 @@ defmodule Sentry.EventTest do
       assert is_binary(event.server_name)
       assert event.level == :error
       assert event.breadcrumbs == []
-      assert %Interfaces.SDK{name: "sentry-elixir"} = event.sdk
+      assert %Interfaces.SDK{name: "mytracelight-elixir"} = event.sdk
       assert %{} = event.user
       assert %{} = event.request
       assert %{} = event.contexts
@@ -218,13 +218,13 @@ defmodule Sentry.EventTest do
     end
 
     test "fills in passed-in options and merges them with the context" do
-      Sentry.Context.set_user_context(%{id: 1, username: "foo"})
-      Sentry.Context.set_extra_context(%{weather: "sunny", temperature: 95})
-      Sentry.Context.set_request_context(%{method: "GET", url: "https://a.com"})
-      Sentry.Context.set_tags_context(%{scm: "svn", build: "123"})
+      MyTraceLight.Context.set_user_context(%{id: 1, username: "foo"})
+      MyTraceLight.Context.set_extra_context(%{weather: "sunny", temperature: 95})
+      MyTraceLight.Context.set_request_context(%{method: "GET", url: "https://a.com"})
+      MyTraceLight.Context.set_tags_context(%{scm: "svn", build: "123"})
 
-      Sentry.Context.add_breadcrumb(level: :debug, message: "context1")
-      Sentry.Context.add_breadcrumb(level: :info, message: "context2")
+      MyTraceLight.Context.add_breadcrumb(level: :debug, message: "context1")
+      MyTraceLight.Context.add_breadcrumb(level: :info, message: "context2")
 
       assert %Event{} =
                event =
@@ -276,12 +276,12 @@ defmodule Sentry.EventTest do
         }
       )
 
-      Sentry.Context.set_tags_context(%{
+      MyTraceLight.Context.set_tags_context(%{
         "overriden-by-context" => "context",
         "overriden-by-options" => "context"
       })
 
-      Sentry.Context.set_extra_context(%{
+      MyTraceLight.Context.set_extra_context(%{
         "overriden-by-context": "context",
         "overriden-by-options": "context"
       })
@@ -438,7 +438,7 @@ defmodule Sentry.EventTest do
                threads: [%Interfaces.Thread{id: thread_id, stacktrace: thread_stacktrace}]
              } = Event.create_event(message: "Test message", stacktrace: stacktrace)
 
-      assert message == %Sentry.Interfaces.Message{
+      assert message == %MyTraceLight.Interfaces.Message{
                message: nil,
                params: nil,
                formatted: "Test message"
@@ -493,36 +493,36 @@ defmodule Sentry.EventTest do
 
   test "only sending fingerprint when set" do
     exception = RuntimeError.exception("error")
-    event = Sentry.Event.transform_exception(exception, fingerprint: ["hello", "world"])
+    event = MyTraceLight.Event.transform_exception(exception, fingerprint: ["hello", "world"])
     assert event.fingerprint == ["hello", "world"]
   end
 
   test "not sending fingerprint when unset" do
     exception = RuntimeError.exception("error")
-    event = Sentry.Event.transform_exception(exception, [])
+    event = MyTraceLight.Event.transform_exception(exception, [])
     assert event.fingerprint == ["{{ default }}"]
   end
 
   test "sets :in_app to true when configured" do
-    put_test_config(in_app_module_allow_list: [Sentry, :random, Sentry.Submodule])
+    put_test_config(in_app_module_allow_list: [MyTraceLight, :random, MyTraceLight.Submodule])
     exception = RuntimeError.exception("error")
 
     event =
-      Sentry.Event.transform_exception(
+      MyTraceLight.Event.transform_exception(
         exception,
         stacktrace: [
-          {Elixir.Sentry.Fun, :method, 2, []},
-          {Elixir.Sentry, :other_method, 4, []},
+          {Elixir.MyTraceLight.Fun, :method, 2, []},
+          {Elixir.MyTraceLight, :other_method, 4, []},
           {:other_module, :a_method, 8, []},
           {:random, :uniform, 0, []},
-          {Sentry.Submodule.Fun, :this_method, 0, []}
+          {MyTraceLight.Submodule.Fun, :this_method, 0, []}
         ]
       )
 
     assert [
              %Interfaces.Stacktrace.Frame{
-               module: Sentry.Submodule.Fun,
-               function: "Sentry.Submodule.Fun.this_method/0",
+               module: MyTraceLight.Submodule.Fun,
+               function: "MyTraceLight.Submodule.Fun.this_method/0",
                in_app: true,
                filename: nil,
                lineno: nil,
@@ -554,8 +554,8 @@ defmodule Sentry.EventTest do
                vars: %{}
              },
              %Interfaces.Stacktrace.Frame{
-               module: Sentry,
-               function: "Sentry.other_method/4",
+               module: MyTraceLight,
+               function: "MyTraceLight.other_method/4",
                in_app: true,
                filename: nil,
                lineno: nil,
@@ -566,8 +566,8 @@ defmodule Sentry.EventTest do
              },
              %Interfaces.Stacktrace.Frame{
                filename: nil,
-               function: "Sentry.Fun.method/2",
-               module: Sentry.Fun,
+               function: "MyTraceLight.Fun.method/2",
+               module: MyTraceLight.Fun,
                lineno: nil,
                in_app: true,
                context_line: nil,
@@ -580,7 +580,7 @@ defmodule Sentry.EventTest do
 
   test "transforms loaded applications to map of application -> version" do
     exception = RuntimeError.exception("error")
-    event = Sentry.Event.transform_exception(exception, [])
+    event = MyTraceLight.Event.transform_exception(exception, [])
 
     assert ["acceptor_pool", "asn1", "bandit", "bypass" | _rest] =
              event.modules

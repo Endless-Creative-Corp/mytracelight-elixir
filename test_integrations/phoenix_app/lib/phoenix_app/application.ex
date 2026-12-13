@@ -11,9 +11,9 @@ defmodule PhoenixApp.Application do
 
     OpentelemetryBandit.setup()
 
-    # Set up Sentry's LiveView context propagation BEFORE OpentelemetryPhoenix
+    # Set up MyTraceLight's LiveView context propagation BEFORE OpentelemetryPhoenix
     # This enables distributed tracing context to flow from HTTP requests to LiveView WebSocket processes
-    Sentry.OpenTelemetry.LiveViewPropagator.setup()
+    MyTraceLight.OpenTelemetry.LiveViewPropagator.setup()
 
     OpentelemetryPhoenix.setup(adapter: :bandit)
     OpentelemetryOban.setup()

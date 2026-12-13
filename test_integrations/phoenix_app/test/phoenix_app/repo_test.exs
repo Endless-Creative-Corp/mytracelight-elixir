@@ -3,17 +3,17 @@ defmodule PhoenixApp.RepoTest do
 
   alias PhoenixApp.{Repo, Accounts.User}
 
-  import Sentry.Test.Assertions
+  import MyTraceLight.Test.Assertions
 
   setup do
-    Sentry.Test.setup_sentry(collect_envelopes: true, traces_sample_rate: 1.0)
+    MyTraceLight.Test.setup_mytracelight(collect_envelopes: true, traces_sample_rate: 1.0)
   end
 
   test "instrumented top-level ecto transaction span", %{ref: ref} do
     Repo.all(User) |> Enum.map(& &1.id)
 
     tx =
-      assert_sentry_transaction(ref,
+      assert_mytracelight_transaction(ref,
         transaction_info: %{"source" => "custom"},
         contexts: %{
           trace: %{

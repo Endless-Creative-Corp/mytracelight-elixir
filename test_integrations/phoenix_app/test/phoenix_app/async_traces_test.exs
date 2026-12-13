@@ -2,11 +2,11 @@ defmodule PhoenixApp.AsyncTracesTest do
   use PhoenixAppWeb.ConnCase, async: false
   use Oban.Testing, repo: PhoenixApp.Repo
 
-  import Sentry.Test.Assertions
-  import Sentry.TestHelpers
+  import MyTraceLight.Test.Assertions
+  import MyTraceLight.TestHelpers
 
   setup do
-    Sentry.Test.setup_sentry(collect_envelopes: true, traces_sample_rate: 1.0)
+    MyTraceLight.Test.setup_mytracelight(collect_envelopes: true, traces_sample_rate: 1.0)
   end
 
   defmodule ReportWorker do
@@ -81,8 +81,8 @@ defmodule PhoenixApp.AsyncTracesTest do
     {:ok, task} = perform_job(ReportWorker, %{})
 
     job_tx =
-      find_sentry_report!(
-        collect_sentry_transactions(ref, 100, timeout: 500),
+      find_mytracelight_report!(
+        collect_mytracelight_transactions(ref, 100, timeout: 500),
         transaction: "#{inspect(ReportWorker)}"
       )
 
@@ -99,8 +99,8 @@ defmodule PhoenixApp.AsyncTracesTest do
     {:ok, task} = perform_job(ReportWorker, %{})
 
     job_tx =
-      find_sentry_report!(
-        collect_sentry_transactions(ref, 100, timeout: 500),
+      find_mytracelight_report!(
+        collect_mytracelight_transactions(ref, 100, timeout: 500),
         transaction: "#{inspect(ReportWorker)}"
       )
 
@@ -108,8 +108,8 @@ defmodule PhoenixApp.AsyncTracesTest do
     Task.await(task)
 
     report_tx =
-      find_sentry_report!(
-        collect_sentry_transactions(ref, 100, timeout: 500),
+      find_mytracelight_report!(
+        collect_mytracelight_transactions(ref, 100, timeout: 500),
         transaction: "deliver_report"
       )
 
@@ -125,8 +125,8 @@ defmodule PhoenixApp.AsyncTracesTest do
     {:ok, task} = perform_job(BatchWorker, %{})
 
     job_tx =
-      find_sentry_report!(
-        collect_sentry_transactions(ref, 100, timeout: 500),
+      find_mytracelight_report!(
+        collect_mytracelight_transactions(ref, 100, timeout: 500),
         transaction: "#{inspect(BatchWorker)}"
       )
 
@@ -140,8 +140,8 @@ defmodule PhoenixApp.AsyncTracesTest do
     Task.await(task)
 
     finalize_tx =
-      find_sentry_report!(
-        collect_sentry_transactions(ref, 100, timeout: 500),
+      find_mytracelight_report!(
+        collect_mytracelight_transactions(ref, 100, timeout: 500),
         transaction: "finalize_batch"
       )
 
@@ -162,8 +162,8 @@ defmodule PhoenixApp.AsyncTracesTest do
     get(conn, ~p"/async-report?test_process=#{name}")
 
     mount_tx =
-      find_sentry_report!(
-        collect_sentry_transactions(ref, 100, timeout: 500),
+      find_mytracelight_report!(
+        collect_mytracelight_transactions(ref, 100, timeout: 500),
         transaction: "PhoenixAppWeb.AsyncReportLive.mount"
       )
 
@@ -174,8 +174,8 @@ defmodule PhoenixApp.AsyncTracesTest do
     assert_receive :report_generated, 1000
 
     report_tx =
-      find_sentry_report!(
-        collect_sentry_transactions(ref, 100, timeout: 500),
+      find_mytracelight_report!(
+        collect_mytracelight_transactions(ref, 100, timeout: 500),
         transaction: "generate_report"
       )
 

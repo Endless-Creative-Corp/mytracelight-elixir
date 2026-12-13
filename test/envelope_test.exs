@@ -1,10 +1,10 @@
-defmodule Sentry.EnvelopeTest do
-  use Sentry.Case, async: false
+defmodule MyTraceLight.EnvelopeTest do
+  use MyTraceLight.Case, async: false
 
   import ExUnit.CaptureLog
-  import Sentry.TestHelpers
+  import MyTraceLight.TestHelpers
 
-  alias Sentry.{Attachment, CheckIn, ClientReport, Envelope, Event, LogEvent, Metric}
+  alias MyTraceLight.{Attachment, CheckIn, ClientReport, Envelope, Event, LogEvent, Metric}
 
   describe "to_binary/1" do
     test "encodes an envelope" do
@@ -98,7 +98,7 @@ defmodule Sentry.EnvelopeTest do
 
     test "works with check-ins" do
       put_test_config(environment_name: "test")
-      check_in_id = Sentry.UUID.uuid4_hex()
+      check_in_id = MyTraceLight.UUID.uuid4_hex()
       check_in = %CheckIn{check_in_id: check_in_id, monitor_slug: "test", status: :ok}
 
       envelope = Envelope.from_check_in(check_in)
@@ -120,7 +120,7 @@ defmodule Sentry.EnvelopeTest do
 
       child_spans =
         [
-          %Sentry.Interfaces.Span{
+          %MyTraceLight.Interfaces.Span{
             start_timestamp: 1_588_601_261.535_386,
             timestamp: 1_588_601_261.544_196,
             description: "Vue <App>",
@@ -288,7 +288,7 @@ defmodule Sentry.EnvelopeTest do
 
     test "counts check-in envelope as 1" do
       check_in = %CheckIn{
-        check_in_id: Sentry.UUID.uuid4_hex(),
+        check_in_id: MyTraceLight.UUID.uuid4_hex(),
         monitor_slug: "test",
         status: :ok
       }
@@ -299,8 +299,8 @@ defmodule Sentry.EnvelopeTest do
   end
 
   test "returns correct data_category" do
-    assert Envelope.get_data_category(%Sentry.Event{
-             event_id: Sentry.UUID.uuid4_hex(),
+    assert Envelope.get_data_category(%MyTraceLight.Event{
+             event_id: MyTraceLight.UUID.uuid4_hex(),
              timestamp: "2024-10-12T13:21:13"
            }) == "error"
   end
@@ -390,7 +390,7 @@ defmodule Sentry.EnvelopeTest do
         }
       ]
 
-      metric_batch = %Sentry.MetricBatch{metrics: metrics}
+      metric_batch = %MyTraceLight.MetricBatch{metrics: metrics}
       assert Envelope.get_data_category(metric_batch) == "trace_metric"
     end
   end
@@ -434,7 +434,7 @@ defmodule Sentry.EnvelopeTest do
 
       assert capture_log(fn ->
                assert Envelope.item_byte_size(log_event) == 0
-             end) =~ "Failed to compute the byte size of Sentry.LogEvent"
+             end) =~ "Failed to compute the byte size of MyTraceLight.LogEvent"
     end
   end
 

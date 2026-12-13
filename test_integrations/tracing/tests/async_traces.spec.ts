@@ -2,25 +2,25 @@ import { test, expect } from "@playwright/test";
 import {
   clearLoggedEvents,
   waitForEvents,
-  type SentryEvent,
+  type MyTraceLightEvent,
   type TransactionWithSpans,
 } from "./helpers";
 
-const PHOENIX_URL = process.env.SENTRY_E2E_PHOENIX_APP_URL;
+const PHOENIX_URL = process.env.MYTRACELIGHT_E2E_PHOENIX_APP_URL;
 if (!PHOENIX_URL) {
   throw new Error(
-    "Required environment variable SENTRY_E2E_PHOENIX_APP_URL is not set."
+    "Required environment variable MYTRACELIGHT_E2E_PHOENIX_APP_URL is not set."
   );
 }
 
-function transactions(events: SentryEvent[]): TransactionWithSpans[] {
+function transactions(events: MyTraceLightEvent[]): TransactionWithSpans[] {
   return events.filter(
     (e) => e.type === "transaction"
   ) as TransactionWithSpans[];
 }
 
 function findByRoute(
-  events: SentryEvent[],
+  events: MyTraceLightEvent[],
   route: string
 ): TransactionWithSpans | undefined {
   return transactions(events).find(
@@ -29,7 +29,7 @@ function findByRoute(
 }
 
 function findByName(
-  events: SentryEvent[],
+  events: MyTraceLightEvent[],
   name: string
 ): TransactionWithSpans | undefined {
   return transactions(events).find((t) => t.transaction === name);

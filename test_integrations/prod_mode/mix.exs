@@ -21,7 +21,7 @@ defmodule ProdMode.MixProject do
 
   defp deps do
     [
-      {:sentry, path: "../.."},
+      {:mytracelight, path: "../.."},
       {:finch, dep_version(:finch, current_elixir_version())},
       {:jason, "~> 1.1"},
       {:hpax, dep_version(:hpax, current_elixir_version()), override: true}

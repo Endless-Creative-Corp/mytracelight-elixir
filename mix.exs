@@ -1,20 +1,20 @@
-defmodule Sentry.Mixfile do
+defmodule MyTraceLight.Mixfile do
   use Mix.Project
 
   @version "14.2.0"
-  @source_url "https://github.com/getsentry/sentry-elixir"
+  @source_url "https://github.com/enrichoalkalas01/mytracelight-elixir"
 
   def project do
     [
-      app: :sentry,
+      app: :mytracelight,
       version: @version,
       elixir: "~> 1.13",
       lockfile: lockfile(current_elixir_version()),
-      description: "The Official Elixir client for Sentry",
+      description: "The Official Elixir client for MyTraceLight",
       package: package(),
       deps: deps(),
       elixirc_paths: elixirc_paths(Mix.env()),
-      test_paths: test_paths(System.get_env("SENTRY_INTEGRATION")),
+      test_paths: test_paths(System.get_env("MYTRACELIGHT_INTEGRATION")),
       test_ignore_filters: [~r|/fixtures/|],
       dialyzer: [
         flags: [:unmatched_returns, :error_handling, :extra_return],
@@ -24,7 +24,7 @@ defmodule Sentry.Mixfile do
         plt_add_apps: [:mix, :ex_unit]
       ],
       test_coverage: [tool: ExCoveralls],
-      name: "Sentry",
+      name: "MyTraceLight",
       docs: [
         extra_section: "Guides",
         extras: [
@@ -49,17 +49,16 @@ defmodule Sentry.Mixfile do
           "Upgrade Guides": [~r{^pages/upgrade}]
         ],
         groups_for_modules: [
-          "Plug and Phoenix": [Sentry.PlugCapture, Sentry.PlugContext, Sentry.LiveViewHook],
-          Loggers: [Sentry.LoggerBackend, Sentry.LoggerHandler],
-          "Data Structures": [Sentry.Attachment, Sentry.CheckIn, Sentry.ClientReport],
-          HTTP: [Sentry.HTTPClient, Sentry.FinchClient, Sentry.HackneyClient],
-          Interfaces: [~r/^Sentry\.Interfaces/],
-          Testing: [Sentry.Test]
+          "Plug and Phoenix": [MyTraceLight.PlugCapture, MyTraceLight.PlugContext, MyTraceLight.LiveViewHook],
+          Loggers: [MyTraceLight.LoggerBackend, MyTraceLight.LoggerHandler],
+          "Data Structures": [MyTraceLight.Attachment, MyTraceLight.CheckIn, MyTraceLight.ClientReport],
+          HTTP: [MyTraceLight.HTTPClient, MyTraceLight.FinchClient, MyTraceLight.HackneyClient],
+          Interfaces: [~r/^MyTraceLight\.Interfaces/],
+          Testing: [MyTraceLight.Test]
         ],
         source_ref: "#{@version}",
         source_url: @source_url,
         main: "readme",
-        logo: "assets/logo.png",
         skip_undefined_reference_warnings_on: [
           "CHANGELOG.md",
           "pages/upgrade-9.x.md",
@@ -105,12 +104,12 @@ defmodule Sentry.Mixfile do
 
   def application do
     [
-      mod: {Sentry.Application, []},
+      mod: {MyTraceLight.Application, []},
       extra_applications: extra_applications(Mix.env()),
       registered: [
-        Sentry.Dedupe,
-        Sentry.Transport.SenderRegistry,
-        Sentry.Supervisor
+        MyTraceLight.Dedupe,
+        MyTraceLight.Transport.SenderRegistry,
+        MyTraceLight.Supervisor
       ]
     ]
   end
@@ -131,7 +130,7 @@ defmodule Sentry.Mixfile do
   defp deps do
     [
       {:nimble_options, "~> 1.0"},
-      # This is only needed by `Sentry.Test`
+      # This is only needed by `MyTraceLight.Test`
       {:nimble_ownership, "~> 1.0"},
 
       # Optional dependencies
@@ -158,10 +157,10 @@ defmodule Sentry.Mixfile do
       {:oban, "~> 2.17 and >= 2.17.6", only: [:test]},
       {:quantum, "~> 3.0", only: [:test]},
 
-      # Optional dependencies for Sentry.OpenTelemetry - we allow any version
+      # Optional dependencies for MyTraceLight.OpenTelemetry - we allow any version
       # because the actual version requirements are verified via VersionChecker.
-      # This is to allow users install `sentry` even when they rely on opentelemetry
-      # libs that are too old for Sentry tracing feature.
+      # This is to allow users install `mytracelight` even when they rely on opentelemetry
+      # libs that are too old for MyTraceLight tracing feature.
       {:opentelemetry, ">= 0.0.0", optional: true},
       {:opentelemetry_api, ">= 0.0.0", optional: true},
       {:opentelemetry_exporter, ">= 0.0.0", optional: true},
@@ -227,7 +226,7 @@ defmodule Sentry.Mixfile do
       maintainers: ["Mitchell Henke", "Jason Stiebs"],
       licenses: ["MIT"],
       links: %{
-        "Changelog" => "#{@source_url}/blob/master/CHANGELOG.md",
+        "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md",
         "GitHub" => @source_url
       }
     ]
@@ -235,7 +234,7 @@ defmodule Sentry.Mixfile do
 
   defp aliases do
     [
-      test: ["sentry.package_source_code", "test"],
+      test: ["mytracelight.package_source_code", "test"],
       "test.integrations": &run_integration_tests_if_supported/1,
       "test.conventions": &run_conventions_check/1
     ]

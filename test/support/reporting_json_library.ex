@@ -12,7 +12,7 @@ defmodule ReportingJSONLibrary do
   @doc """
   Sends `{:encoded, encoding_pid}` to `pid` on every non-trivial encode.
 
-  Empty maps are ignored so that `Sentry.Config`'s own validation encode (which
+  Empty maps are ignored so that `MyTraceLight.Config`'s own validation encode (which
   runs on whichever process calls `put_test_config/1`) isn't reported.
   """
   @spec report_to(pid()) :: :ok
@@ -28,11 +28,11 @@ defmodule ReportingJSONLibrary do
       end
     end
 
-    Sentry.JSON.encode(data, default_library())
+    MyTraceLight.JSON.encode(data, default_library())
   end
 
   def decode(binary) do
-    Sentry.JSON.decode(binary, default_library())
+    MyTraceLight.JSON.decode(binary, default_library())
   end
 
   defp default_library do

@@ -3,7 +3,7 @@ defmodule PhoenixApp.DistributedTracesTest do
 
   require OpenTelemetry.Tracer, as: Tracer
 
-  import Sentry.TestHelpers
+  import MyTraceLight.TestHelpers
 
   @trace_id String.duplicate("a", 32)
   @remote_span_id String.duplicate("b", 16)
@@ -12,7 +12,7 @@ defmodule PhoenixApp.DistributedTracesTest do
     # Runtime metrics, logs, and client reports share this Bypass. Collecting
     # the first envelope of any type drops the transaction when one of those
     # arrives first.
-    Sentry.Test.setup_sentry(
+    MyTraceLight.Test.setup_mytracelight(
       collect_envelopes: [type: "transaction"],
       traces_sample_rate: 1.0
     )
@@ -27,7 +27,7 @@ defmodule PhoenixApp.DistributedTracesTest do
       PhoenixApp.Repo.query!("SELECT 1")
     end
 
-    assert [tx] = collect_sentry_transactions(ref, 1, timeout: 500),
+    assert [tx] = collect_mytracelight_transactions(ref, 1, timeout: 500),
            "nothing was reported for work continuing an upstream trace"
 
     assert tx["transaction"] == "etl.sync"

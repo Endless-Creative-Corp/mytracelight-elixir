@@ -8,7 +8,7 @@ defmodule PhoenixAppWeb.Router do
     plug :put_root_layout, html: {PhoenixAppWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
-    plug Sentry.Plug.LiveViewContext
+    plug MyTraceLight.Plug.LiveViewContext
   end
 
   pipeline :api do
@@ -75,7 +75,7 @@ defmodule PhoenixAppWeb.Router do
     get "/responses/:status", ResponseStatusController, :show
     get "/api/data", PageController, :api_data
     post "/api/oban-job", PageController, :api_oban_job
-    put "/sentry-test-config", TestConfigController, :update
+    put "/mytracelight-test-config", TestConfigController, :update
   end
 
   forward "/scrubbing-demo/forwarded", PhoenixAppWeb.ScrubbingDemoForwardedRouter

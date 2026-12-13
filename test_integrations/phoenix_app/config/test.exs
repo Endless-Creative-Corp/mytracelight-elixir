@@ -31,7 +31,7 @@ config :phoenix, :plug_init_mode, :runtime
 config :phoenix_live_view,
   enable_expensive_runtime_checks: true
 
-config :sentry,
+config :mytracelight,
   dsn: nil,
   environment_name: :test,
   enable_source_code_context: true,
@@ -46,7 +46,7 @@ config :sentry,
     metadata: :all
   ]
 
-config :opentelemetry, span_processor: {Sentry.OpenTelemetry.SpanProcessor, []}
+config :opentelemetry, span_processor: {MyTraceLight.OpenTelemetry.SpanProcessor, []}
 
 config :phoenix_app, Oban,
   repo: PhoenixApp.Repo,

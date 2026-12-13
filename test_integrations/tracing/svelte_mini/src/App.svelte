@@ -1,11 +1,11 @@
 <script>
-  import * as Sentry from "@sentry/svelte";
+  import * as MyTraceLight from "@sentry/svelte";
 
   let loading = $state(false);
   let result = $state("");
 
   async function makeRequest(method, url) {
-    return await Sentry.startSpan(
+    return await MyTraceLight.startSpan(
       { op: "http.client", name: `${method} ${url}` },
       async (span) => {
         const parsedURL = new URL(url, location.origin);
@@ -36,7 +36,7 @@
     loading = true;
     result = "";
     try {
-      const response = await makeRequest("GET", `${SENTRY_E2E_PHOENIX_APP_URL}/error`);
+      const response = await makeRequest("GET", `${MYTRACELIGHT_E2E_PHOENIX_APP_URL}/error`);
 
       if (response.ok) {
         const data = await response.json();
@@ -55,7 +55,7 @@
     loading = true;
     result = "";
     try {
-      const response = await makeRequest("POST", `${SENTRY_E2E_PHOENIX_APP_URL}/api/oban-job`);
+      const response = await makeRequest("POST", `${MYTRACELIGHT_E2E_PHOENIX_APP_URL}/api/oban-job`);
 
       if (response.ok) {
         const data = await response.json();
@@ -74,7 +74,7 @@
     loading = true;
     result = "";
     try {
-      const response = await makeRequest("GET", `${SENTRY_E2E_PHOENIX_APP_URL}/api/data`);
+      const response = await makeRequest("GET", `${MYTRACELIGHT_E2E_PHOENIX_APP_URL}/api/data`);
 
       if (response.ok) {
         const data = await response.json();

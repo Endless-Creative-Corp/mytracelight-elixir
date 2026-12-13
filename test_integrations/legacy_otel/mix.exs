@@ -22,7 +22,7 @@ defmodule LegacyOtel.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:sentry, path: "../.."},
+      {:mytracelight, path: "../.."},
       {:finch, dep_version(:finch, current_elixir_version())},
       {:jason, "~> 1.1", optional: true},
       {:opentelemetry, "~> 1.3.0"},

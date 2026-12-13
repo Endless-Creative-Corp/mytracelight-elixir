@@ -1,14 +1,14 @@
-defmodule Sentry.ExamplePlugApplication do
+defmodule MyTraceLight.ExamplePlugApplication do
   use Plug.Router
-  use Sentry.PlugCapture
+  use MyTraceLight.PlugCapture
   use Plug.ErrorHandler
 
   import ExUnit.Assertions
 
-  alias Sentry.TestHelpers
+  alias MyTraceLight.TestHelpers
 
   plug Plug.Parsers, parsers: [:multipart, :urlencoded]
-  plug Sentry.PlugContext
+  plug MyTraceLight.PlugContext
   plug :match
   plug :dispatch
 
@@ -48,7 +48,7 @@ defmodule Sentry.ExamplePlugApplication do
 
   def handle_errors(conn, %{kind: _kind, reason: _reason, stack: _stack}) do
     response =
-      case Sentry.get_last_event_id_and_source() do
+      case MyTraceLight.get_last_event_id_and_source() do
         {event_id, :plug} ->
           opts =
             %{title: "Testing", eventId: event_id}
@@ -57,8 +57,8 @@ defmodule Sentry.ExamplePlugApplication do
           """
           <script src="https://browser.sentry-cdn.com/5.9.1/bundle.min.js" integrity="sha384-/x1aHz0nKRd6zVUazsV6CbQvjJvr6zQL2CHbQZf3yoLkezyEtZUpqUNnOLW9Nt3v" crossorigin="anonymous"></script>
           <script>
-          Sentry.init({ dsn: '#{inspect(Sentry.Config.dsn())}' });
-          Sentry.showReportDialog(#{opts})
+          MyTraceLight.init({ dsn: '#{inspect(MyTraceLight.Config.dsn())}' });
+          MyTraceLight.showReportDialog(#{opts})
           </script>
           """
 

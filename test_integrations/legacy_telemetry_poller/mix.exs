@@ -20,7 +20,7 @@ defmodule LegacyTelemetryPoller.MixProject do
 
   defp deps do
     [
-      {:sentry, path: "../.."},
+      {:mytracelight, path: "../.."},
       {:hackney, "~> 1.20"},
       {:jason, "~> 1.1"},
       {:telemetry, "~> 0.4.3"},

@@ -1,9 +1,9 @@
-defmodule Sentry.LoggerBackendTest do
-  use Sentry.Case, async: false
+defmodule MyTraceLight.LoggerBackendTest do
+  use MyTraceLight.Case, async: false
 
-  import Sentry.TestHelpers
+  import MyTraceLight.TestHelpers
 
-  alias Sentry.TestGenServer
+  alias MyTraceLight.TestGenServer
 
   require Logger
 
@@ -13,14 +13,14 @@ defmodule Sentry.LoggerBackendTest do
     # The legacy Logger backend's callbacks run inside the backend manager process.
     # Tag that process with this test's scope so Config lookups made from inside
     # the backend resolve against the current test's overrides. Safe because this
-    # suite is `async: false` and is the only one using Sentry.LoggerBackend.
-    Sentry.Test.Config.allow(self(), logger_backend_owner())
+    # suite is `async: false` and is the only one using MyTraceLight.LoggerBackend.
+    MyTraceLight.Test.Config.allow(self(), logger_backend_owner())
 
-    assert {:ok, _} = add_logger_backend(Sentry.LoggerBackend)
+    assert {:ok, _} = add_logger_backend(MyTraceLight.LoggerBackend)
 
     on_exit(fn ->
-      configure_logger_backend(Sentry.LoggerBackend, [])
-      :ok = remove_logger_backend(Sentry.LoggerBackend)
+      configure_logger_backend(MyTraceLight.LoggerBackend, [])
+      :ok = remove_logger_backend(MyTraceLight.LoggerBackend)
     end)
   end
 
@@ -51,7 +51,7 @@ defmodule Sentry.LoggerBackendTest do
     assert event.message.formatted =~ ~s<State: []>
 
     # The stacktrace seems to be quite flaky, see
-    # https://github.com/getsentry/sentry-elixir/actions/runs/8858037496/job/24326204153.
+    # https://github.com/enrichoalkalas01/mytracelight-elixir/actions/runs/8858037496/job/24326204153.
     # Instead of going nuts with flaky tests, just assert stuff if it's there, otherwise
     # it's fine. Just make sure that on the latest Elixir/OTP versions it's there.
     if System.otp_release() >= "26" do
@@ -80,7 +80,7 @@ defmodule Sentry.LoggerBackendTest do
     pid = start_supervised!(TestGenServer)
 
     TestGenServer.run_async(pid, fn state ->
-      Sentry.Context.add_breadcrumb(%{message: "test"})
+      MyTraceLight.Context.add_breadcrumb(%{message: "test"})
       {:noreply, state}
     end)
 
@@ -127,7 +127,7 @@ defmodule Sentry.LoggerBackendTest do
 
     :get
     |> Plug.Test.conn("/spawn_error_route")
-    |> Plug.run([{Sentry.ExamplePlugApplication, []}])
+    |> Plug.run([{MyTraceLight.ExamplePlugApplication, []}])
 
     assert_receive {^ref, event}
 
@@ -136,39 +136,39 @@ defmodule Sentry.LoggerBackendTest do
   end
 
   test "sends two errors when a Plug process crashes if cowboy domain is not excluded" do
-    configure_logger_backend(Sentry.LoggerBackend, excluded_domains: [])
+    configure_logger_backend(MyTraceLight.LoggerBackend, excluded_domains: [])
 
     ref = register_before_send()
 
-    start_supervised!(Sentry.ExamplePlugApplication, restart: :temporary)
+    start_supervised!(MyTraceLight.ExamplePlugApplication, restart: :temporary)
 
     Finch.build(:get, "http://127.0.0.1:8003/error_route", [], "", [])
-    |> Finch.request(Sentry.FinchClient)
+    |> Finch.request(MyTraceLight.FinchClient)
 
     assert_receive {^ref, _event}, 1000
     assert_receive {^ref, _event}, 1000
   after
-    configure_logger_backend(Sentry.LoggerBackend, excluded_domains: [:cowboy, :bandit])
+    configure_logger_backend(MyTraceLight.LoggerBackend, excluded_domains: [:cowboy, :bandit])
   end
 
   test "sends two errors when a Plug process crashes if PlugCapture is used and :bandit not excluded" do
-    configure_logger_backend(Sentry.LoggerBackend, excluded_domains: [])
+    configure_logger_backend(MyTraceLight.LoggerBackend, excluded_domains: [])
 
     ref = register_before_send()
 
-    start_supervised!({Sentry.ExamplePlugApplication, server: :bandit}, restart: :temporary)
+    start_supervised!({MyTraceLight.ExamplePlugApplication, server: :bandit}, restart: :temporary)
 
     Finch.build(:get, "http://127.0.0.1:8003/error_route", [], "", [])
-    |> Finch.request(Sentry.FinchClient)
+    |> Finch.request(MyTraceLight.FinchClient)
 
     assert_receive {^ref, _event}, 1000
     assert_receive {^ref, _event}, 1000
   after
-    configure_logger_backend(Sentry.LoggerBackend, excluded_domains: [:cowboy, :bandit])
+    configure_logger_backend(MyTraceLight.LoggerBackend, excluded_domains: [:cowboy, :bandit])
   end
 
   test "ignores log messages with excluded domains" do
-    configure_logger_backend(Sentry.LoggerBackend,
+    configure_logger_backend(MyTraceLight.LoggerBackend,
       capture_log_messages: true,
       excluded_domains: [:test_domain]
     )
@@ -183,7 +183,7 @@ defmodule Sentry.LoggerBackendTest do
   end
 
   test "includes Logger metadata for keys configured to be included" do
-    configure_logger_backend(Sentry.LoggerBackend,
+    configure_logger_backend(MyTraceLight.LoggerBackend,
       metadata: [:string, :number, :map, :list, :chardata]
     )
 
@@ -211,7 +211,7 @@ defmodule Sentry.LoggerBackendTest do
   end
 
   test "does not include Logger metadata when disabled" do
-    configure_logger_backend(Sentry.LoggerBackend, metadata: [])
+    configure_logger_backend(MyTraceLight.LoggerBackend, metadata: [])
     ref = register_before_send()
 
     pid = start_supervised!(TestGenServer)
@@ -231,7 +231,7 @@ defmodule Sentry.LoggerBackendTest do
   end
 
   test "supports :all for Logger metadata" do
-    configure_logger_backend(Sentry.LoggerBackend, metadata: :all)
+    configure_logger_backend(MyTraceLight.LoggerBackend, metadata: :all)
     ref = register_before_send()
 
     pid = start_supervised!(TestGenServer)
@@ -254,11 +254,11 @@ defmodule Sentry.LoggerBackendTest do
     assert {%FunctionClauseError{}, _stacktrace} = event.extra.logger_metadata.crash_reason
 
     # Make sure that all this stuff is serializable.
-    assert Sentry.Client.render_event(event).extra.logger_metadata.pid =~ "#PID<"
+    assert MyTraceLight.Client.render_event(event).extra.logger_metadata.pid =~ "#PID<"
   end
 
   test "sends all messages if :capture_log_messages is true" do
-    configure_logger_backend(Sentry.LoggerBackend, capture_log_messages: true)
+    configure_logger_backend(MyTraceLight.LoggerBackend, capture_log_messages: true)
 
     ref = register_before_send()
 
@@ -267,18 +267,18 @@ defmodule Sentry.LoggerBackendTest do
     assert_receive {^ref, event}
     assert event.message.formatted == "Testing"
   after
-    configure_logger_backend(Sentry.LoggerBackend, capture_log_messages: false)
+    configure_logger_backend(MyTraceLight.LoggerBackend, capture_log_messages: false)
   end
 
   test "sends warning messages when configured to :warning" do
-    configure_logger_backend(Sentry.LoggerBackend,
+    configure_logger_backend(MyTraceLight.LoggerBackend,
       level: :warning,
       capture_log_messages: true
     )
 
     ref = register_before_send()
 
-    Sentry.Context.set_user_context(%{user_id: 3})
+    MyTraceLight.Context.set_user_context(%{user_id: 3})
     Logger.log(:warning, "Testing")
 
     assert_receive {^ref, event}
@@ -286,15 +286,15 @@ defmodule Sentry.LoggerBackendTest do
     assert event.message.formatted == "Testing"
     assert event.user.user_id == 3
   after
-    configure_logger_backend(Sentry.LoggerBackend, level: :error, capture_log_messages: false)
+    configure_logger_backend(MyTraceLight.LoggerBackend, level: :error, capture_log_messages: false)
   end
 
   test "does not send debug messages when configured to :error" do
-    configure_logger_backend(Sentry.LoggerBackend, capture_log_messages: true)
+    configure_logger_backend(MyTraceLight.LoggerBackend, capture_log_messages: true)
 
     ref = register_before_send()
 
-    Sentry.Context.set_user_context(%{user_id: 3})
+    MyTraceLight.Context.set_user_context(%{user_id: 3})
 
     Logger.error("Error")
     Logger.debug("Debug")
@@ -302,15 +302,15 @@ defmodule Sentry.LoggerBackendTest do
     assert_receive {^ref, event}
     assert_formatted_message_matches(event, "Error")
   after
-    configure_logger_backend(Sentry.LoggerBackend, level: :error, capture_log_messages: false)
+    configure_logger_backend(MyTraceLight.LoggerBackend, level: :error, capture_log_messages: false)
   end
 
-  test "Sentry metadata and extra context are retrieved from callers" do
-    configure_logger_backend(Sentry.LoggerBackend, capture_log_messages: true)
+  test "MyTraceLight metadata and extra context are retrieved from callers" do
+    configure_logger_backend(MyTraceLight.LoggerBackend, capture_log_messages: true)
     ref = register_before_send()
 
-    Sentry.Context.set_extra_context(%{day_of_week: "Friday"})
-    Sentry.Context.set_user_context(%{user_id: 3})
+    MyTraceLight.Context.set_extra_context(%{day_of_week: "Friday"})
+    MyTraceLight.Context.set_user_context(%{user_id: 3})
 
     {:ok, task} = Task.start_link(__MODULE__, :task, [self()])
     send(task, :go)
@@ -326,7 +326,7 @@ defmodule Sentry.LoggerBackendTest do
   end
 
   test "handles malformed :callers metadata" do
-    configure_logger_backend(Sentry.LoggerBackend, capture_log_messages: true)
+    configure_logger_backend(MyTraceLight.LoggerBackend, capture_log_messages: true)
     ref = register_before_send()
 
     dead_pid = spawn(fn -> :ok end)
@@ -337,17 +337,17 @@ defmodule Sentry.LoggerBackendTest do
     assert_formatted_message_matches(event, "Error")
   end
 
-  test "doesn't log events with :sentry as a domain" do
-    configure_logger_backend(Sentry.LoggerBackend, capture_log_messages: true)
+  test "doesn't log events with :mytracelight as a domain" do
+    configure_logger_backend(MyTraceLight.LoggerBackend, capture_log_messages: true)
     ref = register_before_send()
 
-    Logger.error("Error", domain: [:sentry])
+    Logger.error("Error", domain: [:mytracelight])
 
     refute_received {^ref, _event}
   end
 
   test "sets event level to Logger message level" do
-    configure_logger_backend(Sentry.LoggerBackend,
+    configure_logger_backend(MyTraceLight.LoggerBackend,
       level: :warning,
       capture_log_messages: true
     )
@@ -359,7 +359,7 @@ defmodule Sentry.LoggerBackendTest do
     assert_receive {^ref, event}
     assert event.level == :warning
   after
-    configure_logger_backend(Sentry.LoggerBackend, level: :error, capture_log_messages: false)
+    configure_logger_backend(MyTraceLight.LoggerBackend, level: :error, capture_log_messages: false)
   end
 
   def task(parent, fun \\ fn -> raise "oops" end) do
@@ -395,7 +395,7 @@ defmodule Sentry.LoggerBackendTest do
   end
 
   defp assert_formatted_message_matches(event, string) do
-    assert %Sentry.Event{} = event
+    assert %MyTraceLight.Event{} = event
 
     assert Map.get(event.message, :formatted, "") =~ string, """
     Expected the event to have a filled-in message containing the word "Error", but

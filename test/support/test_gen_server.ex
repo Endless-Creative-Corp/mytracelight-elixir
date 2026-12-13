@@ -1,4 +1,4 @@
-defmodule Sentry.TestGenServer do
+defmodule MyTraceLight.TestGenServer do
   use GenServer
 
   def start_link(test_pid \\ self()) do

@@ -17,7 +17,7 @@ import Config
 #       metadata: [:user_id]
 #
 
-config :sentry,
+config :mytracelight,
   dsn: "http://public:secret@localhost:8080/1",
   environment_name: Mix.env(),
   enable_source_code_context: true,

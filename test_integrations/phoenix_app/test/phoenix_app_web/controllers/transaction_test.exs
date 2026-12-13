@@ -1,19 +1,19 @@
-defmodule Sentry.Integrations.Phoenix.TransactionTest do
+defmodule MyTraceLight.Integrations.Phoenix.TransactionTest do
   use PhoenixAppWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
-  import Sentry.TestHelpers
-  import Sentry.Test.Assertions
+  import MyTraceLight.TestHelpers
+  import MyTraceLight.Test.Assertions
 
   setup do
-    Sentry.Test.setup_sentry(collect_envelopes: true, traces_sample_rate: 1.0)
+    MyTraceLight.Test.setup_mytracelight(collect_envelopes: true, traces_sample_rate: 1.0)
   end
 
   test "GET /transaction", %{conn: conn, ref: ref} do
     get(conn, ~p"/transaction")
 
     tx =
-      assert_sentry_transaction(ref,
+      assert_mytracelight_transaction(ref,
         transaction: "test_span",
         transaction_info: %{"source" => "custom"},
         contexts: %{trace: %{origin: "phoenix_app", op: "test_span"}}
@@ -25,9 +25,9 @@ defmodule Sentry.Integrations.Phoenix.TransactionTest do
   test "GET /users", %{conn: conn, ref: ref} do
     get(conn, ~p"/users")
 
-    assert [mount_tx, handle_params_tx] = collect_sentry_transactions(ref, 2)
+    assert [mount_tx, handle_params_tx] = collect_mytracelight_transactions(ref, 2)
 
-    assert_sentry_report(mount_tx,
+    assert_mytracelight_report(mount_tx,
       transaction: "PhoenixAppWeb.UserLive.Index.mount",
       transaction_info: %{"source" => "custom"},
       contexts: %{
@@ -44,7 +44,7 @@ defmodule Sentry.Integrations.Phoenix.TransactionTest do
     assert span_ecto["description"] ==
              "SELECT u0.\"id\", u0.\"name\", u0.\"age\", u0.\"inserted_at\", u0.\"updated_at\" FROM \"users\" AS u0"
 
-    assert_sentry_report(handle_params_tx,
+    assert_mytracelight_report(handle_params_tx,
       transaction: "PhoenixAppWeb.UserLive.Index.handle_params",
       transaction_info: %{"source" => "custom"},
       contexts: %{
@@ -62,7 +62,7 @@ defmodule Sentry.Integrations.Phoenix.TransactionTest do
     get(conn, ~p"/nested-spans")
 
     tx =
-      assert_sentry_transaction(ref,
+      assert_mytracelight_transaction(ref,
         transaction: "root_span",
         transaction_info: %{"source" => "custom"},
         contexts: %{trace: %{origin: "phoenix_app", op: "root_span"}}
@@ -105,7 +105,7 @@ defmodule Sentry.Integrations.Phoenix.TransactionTest do
   } do
     get(conn, ~p"/users")
 
-    assert [mount_tx, handle_params_tx] = collect_sentry_transactions(ref, 2)
+    assert [mount_tx, handle_params_tx] = collect_mytracelight_transactions(ref, 2)
 
     assert mount_tx["transaction"] == "PhoenixAppWeb.UserLive.Index.mount"
     assert length(mount_tx["spans"]) == 1
@@ -137,14 +137,14 @@ defmodule Sentry.Integrations.Phoenix.TransactionTest do
 
       get(conn, ~p"/users")
 
-      transactions = collect_sentry_transactions(ref, 2)
+      transactions = collect_mytracelight_transactions(ref, 2)
 
-      find_sentry_report!(transactions,
+      find_mytracelight_report!(transactions,
         transaction: "PhoenixAppWeb.UserLive.Index.mount",
         contexts: %{trace: %{trace_id: trace_id, parent_span_id: parent_span_id}}
       )
 
-      find_sentry_report!(transactions,
+      find_mytracelight_report!(transactions,
         transaction: "PhoenixAppWeb.UserLive.Index.handle_params",
         contexts: %{trace: %{trace_id: trace_id, parent_span_id: parent_span_id}}
       )
@@ -165,7 +165,7 @@ defmodule Sentry.Integrations.Phoenix.TransactionTest do
 
       view |> element("#increment-btn") |> render_click()
 
-      find_sentry_transaction!(ref,
+      find_mytracelight_transaction!(ref,
         count: 5,
         timeout: 2000,
         transaction: ~r/handle_event#increment/,
@@ -185,7 +185,7 @@ defmodule Sentry.Integrations.Phoenix.TransactionTest do
 
       get(conn, ~p"/users")
 
-      find_sentry_transaction!(ref,
+      find_mytracelight_transaction!(ref,
         count: 2,
         transaction: "PhoenixAppWeb.UserLive.Index.mount",
         contexts: %{trace: %{trace_id: trace_id}}

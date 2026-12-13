@@ -2,14 +2,14 @@ defmodule PhoenixApp.IgnoredStatusTracesTest do
   use ExUnit.Case, async: false
 
   import ExUnit.CaptureLog
-  import Sentry.TestHelpers
+  import MyTraceLight.TestHelpers
 
   @port 4102
   @base_url "http://localhost:#{@port}"
 
   setup do
     start_supervised!({Bandit, plug: PhoenixAppWeb.Endpoint, scheme: :http, port: @port})
-    Sentry.Test.setup_sentry(collect_envelopes: true, traces_sample_rate: 1.0)
+    MyTraceLight.Test.setup_mytracelight(collect_envelopes: true, traces_sample_rate: 1.0)
   end
 
   test "a request answered with an ignored status is not traced", %{ref: ref} do
@@ -119,7 +119,7 @@ defmodule PhoenixApp.IgnoredStatusTracesTest do
   end
 
   defp reported_transactions(ref) do
-    collect_sentry_transactions(ref, 100, timeout: 1000)
+    collect_mytracelight_transactions(ref, 100, timeout: 1000)
   end
 
   defp traced_paths(ref) do
@@ -127,7 +127,7 @@ defmodule PhoenixApp.IgnoredStatusTracesTest do
   end
 
   defp discarded_outcomes(sender, ref, reason) do
-    :ok = Sentry.ClientReport.Sender.flush(sender)
+    :ok = MyTraceLight.ClientReport.Sender.flush(sender)
 
     for outcome <- await_client_report(ref)["discarded_events"],
         outcome["reason"] == reason,

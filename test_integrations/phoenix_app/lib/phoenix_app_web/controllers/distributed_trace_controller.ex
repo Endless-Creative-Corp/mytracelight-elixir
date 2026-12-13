@@ -8,7 +8,7 @@ defmodule PhoenixAppWeb.DistributedTraceController do
   so their parent belongs to another process entirely.
 
   Exercised by the tracing e2e suite, and useful for manually verifying
-  reported traces in the Sentry UI: run the server with a real `SENTRY_DSN`
+  reported traces in the MyTraceLight UI: run the server with a real `MYTRACELIGHT_DSN`
   and click through `/distributed-traces`.
   """
 
@@ -85,12 +85,12 @@ defmodule PhoenixAppWeb.DistributedTraceController do
   defp upstream_traceparent(conn) do
     case get_req_header(conn, "traceparent") do
       [traceparent | _] -> traceparent
-      [] -> conn |> get_req_header("sentry-trace") |> from_sentry_trace()
+      [] -> conn |> get_req_header("sentry-trace") |> from_mytracelight_trace()
     end
   end
 
-  defp from_sentry_trace([sentry_trace | _]) do
-    case String.split(sentry_trace, "-") do
+  defp from_mytracelight_trace([mytracelight_trace | _]) do
+    case String.split(mytracelight_trace, "-") do
       [trace_id, span_id | rest] ->
         flags = if rest == ["0"], do: "00", else: "01"
         "00-#{trace_id}-#{span_id}-#{flags}"
@@ -100,5 +100,5 @@ defmodule PhoenixAppWeb.DistributedTraceController do
     end
   end
 
-  defp from_sentry_trace(_), do: nil
+  defp from_mytracelight_trace(_), do: nil
 end

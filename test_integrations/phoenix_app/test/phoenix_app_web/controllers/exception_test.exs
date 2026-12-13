@@ -1,19 +1,19 @@
-defmodule Sentry.Integrations.Phoenix.ExceptionTest do
+defmodule MyTraceLight.Integrations.Phoenix.ExceptionTest do
   use PhoenixAppWeb.ConnCase, async: false
 
-  import Sentry.Test.Assertions
+  import MyTraceLight.Test.Assertions
 
   setup do
-    Sentry.Test.setup_sentry(collect_envelopes: true, traces_sample_rate: 1.0)
+    MyTraceLight.Test.setup_mytracelight(collect_envelopes: true, traces_sample_rate: 1.0)
   end
 
-  test "GET /exception sends exception to Sentry", %{conn: conn} do
+  test "GET /exception sends exception to MyTraceLight", %{conn: conn} do
     assert_raise RuntimeError, "Test exception", fn ->
       get(conn, ~p"/exception")
     end
 
     event =
-      assert_sentry_report(:event,
+      assert_mytracelight_report(:event,
         level: :error,
         original_exception: %RuntimeError{message: "Test exception"}
       )
@@ -28,11 +28,11 @@ defmodule Sentry.Integrations.Phoenix.ExceptionTest do
     get(conn, ~p"/traced-exception")
 
     event =
-      assert_sentry_report(:event,
+      assert_mytracelight_report(:event,
         original_exception: %RuntimeError{message: "Traced exception"}
       )
 
-    transaction = find_sentry_transaction!(ref, transaction: "process_order")
+    transaction = find_mytracelight_transaction!(ref, transaction: "process_order")
 
     assert event.contexts.trace.trace_id == transaction["contexts"]["trace"]["trace_id"]
     assert event.contexts.trace.span_id == transaction["contexts"]["trace"]["span_id"]

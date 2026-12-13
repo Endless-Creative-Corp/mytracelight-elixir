@@ -1,21 +1,21 @@
-defmodule Sentry.TestHelpers do
+defmodule MyTraceLight.TestHelpers do
   import ExUnit.Assertions
 
   @spec decode!(String.t()) :: term()
   def decode!(binary) do
-    assert {:ok, data} = Sentry.JSON.decode(binary, Sentry.Config.json_library())
+    assert {:ok, data} = MyTraceLight.JSON.decode(binary, MyTraceLight.Config.json_library())
     data
   end
 
   @spec decode!(term()) :: String.t()
   def encode!(data) do
-    assert {:ok, binary} = Sentry.JSON.encode(data, Sentry.Config.json_library())
+    assert {:ok, binary} = MyTraceLight.JSON.encode(data, MyTraceLight.Config.json_library())
     binary
   end
 
   @spec put_test_config(keyword()) :: :ok
   def put_test_config(config) when is_list(config) do
-    Sentry.Test.Config.put(config)
+    MyTraceLight.Test.Config.put(config)
   end
 
   @spec set_mix_shell(module()) :: :ok
@@ -28,7 +28,7 @@ defmodule Sentry.TestHelpers do
 
   @spec all_config() :: keyword()
   def all_config do
-    Enum.sort(for {{:sentry_config, key}, value} <- :persistent_term.get(), do: {key, value})
+    Enum.sort(for {{:mytracelight_config, key}, value} <- :persistent_term.get(), do: {key, value})
   end
 
   @spec setup_bypass(keyword()) :: %{bypass: Bypass.t()}
@@ -38,7 +38,7 @@ defmodule Sentry.TestHelpers do
     # Stub all envelope requests by default so tests that don't explicitly
     # collect envelopes won't fail from background OTel span sends.
     Bypass.stub(bypass, "POST", "/api/1/envelope/", fn conn ->
-      Plug.Conn.resp(conn, 200, ~s<{"id": "#{Sentry.UUID.uuid4_hex()}"}>)
+      Plug.Conn.resp(conn, 200, ~s<{"id": "#{MyTraceLight.UUID.uuid4_hex()}"}>)
     end)
 
     config =
@@ -52,28 +52,28 @@ defmodule Sentry.TestHelpers do
     %{bypass: bypass}
   end
 
-  # Bypass envelope helpers — delegated to Sentry.Test
+  # Bypass envelope helpers — delegated to MyTraceLight.Test
 
-  defdelegate decode_envelope!(binary), to: Sentry.Test
-  defdelegate extract_events(envelope_items_list), to: Sentry.Test
-  defdelegate extract_transactions(envelope_items_list), to: Sentry.Test
-  defdelegate extract_log_items(envelope_items_list), to: Sentry.Test
-  defdelegate extract_check_ins(envelope_items_list), to: Sentry.Test
-  defdelegate extract_metric_items(envelope_items_list), to: Sentry.Test
-  defdelegate collect_sentry_events(ref, count), to: Sentry.Test
-  defdelegate collect_sentry_events(ref, count, opts), to: Sentry.Test
-  defdelegate collect_sentry_transactions(ref, count), to: Sentry.Test
-  defdelegate collect_sentry_transactions(ref, count, opts), to: Sentry.Test
-  defdelegate collect_sentry_logs(ref, count), to: Sentry.Test
-  defdelegate collect_sentry_logs(ref, count, opts), to: Sentry.Test
-  defdelegate collect_sentry_check_ins(ref, count), to: Sentry.Test
-  defdelegate collect_sentry_check_ins(ref, count, opts), to: Sentry.Test
-  defdelegate collect_sentry_metric_items(ref, count), to: Sentry.Test
-  defdelegate collect_sentry_metric_items(ref, count, opts), to: Sentry.Test
+  defdelegate decode_envelope!(binary), to: MyTraceLight.Test
+  defdelegate extract_events(envelope_items_list), to: MyTraceLight.Test
+  defdelegate extract_transactions(envelope_items_list), to: MyTraceLight.Test
+  defdelegate extract_log_items(envelope_items_list), to: MyTraceLight.Test
+  defdelegate extract_check_ins(envelope_items_list), to: MyTraceLight.Test
+  defdelegate extract_metric_items(envelope_items_list), to: MyTraceLight.Test
+  defdelegate collect_mytracelight_events(ref, count), to: MyTraceLight.Test
+  defdelegate collect_mytracelight_events(ref, count, opts), to: MyTraceLight.Test
+  defdelegate collect_mytracelight_transactions(ref, count), to: MyTraceLight.Test
+  defdelegate collect_mytracelight_transactions(ref, count, opts), to: MyTraceLight.Test
+  defdelegate collect_mytracelight_logs(ref, count), to: MyTraceLight.Test
+  defdelegate collect_mytracelight_logs(ref, count, opts), to: MyTraceLight.Test
+  defdelegate collect_mytracelight_check_ins(ref, count), to: MyTraceLight.Test
+  defdelegate collect_mytracelight_check_ins(ref, count, opts), to: MyTraceLight.Test
+  defdelegate collect_mytracelight_metric_items(ref, count), to: MyTraceLight.Test
+  defdelegate collect_mytracelight_metric_items(ref, count, opts), to: MyTraceLight.Test
 
   def setup_bypass_envelope_collector(bypass, opts \\ []),
-    do: Sentry.Test.setup_bypass_envelope_collector(bypass, opts)
+    do: MyTraceLight.Test.setup_bypass_envelope_collector(bypass, opts)
 
   def collect_envelopes(ref, expected_count, opts \\ []),
-    do: Sentry.Test.collect_envelopes(ref, expected_count, opts)
+    do: MyTraceLight.Test.collect_envelopes(ref, expected_count, opts)
 end

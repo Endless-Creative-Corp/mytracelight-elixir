@@ -6,10 +6,10 @@ const DEBUG_LOG_PATH = path.join(
   "..",
   "phoenix_app",
   "tmp",
-  "sentry_debug_events.log"
+  "mytracelight_debug_events.log"
 );
 
-export interface SentryEvent {
+export interface MyTraceLightEvent {
   type?: string;
   transaction?: string;
   exception?: Array<{
@@ -40,7 +40,7 @@ export interface SentryEvent {
   };
 }
 
-export interface SentryEnvelope {
+export interface MyTraceLightEnvelope {
   headers: {
     trace?: {
       trace_id?: string;
@@ -52,18 +52,18 @@ export interface SentryEnvelope {
       [key: string]: any;
     };
   };
-  items: SentryEvent[];
+  items: MyTraceLightEvent[];
 }
 
 export interface LoggedEvents {
-  events: SentryEvent[];
-  envelopes: SentryEnvelope[];
+  events: MyTraceLightEvent[];
+  envelopes: MyTraceLightEnvelope[];
   event_count: number;
 }
 
 export function getLoggedEvents(): LoggedEvents {
-  const events: SentryEvent[] = [];
-  const envelopes: SentryEnvelope[] = [];
+  const events: MyTraceLightEvent[] = [];
+  const envelopes: MyTraceLightEnvelope[] = [];
 
   if (!fs.existsSync(DEBUG_LOG_PATH)) {
     return { events: [], envelopes: [], event_count: 0 };
@@ -81,13 +81,13 @@ export function getLoggedEvents(): LoggedEvents {
 
       // Check if it's an envelope format
       if (data.headers) {
-        envelopes.push(data as SentryEnvelope);
+        envelopes.push(data as MyTraceLightEnvelope);
         if (data.items) {
           events.push(...data.items);
         }
       } else {
         // Individual event
-        events.push(data as SentryEvent);
+        events.push(data as MyTraceLightEvent);
       }
     } catch (e) {
       // Skip malformed lines
@@ -132,7 +132,7 @@ export async function waitForEvents(
 export async function waitForTransactions(
   minCount: number,
   options: { timeout?: number; interval?: number } = {}
-): Promise<SentryEvent[]> {
+): Promise<MyTraceLightEvent[]> {
   const logged = await waitForEvents(
     (events) =>
       events.events.filter((e) => e.type === "transaction").length >= minCount,
@@ -152,7 +152,7 @@ export interface Span {
   data?: Record<string, any>;
 }
 
-export interface TransactionWithSpans extends SentryEvent {
+export interface TransactionWithSpans extends MyTraceLightEvent {
   spans?: Span[];
 }
 

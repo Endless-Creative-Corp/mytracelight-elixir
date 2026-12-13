@@ -1,7 +1,7 @@
 import Config
 
 if config_env() == :test do
-  config :sentry,
+  config :mytracelight,
     environment_name: :test,
     tags: %{},
     enable_source_code_context: true,
@@ -13,12 +13,12 @@ if config_env() == :test do
     test_mode: true,
     traces_sample_rate: 1.0
 
-  config :sentry, request_retries: []
+  config :mytracelight, request_retries: []
 
   if System.version() > "1.16.0" do
     config :logger, :default_handler, false
 
-    config :sentry, :logger, [
+    config :mytracelight, :logger, [
       {:handler, :file_log, :logger_std_h,
        %{
          config: %{file: ~c"log/tests.log"},
@@ -29,13 +29,13 @@ if config_env() == :test do
     config :logger, backends: []
   end
 
-  config :opentelemetry, span_processor: {Sentry.OpenTelemetry.SpanProcessor, []}
+  config :opentelemetry, span_processor: {MyTraceLight.OpenTelemetry.SpanProcessor, []}
 
   config :opentelemetry,
-    sampler: {Sentry.OpenTelemetry.Sampler, [drop: ["Elixir.Oban.Stager process"]]}
+    sampler: {MyTraceLight.OpenTelemetry.Sampler, [drop: ["Elixir.Oban.Stager process"]]}
 end
 
 config :phoenix, :json_library, if(Code.ensure_loaded?(JSON), do: JSON, else: Jason)
 
-config :sentry,
-  client: Sentry.FinchClient
+config :mytracelight,
+  client: MyTraceLight.FinchClient

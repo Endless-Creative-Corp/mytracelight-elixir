@@ -60,17 +60,17 @@ config :logger, :console,
 
 config :phoenix, :json_library, if(Code.ensure_loaded?(JSON), do: JSON, else: Jason)
 
-config :opentelemetry, span_processor: {Sentry.OpenTelemetry.SpanProcessor, []}
+config :opentelemetry, span_processor: {MyTraceLight.OpenTelemetry.SpanProcessor, []}
 
 config :opentelemetry,
-  sampler: {Sentry.OpenTelemetry.Sampler, [drop: ["Elixir.Oban.Stager process"]]}
+  sampler: {MyTraceLight.OpenTelemetry.Sampler, [drop: ["Elixir.Oban.Stager process"]]}
 
-# Configure OpenTelemetry to use Sentry propagator for distributed tracing
+# Configure OpenTelemetry to use MyTraceLight propagator for distributed tracing
 config :opentelemetry,
   text_map_propagators: [
     :trace_context,
     :baggage,
-    Sentry.OpenTelemetry.Propagator
+    MyTraceLight.OpenTelemetry.Propagator
   ]
 
 # Import version specific config

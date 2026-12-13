@@ -9,23 +9,23 @@ import {
   scrubbedQuery,
 } from "./scrubbing_fixtures";
 
-const PHOENIX_URL = process.env.SENTRY_E2E_PHOENIX_APP_URL;
+const PHOENIX_URL = process.env.MYTRACELIGHT_E2E_PHOENIX_APP_URL;
 if (!PHOENIX_URL) {
   throw new Error(
-    "Required environment variable SENTRY_E2E_PHOENIX_APP_URL is not set."
+    "Required environment variable MYTRACELIGHT_E2E_PHOENIX_APP_URL is not set."
   );
 }
 
-const REAL_DSN = process.env.SENTRY_E2E_REAL_DSN === "true";
-const ENVIRONMENT = process.env.SENTRY_ENVIRONMENT ?? "e2e-scrubbing";
+const REAL_DSN = process.env.MYTRACELIGHT_E2E_REAL_DSN === "true";
+const ENVIRONMENT = process.env.MYTRACELIGHT_ENVIRONMENT ?? "e2e-scrubbing";
 
-if (REAL_DSN && !process.env.SENTRY_DSN) {
+if (REAL_DSN && !process.env.MYTRACELIGHT_DSN) {
   throw new Error(
-    "SENTRY_E2E_REAL_DSN=true needs SENTRY_DSN set, so the app it boots reports somewhere real."
+    "MYTRACELIGHT_E2E_REAL_DSN=true needs MYTRACELIGHT_DSN set, so the app it boots reports somewhere real."
   );
 }
 
-const RUN_ID = process.env.SENTRY_E2E_RUN_ID ?? `run-${Date.now()}`;
+const RUN_ID = process.env.MYTRACELIGHT_E2E_RUN_ID ?? `run-${Date.now()}`;
 const VALUES = probeValues(RUN_ID);
 const EXPECTED_QUERY = scrubbedQuery(VALUES, RUN_ID);
 const ENCODED_PLACEHOLDER = encodeURIComponent(PLACEHOLDER);
@@ -72,7 +72,7 @@ async function submitResetForm(page: Page): Promise<void> {
 test.describe("parameter scrubbing", () => {
   test.skip(
     REAL_DSN,
-    "asserts against the local envelope log, which only exists in SENTRY_E2E_TEST_MODE"
+    "asserts against the local envelope log, which only exists in MYTRACELIGHT_E2E_TEST_MODE"
   );
 
   test.beforeEach(() => {
@@ -197,7 +197,7 @@ test.describe("parameter scrubbing", () => {
 test.describe("smoke run against a real project", () => {
   test.skip(
     !REAL_DSN,
-    "set SENTRY_E2E_REAL_DSN=true and boot the app with a real SENTRY_DSN"
+    "set MYTRACELIGHT_E2E_REAL_DSN=true and boot the app with a real MYTRACELIGHT_DSN"
   );
 
   test("sends what the page's form and links produce", async ({ page }) => {
@@ -214,7 +214,7 @@ test.describe("smoke run against a real project", () => {
       "the app logged envelopes locally instead of sending them — it is not booted against a real DSN"
     ).toBe(0);
 
-    console.log(`\nsearch Sentry for: e2e_run:${RUN_ID}`);
+    console.log(`\nsearch MyTraceLight for: e2e_run:${RUN_ID}`);
     console.log(`environment: ${ENVIRONMENT}\n`);
   });
 });

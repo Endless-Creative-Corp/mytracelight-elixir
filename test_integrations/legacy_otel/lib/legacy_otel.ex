@@ -8,12 +8,12 @@ defmodule LegacyOtel do
     |> Map.new()
   end
 
-  def test_sentry_otel_integration do
-    span_processor_defined? = Code.ensure_loaded?(Sentry.OpenTelemetry.SpanProcessor)
-    sampler_defined? = Code.ensure_loaded?(Sentry.OpenTelemetry.Sampler)
-    span_record_defined? = Code.ensure_loaded?(Sentry.OpenTelemetry.SpanRecord)
+  def test_mytracelight_otel_integration do
+    span_processor_defined? = Code.ensure_loaded?(MyTraceLight.OpenTelemetry.SpanProcessor)
+    sampler_defined? = Code.ensure_loaded?(MyTraceLight.OpenTelemetry.Sampler)
+    span_record_defined? = Code.ensure_loaded?(MyTraceLight.OpenTelemetry.SpanRecord)
 
-    version_compatible? = Sentry.OpenTelemetry.VersionChecker.tracing_compatible?()
+    version_compatible? = MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?()
 
     %{
       span_processor_defined: span_processor_defined?,

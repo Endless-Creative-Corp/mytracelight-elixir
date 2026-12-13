@@ -6,20 +6,20 @@ defmodule PhoenixAppWeb.PageController do
 
   alias PhoenixApp.{Repo, Accounts.User}
 
-  plug Sentry.PlugContext,
+  plug MyTraceLight.PlugContext,
        [body_scrubber: {__MODULE__, :marker_body_scrubber}] when action == :function_clause_error
 
-  plug Sentry.PlugContext, [] when action == :function_clause_error_default
+  plug MyTraceLight.PlugContext, [] when action == :function_clause_error_default
 
-  plug Sentry.PlugContext, [] when action == :function_clause_error_private
+  plug MyTraceLight.PlugContext, [] when action == :function_clause_error_private
   plug :put_sensitive_private when action == :function_clause_error_private
 
-  plug Sentry.PlugContext, [] when action == :function_clause_error_cleared
+  plug MyTraceLight.PlugContext, [] when action == :function_clause_error_cleared
   plug :put_sensitive_assigns_and_cookies when action == :function_clause_error_cleared
 
-  plug Sentry.PlugContext, [] when action == :generic_clause_error
+  plug MyTraceLight.PlugContext, [] when action == :generic_clause_error
 
-  plug Sentry.PlugContext, [] when action == :checkout
+  plug MyTraceLight.PlugContext, [] when action == :checkout
 
   def home(conn, _params) do
     render(conn, :home, layout: false)
@@ -34,7 +34,7 @@ defmodule PhoenixAppWeb.PageController do
       try do
         raise "Traced exception"
       rescue
-        exception -> Sentry.capture_exception(exception, stacktrace: __STACKTRACE__)
+        exception -> MyTraceLight.capture_exception(exception, stacktrace: __STACKTRACE__)
       end
     end
 
@@ -73,7 +73,7 @@ defmodule PhoenixAppWeb.PageController do
   # payment form and hand it to the billing context. The currency here is one the
   # processor does not support, so PhoenixApp.Billing.charge/3 matches no clause
   # and raises a *generic* FunctionClauseError. The card struct rides along in that
-  # frame's stacktrace args, where Sentry must scrub it before reporting.
+  # frame's stacktrace args, where MyTraceLight must scrub it before reporting.
   def checkout(conn, _params) do
     card = %PhoenixApp.Billing.CreditCard{
       cardholder: "Alice Example",
@@ -100,7 +100,7 @@ defmodule PhoenixAppWeb.PageController do
 
   # Injects sensitive data into conn.assigns and req_cookies so the captured
   # Phoenix.ActionClauseError exercises the :clear strategy: both fields must be
-  # cleared to %{} so none of this data reaches Sentry.
+  # cleared to %{} so none of this data reaches MyTraceLight.
   defp put_sensitive_assigns_and_cookies(conn, _opts) do
     conn = Plug.Conn.assign(conn, :current_user, %{id: 1, password_hash: "secret-assigns-hash"})
     %{conn | req_cookies: %{"sid" => "secret-cookie-session"}}
@@ -175,7 +175,7 @@ defmodule PhoenixAppWeb.PageController do
 
   def metrics(conn, _params) do
     # Counter: track incoming requests with attributes
-    Sentry.Metrics.count("http.requests", 1,
+    MyTraceLight.Metrics.count("http.requests", 1,
       unit: "request",
       attributes: %{method: conn.method, path: "/metrics"}
     )
@@ -187,7 +187,7 @@ defmodule PhoenixAppWeb.PageController do
         _ -> 0
       end
 
-    Sentry.Metrics.distribution("request.payload_size", content_length, unit: "byte")
+    MyTraceLight.Metrics.distribution("request.payload_size", content_length, unit: "byte")
 
     # Metrics inside a traced span get trace context automatically
     Tracer.with_span "fetch_users" do
@@ -195,11 +195,11 @@ defmodule PhoenixAppWeb.PageController do
       users = Repo.all(User)
       duration = System.monotonic_time(:millisecond) - start_time
 
-      Sentry.Metrics.gauge("users.count", length(users), unit: "user")
-      Sentry.Metrics.distribution("db.query_time", duration, unit: "millisecond")
+      MyTraceLight.Metrics.gauge("users.count", length(users), unit: "user")
+      MyTraceLight.Metrics.distribution("db.query_time", duration, unit: "millisecond")
     end
 
-    Sentry.flush()
+    MyTraceLight.flush()
 
     json(conn, %{message: "Metrics recorded"})
   end
@@ -208,12 +208,12 @@ defmodule PhoenixAppWeb.PageController do
   #
   # This endpoint demonstrates how logs automatically include trace context
   # when using opentelemetry_logger_metadata. All logs within the traced spans
-  # will include trace_id and span_id in the Sentry log events.
+  # will include trace_id and span_id in the MyTraceLight log events.
   #
   # To test:
   # 1. Start the Phoenix app: cd test_integrations/phoenix_app && iex -S mix phx.server
   # 2. Visit: http://localhost:4000/logs
-  # 3. Check Sentry logs - they should have trace_id matching the transaction traces
+  # 3. Check MyTraceLight logs - they should have trace_id matching the transaction traces
   def logs_with_structs(conn, _params) do
     Logger.metadata(
       uri: URI.parse("https://example.com/path"),
@@ -223,7 +223,7 @@ defmodule PhoenixAppWeb.PageController do
 
     Logger.info("Log with struct metadata")
 
-    Sentry.flush()
+    MyTraceLight.flush()
 
     json(conn, %{message: "ok"})
   end
@@ -281,16 +281,16 @@ defmodule PhoenixAppWeb.PageController do
     )
 
     # Force flush the telemetry processor immediately
-    Sentry.flush()
+    MyTraceLight.flush()
 
     json(conn, %{
-      message: "Logs demo completed - check your Sentry logs!",
+      message: "Logs demo completed - check your MyTraceLight logs!",
       info: %{
         request_id: request_id,
         user_id: user_id,
         logs_sent: "Multiple log events at info, debug, warning, and error levels",
         note: "These are structured log events, not error events",
-        check: "Look for these logs in Sentry's Logs section (not Errors)",
+        check: "Look for these logs in MyTraceLight's Logs section (not Errors)",
         flushed: "Log buffer was flushed immediately"
       }
     })

@@ -1,13 +1,13 @@
-defmodule Sentry.Integrations.Phoenix.StacktraceVarsScrubbingTest do
+defmodule MyTraceLight.Integrations.Phoenix.StacktraceVarsScrubbingTest do
   use PhoenixAppWeb.ConnCase, async: false
 
-  import Sentry.TestHelpers
+  import MyTraceLight.TestHelpers
 
   @auth_token "Bearer super-secret-token-value-123"
   @cookie_value "session-id-deadbeef"
 
   setup do
-    %{ref: ref} = Sentry.Test.setup_sentry(collect_envelopes: [type: "event"])
+    %{ref: ref} = MyTraceLight.Test.setup_mytracelight(collect_envelopes: [type: "event"])
     %{ref: ref}
   end
 
@@ -112,7 +112,7 @@ defmodule Sentry.Integrations.Phoenix.StacktraceVarsScrubbingTest do
     value = exception_value(event_payload)
 
     # assigns and req_cookies are cleared wholesale, so neither the injected
-    # assign data nor the cookie value reaches Sentry.
+    # assign data nor the cookie value reaches MyTraceLight.
     assert value =~ "assigns: %{}", "expected assigns to be cleared: #{value}"
     assert value =~ "req_cookies: %{}", "expected req_cookies to be cleared: #{value}"
 
@@ -125,7 +125,7 @@ defmodule Sentry.Integrations.Phoenix.StacktraceVarsScrubbingTest do
        %{conn: conn, ref: ref} do
     # This is a plain Elixir FunctionClauseError (not a Phoenix.ActionClauseError),
     # so it never goes through PlugCapture's ActionClauseError handling. Its args are
-    # scrubbed by Sentry.Event via StacktraceScrubber when building the frame vars.
+    # scrubbed by MyTraceLight.Event via StacktraceScrubber when building the frame vars.
     assert_raise FunctionClauseError, fn ->
       post(conn, ~p"/generic-clause-error", %{})
     end
@@ -148,10 +148,10 @@ defmodule Sentry.Integrations.Phoenix.StacktraceVarsScrubbingTest do
     # currency raises a generic FunctionClauseError, and the card struct rides in the
     # failing frame's args.
     #
-    # Sentry scrubs frame args via Sentry.Scrubber.scrub/1, which returns any
+    # MyTraceLight scrubs frame args via MyTraceLight.Scrubber.scrub/1, which returns any
     # non-Plug.Conn struct UNCHANGED — it never converts it to a map, so neither the
     # key-based nor the credit-card heuristics ever run on its fields. The PAN below
-    # is the exact 16-digit shape Sentry's own credit-card heuristic redacts when it
+    # is the exact 16-digit shape MyTraceLight's own credit-card heuristic redacts when it
     # appears as a *map* value; wrapped in a struct it bypasses scrubbing entirely.
     assert_raise FunctionClauseError, fn ->
       post(conn, ~p"/checkout", %{})
@@ -166,7 +166,7 @@ defmodule Sentry.Integrations.Phoenix.StacktraceVarsScrubbingTest do
     assert frame_vars =~ "Alice Example",
            "expected the card struct to be captured into frame vars: #{frame_vars}"
 
-    # The card number must not reach Sentry. This currently FAILS: scrub/1 leaves the
+    # The card number must not reach MyTraceLight. This currently FAILS: scrub/1 leaves the
     # struct untouched, so the PAN is inspected verbatim into the frame var.
     refute frame_vars =~ "4242424242424242",
            "credit card number leaked into stacktrace frame vars: #{frame_vars}"

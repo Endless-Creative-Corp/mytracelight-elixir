@@ -1,7 +1,7 @@
 defmodule PhoenixAppWeb.UserLiveTest do
   use PhoenixAppWeb.ConnCase, async: false
 
-  import Sentry.Test.Assertions
+  import MyTraceLight.Test.Assertions
   import Phoenix.LiveViewTest
   import PhoenixApp.AccountsFixtures
 
@@ -10,7 +10,7 @@ defmodule PhoenixAppWeb.UserLiveTest do
   @invalid_attrs %{name: nil, age: nil}
 
   setup do
-    Sentry.Test.setup_sentry(collect_envelopes: true, traces_sample_rate: 1.0)
+    MyTraceLight.Test.setup_mytracelight(collect_envelopes: true, traces_sample_rate: 1.0)
   end
 
   defp create_user(_) do
@@ -51,7 +51,7 @@ defmodule PhoenixAppWeb.UserLiveTest do
       assert html =~ "some name"
 
       transaction_save =
-        find_sentry_transaction!(ref,
+        find_mytracelight_transaction!(ref,
           count: 10,
           timeout: 2000,
           transaction: "PhoenixAppWeb.UserLive.Index.handle_event#save",

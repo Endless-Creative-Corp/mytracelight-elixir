@@ -1,10 +1,10 @@
-defmodule Sentry.Integrations.Phoenix.MetricsTest do
+defmodule MyTraceLight.Integrations.Phoenix.MetricsTest do
   use PhoenixAppWeb.ConnCase, async: false
 
-  import Sentry.Test.Assertions
+  import MyTraceLight.Test.Assertions
 
   setup do
-    Sentry.Test.setup_sentry()
+    MyTraceLight.Test.setup_mytracelight()
     :ok
   end
 
@@ -25,7 +25,7 @@ defmodule Sentry.Integrations.Phoenix.MetricsTest do
 
       metrics = pop_metrics()
 
-      counter = find_sentry_report!(metrics, name: "http.requests", type: :counter)
+      counter = find_mytracelight_report!(metrics, name: "http.requests", type: :counter)
       assert counter.value == 1
       assert counter.attributes[:method] == "GET"
       assert counter.attributes[:path] == "/metrics"
@@ -67,15 +67,15 @@ defmodule Sentry.Integrations.Phoenix.MetricsTest do
       get(conn, ~p"/metrics")
       metrics2 = pop_metrics()
 
-      traced1 = find_sentry_report!(metrics1, name: "users.count")
-      traced2 = find_sentry_report!(metrics2, name: "users.count")
+      traced1 = find_mytracelight_report!(metrics1, name: "users.count")
+      traced2 = find_mytracelight_report!(metrics2, name: "users.count")
 
       assert traced1.trace_id != traced2.trace_id
     end
   end
 
   defp pop_metrics do
-    Sentry.TelemetryProcessor.flush()
-    Sentry.Test.pop_sentry_metrics()
+    MyTraceLight.TelemetryProcessor.flush()
+    MyTraceLight.Test.pop_mytracelight_metrics()
   end
 end

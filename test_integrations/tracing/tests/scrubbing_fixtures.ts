@@ -1,4 +1,4 @@
-import type { SentryEvent } from "./helpers";
+import type { MyTraceLightEvent } from "./helpers";
 
 export const PLACEHOLDER = "[Filtered]";
 
@@ -108,7 +108,7 @@ export function connFields(event: Record<string, any>): ConnFields {
   };
 }
 
-export function isScrubbingEvent(event: SentryEvent): boolean {
+export function isScrubbingEvent(event: MyTraceLightEvent): boolean {
   const anyEvent = event as Record<string, any>;
   return anyEvent?.exception?.[0]?.type === "Phoenix.ActionClauseError";
 }

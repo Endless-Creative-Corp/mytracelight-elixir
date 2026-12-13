@@ -1,9 +1,9 @@
-defmodule Sentry.ContextTest do
-  use Sentry.Case, async: false
+defmodule MyTraceLight.ContextTest do
+  use MyTraceLight.Case, async: false
 
-  import Sentry.TestHelpers
+  import MyTraceLight.TestHelpers
 
-  alias Sentry.{Context, Event, Interfaces}
+  alias MyTraceLight.{Context, Event, Interfaces}
 
   doctest Context, except: [add_breadcrumb: 1]
 

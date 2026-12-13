@@ -3,35 +3,35 @@ import { test, expect, type APIRequestContext } from "@playwright/test";
 import {
   clearLoggedEvents,
   waitForEvents,
-  type SentryEvent,
+  type MyTraceLightEvent,
   type TransactionWithSpans,
 } from "./helpers";
 
-const PHOENIX_URL = process.env.SENTRY_E2E_PHOENIX_APP_URL;
+const PHOENIX_URL = process.env.MYTRACELIGHT_E2E_PHOENIX_APP_URL;
 if (!PHOENIX_URL) {
   throw new Error(
-    "Required environment variable SENTRY_E2E_PHOENIX_APP_URL is not set."
+    "Required environment variable MYTRACELIGHT_E2E_PHOENIX_APP_URL is not set."
   );
 }
 
 const UPSTREAM_TRACE_ID = "1f2e3d4c5b6a79881f2e3d4c5b6a7988";
 const UPSTREAM_SPAN_ID = "a1b2c3d4e5f60718";
 
-function transactions(events: SentryEvent[]): TransactionWithSpans[] {
+function transactions(events: MyTraceLightEvent[]): TransactionWithSpans[] {
   return events.filter(
     (e) => e.type === "transaction"
   ) as TransactionWithSpans[];
 }
 
 function findByName(
-  events: SentryEvent[],
+  events: MyTraceLightEvent[],
   name: string
 ): TransactionWithSpans | undefined {
   return transactions(events).find((t) => t.transaction === name);
 }
 
 function findByRoute(
-  events: SentryEvent[],
+  events: MyTraceLightEvent[],
   route: string
 ): TransactionWithSpans | undefined {
   return transactions(events).find(
@@ -136,7 +136,7 @@ test.describe("Trace continued from an upstream service", () => {
 });
 
 test.describe("W3C traceparent sampling", () => {
-  test.skip(process.env.SENTRY_E2E_REAL_DSN === "true", "requires the local envelope log");
+  test.skip(process.env.MYTRACELIGHT_E2E_REAL_DSN === "true", "requires the local envelope log");
 
   const route = "/api/data";
 
@@ -148,7 +148,7 @@ test.describe("W3C traceparent sampling", () => {
       traces_sampler?: "sample_without_parent_decision" | null;
     }
   ) {
-    const response = await request.put(`${PHOENIX_URL}/sentry-test-config`, { data });
+    const response = await request.put(`${PHOENIX_URL}/mytracelight-test-config`, { data });
     expect(response.ok()).toBe(true);
   }
 

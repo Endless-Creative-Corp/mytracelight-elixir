@@ -20,4 +20,4 @@ git -C "$checkout" clean --quiet -fd -- model
 echo "==> sentry-conventions at $(git -C "$checkout" rev-parse --short HEAD)"
 
 echo "==> Checking emitted runtime metrics against $repository@$ref"
-SENTRY_CONVENTIONS_PATH="$checkout" MIX_ENV=test mix test test/sentry/metrics/runtime_conventions_test.exs
+MYTRACELIGHT_CONVENTIONS_PATH="$checkout" MIX_ENV=test mix test test/mytracelight/metrics/runtime_conventions_test.exs

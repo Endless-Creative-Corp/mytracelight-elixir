@@ -1,17 +1,16 @@
-# Contributing to the Sentry SDK for Elixir
+# Contributing to the MyTraceLight SDK for Elixir
 
-We welcome contributions to `sentry-elixir` by the community. See the [Contributing to Docs](https://docs.sentry.io/contributing/) page if you want to fix or update the documentation on the website.
+We welcome contributions to `mytracelight-elixir` by the community. See the [Contributing to Docs](https://docs.mytracelight.my.id/contributing/) page if you want to fix or update the documentation on the website.
 
 ## How to Report a Problem
 
-Please search the [issue tracker][issues] before creating a new issue (a problem or an improvement request). Please also ask in our [Sentry Community on Discord](https://discord.com/invite/Ww9hbqr) before submitting a new issue. There is a ton of great people in our Discord community ready to help you!
 
 If you feel that you can fix or implement it yourself, please read a few paragraphs below to learn how to submit your changes.
 
 ## Submitting Changes
 
   * Set up the development environment.
-  * Clone `sentry-elixir` and prepare necessary changes.
+  * Clone `mytracelight-elixir` and prepare necessary changes.
   * Add tests for your changes to `test/`.
   * Run tests and make sure all of them pass.
   * Submit a pull request, referencing any issues it addresses.
@@ -23,7 +22,7 @@ We will review your pull request as soon as possible. Thank you for contributing
 ### Clone the Repo
 
 ```bash
-git clone git@github.com:getsentry/sentry-elixir.git
+git clone git@github.com:enrichoalkalas01/mytracelight-elixir.git
 ```
 
 ### Install Elixir and Fetch Dependencies
@@ -55,11 +54,10 @@ mix dialyzer
 
 Once all checks are passing locally, you are ready to [open a pull request](https://help.github.com/articles/using-pull-requests/).
 
-That's it. You should be ready to make changes, run tests, and make commits! If you experience any problems, please don't hesitate to ping us in our [Discord Community](https://discord.com/invite/Ww9hbqr).
 
 ## Releasing a New Version
 
-*(Only relevant for Sentry employees)*.
+*(Only relevant for MyTraceLight employees)*.
 
 Prerequisites:
 
@@ -100,9 +98,9 @@ A major release `N` implies the previous release `N-1` will no longer receive up
 
 See the documentation on commit messages here:
 
-<https://develop.sentry.dev/commit-messages/#commit-message-format>
+<https://docs.mytracelight.my.id/develop/commit-messages/#commit-message-format>
 
-[repo]: https://github.com/getsentry/sentry-elixir
-[issues]: https://github.com/getsentry/sentry-elixir/issues
+[repo]: https://github.com/enrichoalkalas01/mytracelight-elixir
+[issues]: https://github.com/enrichoalkalas01/mytracelight-elixir/issues
 [Craft]: https://github.com/getsentry/craft
 [publish-repo]: https://github.com/getsentry/publish

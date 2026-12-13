@@ -1,26 +1,26 @@
-# Sentry Elixir SDK - Agent Guide
+# MyTraceLight Elixir SDK - Agent Guide
 
 ## Overview
 
-This is the official Sentry SDK for Elixir. It captures errors, monitors cron jobs, and supports distributed tracing via OpenTelemetry integration. The SDK is built as an OTP application with pluggable HTTP clients, logger integration, and framework support for Plug and Phoenix.
+This is the official MyTraceLight SDK for Elixir. It captures errors, monitors cron jobs, and supports distributed tracing via OpenTelemetry integration. The SDK is built as an OTP application with pluggable HTTP clients, logger integration, and framework support for Plug and Phoenix.
 
 ## Project Structure
 
 | Path | Description |
 |------|-------------|
-| `lib/sentry.ex` | Main public API (`capture_exception`, `capture_message`) |
-| `lib/sentry/application.ex` | OTP Application supervisor |
-| `lib/sentry/client.ex` | Event creation, sampling, and callbacks |
-| `lib/sentry/config.ex` | Configuration validation and persistence |
-| `lib/sentry/transport.ex` | HTTP transport abstraction |
-| `lib/sentry/transport/` | Sender pool, rate limiter |
-| `lib/sentry/telemetry/` | Ring buffers, scheduler, queue worker |
-| `lib/sentry/telemetry_processor.ex` | Supervisor for buffered event processing |
-| `lib/sentry/opentelemetry/` | OpenTelemetry span processor, sampler, propagator |
-| `lib/sentry/integrations/` | Oban, Quantum, Telemetry integrations |
-| `lib/sentry/logger_handler.ex` | Erlang logger handler |
-| `lib/sentry/plug_capture.ex` | Plug exception capture |
-| `lib/sentry/live_view_hook.ex` | Phoenix LiveView hook |
+| `lib/mytracelight.ex` | Main public API (`capture_exception`, `capture_message`) |
+| `lib/mytracelight/application.ex` | OTP Application supervisor |
+| `lib/mytracelight/client.ex` | Event creation, sampling, and callbacks |
+| `lib/mytracelight/config.ex` | Configuration validation and persistence |
+| `lib/mytracelight/transport.ex` | HTTP transport abstraction |
+| `lib/mytracelight/transport/` | Sender pool, rate limiter |
+| `lib/mytracelight/telemetry/` | Ring buffers, scheduler, queue worker |
+| `lib/mytracelight/telemetry_processor.ex` | Supervisor for buffered event processing |
+| `lib/mytracelight/opentelemetry/` | OpenTelemetry span processor, sampler, propagator |
+| `lib/mytracelight/integrations/` | Oban, Quantum, Telemetry integrations |
+| `lib/mytracelight/logger_handler.ex` | Erlang logger handler |
+| `lib/mytracelight/plug_capture.ex` | Plug exception capture |
+| `lib/mytracelight/live_view_hook.ex` | Phoenix LiveView hook |
 | `lib/mix/tasks/` | Mix tasks (install, test event, source packaging) |
 | `test/` | Unit and integration tests |
 | `test/support/` | Test helpers and shared utilities |
@@ -48,19 +48,19 @@ This is the official Sentry SDK for Elixir. It captures errors, monitors cron jo
 
 ## Architecture
 
-### OTP Application Tree (`Sentry.Application`)
+### OTP Application Tree (`MyTraceLight.Application`)
 
 The SDK starts as an OTP application with a `:one_for_one` supervisor. Key children:
 
-1. **Registry** — `Sentry.Transport.SenderRegistry` for sender worker lookup
-2. **Sentry.Sources** — Source code context for error reports
-3. **Sentry.Dedupe** — Event deduplication
-4. **Sentry.ClientReport.Sender** — Reports discarded events to Sentry (not started in test mode; `Sentry.Test` starts one per test)
+1. **Registry** — `MyTraceLight.Transport.SenderRegistry` for sender worker lookup
+2. **MyTraceLight.Sources** — Source code context for error reports
+3. **MyTraceLight.Dedupe** — Event deduplication
+4. **MyTraceLight.ClientReport.Sender** — Reports discarded events to MyTraceLight (not started in test mode; `MyTraceLight.Test` starts one per test)
 5. **HTTP Client** — Pluggable (Finch or Hackney), started if it has `child_spec/0`
-6. **Sentry.OpenTelemetry.SpanStorage** — ETS-backed span storage (when tracing is enabled)
-7. **Sentry.TelemetryProcessor** — Buffered event processing pipeline
-8. **Sentry.Transport.RateLimiter** — Sentry rate limit handling (disabled in test)
-9. **Sentry.Transport.SenderPool** — Pool of HTTP sender workers
+6. **MyTraceLight.OpenTelemetry.SpanStorage** — ETS-backed span storage (when tracing is enabled)
+7. **MyTraceLight.TelemetryProcessor** — Buffered event processing pipeline
+8. **MyTraceLight.Transport.RateLimiter** — MyTraceLight rate limit handling (disabled in test)
+9. **MyTraceLight.Transport.SenderPool** — Pool of HTTP sender workers
 
 After children start, integration handlers (Oban, Quantum, Telemetry) are attached and the logger handler is conditionally added.
 
@@ -83,7 +83,7 @@ Events flow: `Client → Buffer → Scheduler → QueueWorker → Transport`
 
 ### Configuration
 
-Configuration is validated at application start using NimbleOptions, then cached in `:persistent_term`. Runtime changes are possible via `Sentry.put_config/2`.
+Configuration is validated at application start using NimbleOptions, then cached in `:persistent_term`. Runtime changes are possible via `MyTraceLight.put_config/2`.
 
 ## Testing Conventions
 
@@ -91,7 +91,7 @@ Configuration is validated at application start using NimbleOptions, then cached
 
 - **Framework:** ExUnit
 - **File naming:** `*_test.exs` files mirror `lib/` structure under `test/`
-- **Test helpers:** `test/support/case.ex` (`Sentry.Case`) and `test/support/test_helpers.ex`
+- **Test helpers:** `test/support/case.ex` (`MyTraceLight.Case`) and `test/support/test_helpers.ex`
 - **Fixtures:** `test/fixtures/` for umbrella app test data
 
 ### Key Patterns
@@ -141,4 +141,4 @@ Example: `Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>`
 
 ## Commit Message Guidelines
 
-Follow the Sentry commit message format: https://develop.sentry.dev/commit-messages/#commit-message-format
+Follow the MyTraceLight commit message format: https://docs.mytracelight.my.id/develop/commit-messages/#commit-message-format

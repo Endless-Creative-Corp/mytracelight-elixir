@@ -1,11 +1,11 @@
 import Config
 
-config :sentry,
+config :mytracelight,
   dsn: nil,
   environment_name: :test,
   test_mode: true,
   send_result: :sync,
-  client: Sentry.HackneyClient,
+  client: MyTraceLight.HackneyClient,
   metrics: [runtime: [enabled: true]]
 
 config :logger, level: :warning

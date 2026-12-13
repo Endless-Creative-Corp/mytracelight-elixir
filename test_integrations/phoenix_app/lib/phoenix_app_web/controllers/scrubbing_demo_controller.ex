@@ -12,7 +12,7 @@ defmodule PhoenixAppWeb.ScrubbingDemoController do
 
   use PhoenixAppWeb, :controller
 
-  plug Sentry.PlugContext,
+  plug MyTraceLight.PlugContext,
        [url_scrubber: {__MODULE__, :scrub_url}] when action == :reset_password
 
   plug :tag_run when action == :reset_password
@@ -51,17 +51,17 @@ defmodule PhoenixAppWeb.ScrubbingDemoController do
   """
   def scrub_url(conn) do
     conn
-    |> Sentry.PlugContext.default_url_scrubber()
+    |> MyTraceLight.PlugContext.default_url_scrubber()
     |> String.replace(
       ~r{/reset-password/[^/?]+},
-      "/reset-password/#{Sentry.Scrubber.scrubbed_value()}"
+      "/reset-password/#{MyTraceLight.Scrubber.scrubbed_value()}"
     )
   end
 
   defp tag_run(conn, _opts) do
     case conn.params do
       %{"e2e_run" => run_id} when is_binary(run_id) ->
-        Sentry.Context.set_tags_context(%{"e2e_run" => run_id})
+        MyTraceLight.Context.set_tags_context(%{"e2e_run" => run_id})
         conn
 
       _ ->

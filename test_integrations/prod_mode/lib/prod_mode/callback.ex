@@ -2,7 +2,7 @@ defmodule ProdMode.Callback do
   @moduledoc false
 
   # Test scaffolding for the prod_mode integration project. Every entry point
-  # the Sentry SDK exposes for user-provided callbacks (`:before_send`,
+  # the MyTraceLight SDK exposes for user-provided callbacks (`:before_send`,
   # `:before_send_log`, `:before_send_metric`) is wired to one of the
   # functions in this module. Each invocation appends to a named ETS table
   # which the test suite reads back to assert that callbacks were (or were

@@ -19,7 +19,7 @@ defmodule Umbrella.MixProject do
     [
       {:finch, "~> 0.17"},
       {:jason, "~> 1.4"},
-      {:sentry, path: "../.."}
+      {:mytracelight, path: "../.."}
     ]
   end
 end
