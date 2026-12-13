@@ -13,6 +13,6 @@
     "vite": "^8.3.4"
   },
   "dependencies": {
-    "@sentry/svelte": "~10.5"
+    "@mytracelight/svelte": "file:../../../../mytracelight-javascript/packages/svelte"
   }
 }

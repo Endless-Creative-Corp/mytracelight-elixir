@@ -1,5 +1,5 @@
 <script>
-  import * as MyTraceLight from "@sentry/svelte";
+  import * as MyTraceLight from "@mytracelight/svelte";
 
   let loading = $state(false);
   let result = $state("");

@@ -62,7 +62,7 @@ defmodule MyAppWeb.ErrorView do
         opts = JSON.encode!(%{eventId: event_id})
 
         ~E"""
-          <script src="https://browser.sentry-cdn.com/5.9.1/bundle.min.js" integrity="sha384-/x1aHz0nKRd6zVUazsV6CbQvjJvr6zQL2CHbQZf3yoLkezyEtZUpqUNnOLW9Nt3v" crossorigin="anonymous"></script>
+          <script src="https://mytracelight.my.id/cdn/js/11.27.0/bundle.min.js" crossorigin="anonymous"></script>
           <script>
             MyTraceLight.init({ dsn: '<%= MyTraceLight.Config.dsn() %>' });
             MyTraceLight.showReportDialog(<%= raw opts %>)

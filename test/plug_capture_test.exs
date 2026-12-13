@@ -196,7 +196,7 @@ defmodule MyTraceLight.PlugCaptureTest do
       assert_received {:plug_conn, :sent}
       {event_id, _} = MyTraceLight.get_last_event_id_and_source()
       assert {500, _headers, body} = sent_resp(conn)
-      assert body =~ "sentry-cdn"
+      assert body =~ "mytracelight.my.id/cdn/js/11.27.0/bundle.min.js"
       assert body =~ event_id
       assert body =~ ~s{"title":"Testing"}
     end
@@ -445,7 +445,7 @@ defmodule MyTraceLight.PlugCaptureTest do
 
       assert_received {:plug_conn, :sent}
       assert {500, _headers, body} = sent_resp(conn)
-      assert body =~ "sentry-cdn"
+      assert body =~ "mytracelight.my.id/cdn/js/11.27.0/bundle.min.js"
       assert body =~ event_id
       assert body =~ ~s{"title":"Testing"}
     end
