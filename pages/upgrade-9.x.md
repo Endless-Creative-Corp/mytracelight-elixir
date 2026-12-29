@@ -32,7 +32,7 @@ config :mytracelight,
 
 ## Make Sure the Environment Name Is Configured
 
-MyTraceLight now requires the `:environment_name` configuration to be set, since the default was causing potential issues (such as [#524](https://github.com/enrichoalkalas01/mytracelight-elixir/issues/524)). To fix this, configure `:environment_name` or set the `MYTRACELIGHT_ENVIRONMENT` system environment variable.
+MyTraceLight now requires the `:environment_name` configuration to be set, since the default was causing potential issues (such as [#524](https://github.com/Endless-Creative-Corp/mytracelight-elixir/issues/524)). To fix this, configure `:environment_name` or set the `MYTRACELIGHT_ENVIRONMENT` system environment variable.
 
 ## Fix Your Environment Variables
 

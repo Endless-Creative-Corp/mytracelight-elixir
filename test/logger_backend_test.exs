@@ -51,7 +51,7 @@ defmodule MyTraceLight.LoggerBackendTest do
     assert event.message.formatted =~ ~s<State: []>
 
     # The stacktrace seems to be quite flaky, see
-    # https://github.com/enrichoalkalas01/mytracelight-elixir/actions/runs/8858037496/job/24326204153.
+    # https://github.com/Endless-Creative-Corp/mytracelight-elixir/actions/runs/8858037496/job/24326204153.
     # Instead of going nuts with flaky tests, just assert stuff if it's there, otherwise
     # it's fine. Just make sure that on the latest Elixir/OTP versions it's there.
     if System.otp_release() >= "26" do

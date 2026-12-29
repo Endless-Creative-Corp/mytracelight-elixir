@@ -62,7 +62,7 @@ defmodule Mix.Tasks.Mytracelight.PackageSourceCodeTest do
   end
 
   # This is not really a regression test, but something like was reported in
-  # https://github.com/enrichoalkalas01/mytracelight-elixir/issues/760. Fixed by adding
+  # https://github.com/Endless-Creative-Corp/mytracelight-elixir/issues/760. Fixed by adding
   # "loadpaths" and "compile" to the dependencies of this Mix task.
   test "supports custom configured :json_library" do
     defmodule MyTraceLight.ExampleJSON do

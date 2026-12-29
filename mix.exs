@@ -2,7 +2,7 @@ defmodule MyTraceLight.Mixfile do
   use Mix.Project
 
   @version "14.2.0"
-  @source_url "https://github.com/enrichoalkalas01/mytracelight-elixir"
+  @source_url "https://github.com/Endless-Creative-Corp/mytracelight-elixir"
 
   def project do
     [
@@ -64,7 +64,7 @@ defmodule MyTraceLight.Mixfile do
           "pages/upgrade-9.x.md",
           "pages/upgrade-14.x.md"
         ],
-        authors: ["Mitchell Henke", "Jason Stiebs", "Andrea Leopardi"]
+        authors: ["MyTraceLight"]
       ],
       aliases: aliases()
     ] ++ xref_options()
@@ -223,7 +223,7 @@ defmodule MyTraceLight.Mixfile do
         "ISSUE_TEMPLATE.md",
         "README.md"
       ],
-      maintainers: ["Mitchell Henke", "Jason Stiebs"],
+      maintainers: ["MyTraceLight"],
       licenses: ["MIT"],
       links: %{
         "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md",

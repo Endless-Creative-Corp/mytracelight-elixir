@@ -215,8 +215,8 @@ Please make sure to read the [CONTRIBUTING.md](CONTRIBUTING.md) before making a 
 
 Thanks to everyone who has contributed to this project so far.
 
-<a href="https://github.com/enrichoalkalas01/mytracelight-elixir/graphs/contributors">
-  <img src="https://contributors-img.web.app/image?repo=enrichoalkalas01/mytracelight-elixir" />
+<a href="https://github.com/Endless-Creative-Corp/mytracelight-elixir/graphs/contributors">
+  <img src="https://contributors-img.web.app/image?repo=Endless-Creative-Corp/mytracelight-elixir" />
 </a>
 
 ## Getting Help/Support

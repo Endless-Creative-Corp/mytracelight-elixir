@@ -22,7 +22,7 @@ We will review your pull request as soon as possible. Thank you for contributing
 ### Clone the Repo
 
 ```bash
-git clone git@github.com:enrichoalkalas01/mytracelight-elixir.git
+git clone git@github.com:Endless-Creative-Corp/mytracelight-elixir.git
 ```
 
 ### Install Elixir and Fetch Dependencies
@@ -100,7 +100,7 @@ See the documentation on commit messages here:
 
 <https://docs.mytracelight.my.id/develop/commit-messages/#commit-message-format>
 
-[repo]: https://github.com/enrichoalkalas01/mytracelight-elixir
-[issues]: https://github.com/enrichoalkalas01/mytracelight-elixir/issues
+[repo]: https://github.com/Endless-Creative-Corp/mytracelight-elixir
+[issues]: https://github.com/Endless-Creative-Corp/mytracelight-elixir/issues
 [Craft]: https://github.com/getsentry/craft
 [publish-repo]: https://github.com/getsentry/publish

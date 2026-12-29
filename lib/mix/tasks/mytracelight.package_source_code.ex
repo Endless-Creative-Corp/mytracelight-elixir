@@ -82,7 +82,7 @@ defmodule Mix.Tasks.Mytracelight.PackageSourceCode do
     {opts, _args} = OptionParser.parse!(args, strict: @switches)
 
     # Don't call the app.config task here, see
-    # https://github.com/enrichoalkalas01/mytracelight-elixir/commit/b2a04ddcf5d5c5f861da9888b3dec2f4f12cee01
+    # https://github.com/Endless-Creative-Corp/mytracelight-elixir/commit/b2a04ddcf5d5c5f861da9888b3dec2f4f12cee01
 
     if not Keyword.get(opts, :no_deps_check, false) do
       Mix.Task.run("loadpaths")
