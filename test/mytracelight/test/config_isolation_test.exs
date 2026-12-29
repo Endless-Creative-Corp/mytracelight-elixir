@@ -108,7 +108,8 @@ defmodule MyTraceLight.Test.ConfigIsolationTest do
 
           send(
             me,
-            {:peer_owns_probe?, MyTraceLight.Test.Scope.Registry.lookup_allow_owner(probe) == self()}
+            {:peer_owns_probe?,
+             MyTraceLight.Test.Scope.Registry.lookup_allow_owner(probe) == self()}
           )
 
           receive do

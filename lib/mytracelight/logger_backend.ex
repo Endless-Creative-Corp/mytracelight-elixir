@@ -39,8 +39,7 @@ defmodule MyTraceLight.LoggerBackend do
   * `:metadata` - To include non-MyTraceLight Logger metadata in reports, the
   `:metadata` key can be set to a list of keys. Metadata under those keys will
   be added in the `:extra` context under the `:logger_metadata` key. Defaults
-  to `[]`. If set to `:all`, all metadata will be included. `:all` is available
-  since v9.0.0 of this library.
+  to `[]`. If set to `:all`, all metadata will be included.
 
   * `:level` - The minimum [Logger level](https://hexdocs.pm/logger/Logger.html#module-levels)
     to send events for. Defaults to `:error`.
@@ -141,7 +140,10 @@ defmodule MyTraceLight.LoggerBackend do
 
     mytracelight_context =
       if mytracelight_context_from_meta || mytracelight_context_from_mytracelight do
-        Map.merge(mytracelight_context_from_meta || %{}, mytracelight_context_from_mytracelight || %{})
+        Map.merge(
+          mytracelight_context_from_meta || %{},
+          mytracelight_context_from_mytracelight || %{}
+        )
       else
         nil
       end

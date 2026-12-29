@@ -12,10 +12,8 @@ defmodule MyTraceLight.CheckIn do
   > Instead of using this module directly, you'll probably want to use
   > `MyTraceLight.capture_check_in/1` to manually report the status of your cron jobs.
 
-  See <https://docs.mytracelight.my.id/develop/sdk/check-ins/>. This struct is available
-  since v10.2.0.
+  See <https://app.mytracelight.my.id/docs>.
   """
-  @moduledoc since: "10.2.0"
 
   alias MyTraceLight.{Config, Interfaces, UUID}
 
@@ -43,7 +41,6 @@ defmodule MyTraceLight.CheckIn do
   @typedoc """
   The type for the monitor_config that can be part of the checking
   """
-  @typedoc since: "10.10.0"
   @type monitor_config() :: %{
           required(:schedule) => monitor_config_schedule(),
           optional(:checkin_margin) => number(),
@@ -56,8 +53,6 @@ defmodule MyTraceLight.CheckIn do
 
   @typedoc """
   The type for the check-in struct.
-
-  `:owner` within `:monitor_config` is available since v10.10.0.
   """
   @type t() :: %__MODULE__{
           check_in_id: String.t(),
@@ -117,7 +112,7 @@ defmodule MyTraceLight.CheckIn do
       doc: """
       The contexts to attach to the check-in. This is a map of arbitrary data,
       but right now MyTraceLight supports the `trace_id` key under the
-      [trace context](https://docs.mytracelight.my.id/develop/sdk/event-payloads/contexts/#trace-context)
+      [trace context](https://app.mytracelight.my.id/docs)
       to connect the check-in with related errors.
       """
     ],
@@ -125,7 +120,7 @@ defmodule MyTraceLight.CheckIn do
       doc: """
       If you pass this optional option, you **must** pass the nested `:schedule` option. The
       options below are described in detail in the [MyTraceLight
-      documentation](https://docs.mytracelight.my.id/develop/sdk/telemetry/check-ins/#monitor-upsert-support).
+      documentation](https://app.mytracelight.my.id/docs).
       """,
       type: :keyword_list,
       keys: [

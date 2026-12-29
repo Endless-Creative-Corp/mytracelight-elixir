@@ -267,7 +267,10 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
           {:error, :invalid_span}
 
         {:error, error} ->
-          LoggerUtils.log(fn -> "Failed to send transaction to MyTraceLight: #{inspect(error)}" end)
+          LoggerUtils.log(fn ->
+            "Failed to send transaction to MyTraceLight: #{inspect(error)}"
+          end)
+
           {:error, :invalid_span}
       end
     end
@@ -325,7 +328,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
 
       data =
         if Keyword.get(opts, :parent_already_sent?, false) do
-          Map.put(data, "sentry.parent_span_already_sent", true)
+          Map.put(data, "mytracelight.parent_span_already_sent", true)
         else
           data
         end
@@ -524,7 +527,6 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
     end
 
     # Format span links according to MyTraceLight spec
-    # https://docs.mytracelight.my.id/develop/sdk/telemetry/traces/span-links/
     #
     # Note: The spec defines an optional `sampled` boolean, but the OTel link record
     # only exposes `tracestate` (vendor key-value pairs), not `trace_flags` (which

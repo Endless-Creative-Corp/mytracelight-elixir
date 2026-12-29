@@ -101,7 +101,10 @@ defmodule MyTraceLight.Integrations.Oban.ErrorReporter do
               _other -> "Oban job #{job.worker} errored out: %s"
             end
 
-          MyTraceLight.capture_message(message, opts ++ [interpolation_parameters: [inspect(reason)]])
+          MyTraceLight.capture_message(
+            message,
+            opts ++ [interpolation_parameters: [inspect(reason)]]
+          )
       end
 
     :ok

@@ -66,7 +66,12 @@ defmodule MyTraceLight.LoggerHandler.ErrorBackend do
          mytracelight_opts,
          config
        ) do
-    log_from_crash_reason(log_event.meta[:crash_reason], unicode_chardata, mytracelight_opts, config)
+    log_from_crash_reason(
+      log_event.meta[:crash_reason],
+      unicode_chardata,
+      mytracelight_opts,
+      config
+    )
   end
 
   # "report" here is of type logger:report/0, which is a struct, map or keyword list.
@@ -79,12 +84,20 @@ defmodule MyTraceLight.LoggerHandler.ErrorBackend do
     case Map.new(report) do
       %{reason: {exception, stacktrace}}
       when is_exception(exception) and is_list(stacktrace) ->
-        mytracelight_opts = Keyword.merge(mytracelight_opts, stacktrace: stacktrace, handled: false)
+        mytracelight_opts =
+          Keyword.merge(mytracelight_opts, stacktrace: stacktrace, handled: false)
+
         capture(:exception, exception, mytracelight_opts, config)
 
       %{reason: {reason, stacktrace}} when is_list(stacktrace) ->
         mytracelight_opts = Keyword.put(mytracelight_opts, :stacktrace, stacktrace)
-        capture(:message, "** (stop) " <> Exception.format_exit(reason), mytracelight_opts, config)
+
+        capture(
+          :message,
+          "** (stop) " <> Exception.format_exit(reason),
+          mytracelight_opts,
+          config
+        )
 
       %{reason: reason} ->
         mytracelight_opts =
@@ -102,7 +115,8 @@ defmodule MyTraceLight.LoggerHandler.ErrorBackend do
         error = Enum.find(report, fn {name, _value} -> name == :error_info end)
         {_, exception, stacktrace} = error
 
-        mytracelight_opts = Keyword.merge(mytracelight_opts, stacktrace: stacktrace, handled: false)
+        mytracelight_opts =
+          Keyword.merge(mytracelight_opts, stacktrace: stacktrace, handled: false)
 
         capture(:exception, exception, mytracelight_opts, config)
 
@@ -135,7 +149,12 @@ defmodule MyTraceLight.LoggerHandler.ErrorBackend do
       |> :io_lib.format(format_args)
       |> IO.chardata_to_string()
 
-    log_from_crash_reason(log_event.meta[:crash_reason], string_message, mytracelight_opts, config)
+    log_from_crash_reason(
+      log_event.meta[:crash_reason],
+      string_message,
+      mytracelight_opts,
+      config
+    )
   end
 
   defp log_from_crash_reason(
@@ -354,7 +373,8 @@ defmodule MyTraceLight.LoggerHandler.ErrorBackend do
   defp capture_from_ranch_error(args, mytracelight_opts, config) when is_list(args) do
     case normalize_ranch_reason(List.last(args)) do
       {:exception, exception, stacktrace, extra} ->
-        mytracelight_opts = Keyword.merge(mytracelight_opts, stacktrace: stacktrace, handled: false)
+        mytracelight_opts =
+          Keyword.merge(mytracelight_opts, stacktrace: stacktrace, handled: false)
 
         mytracelight_opts =
           if extra do

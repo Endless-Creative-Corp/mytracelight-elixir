@@ -58,7 +58,8 @@ defmodule MyTraceLight.Test.Config do
   """
   @spec maybe_activate() :: :ok
   def maybe_activate do
-    if MyTraceLight.Config.test_mode?() and MyTraceLight.Config.namespace() == {MyTraceLight.Config, :namespace} do
+    if MyTraceLight.Config.test_mode?() and
+         MyTraceLight.Config.namespace() == {MyTraceLight.Config, :namespace} do
       :persistent_term.put({:mytracelight_config, :namespace}, {__MODULE__, :namespace})
       Registry.maybe_init()
     end

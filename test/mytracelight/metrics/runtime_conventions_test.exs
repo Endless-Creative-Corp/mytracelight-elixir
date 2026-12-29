@@ -12,7 +12,7 @@ defmodule MyTraceLight.Metrics.RuntimeConventionsTest do
 
   setup_all do
     case System.get_env("MYTRACELIGHT_CONVENTIONS_PATH") do
-      nil -> flunk("MYTRACELIGHT_CONVENTIONS_PATH must point at a sentry-conventions checkout")
+      nil -> flunk("MYTRACELIGHT_CONVENTIONS_PATH must point at a conventions checkout")
       path -> %{conventions_path: Path.expand(path)}
     end
   end
@@ -83,7 +83,7 @@ defmodule MyTraceLight.Metrics.RuntimeConventionsTest do
     assert mismatches == []
   end
 
-  test "every emitted attribute is registered in sentry-conventions and not deprecated", %{
+  test "every emitted attribute is registered in the conventions and not deprecated", %{
     metrics: metrics,
     conventions_path: conventions
   } do

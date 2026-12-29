@@ -29,12 +29,7 @@ defmodule MyTraceLight.Context do
 
   ## MyTraceLight Documentation
 
-  MyTraceLight itself documents the meaning of the various contexts:
-
-    * [General context interface](https://docs.mytracelight.my.id/develop/sdk/event-payloads/contexts/)
-    * [Breadcrumbs interface](https://docs.mytracelight.my.id/develop/sdk/event-payloads/breadcrumbs/)
-    * [Request context](https://docs.mytracelight.my.id/develop/sdk/event-payloads/request/)
-    * [User context](https://docs.mytracelight.my.id/develop/sdk/event-payloads/user/)
+  The [MyTraceLight documentation](https://app.mytracelight.my.id/docs) describes the meaning of the various contexts.
 
   """
 
@@ -46,8 +41,7 @@ defmodule MyTraceLight.Context do
   See `set_user_context/1`.
 
   You can use `"{{auto}}"` as the value of `:ip_address` to let MyTraceLight infer the
-  IP address (see [the documentation for automatic IP
-  addresses](https://docs.mytracelight.my.id/develop/sdk/event-payloads/user/#automatic-ip-addresses)).
+  IP address.
 
   Other than the keys specified in the typespec below, all other keys are stored
   as extra information but not specifically processed by MyTraceLight.
@@ -67,7 +61,6 @@ defmodule MyTraceLight.Context do
       }
 
   """
-  @typedoc since: "9.0.0"
   @type user_context() :: %{
           optional(:id) => term(),
           optional(:username) => String.t(),
@@ -88,7 +81,6 @@ defmodule MyTraceLight.Context do
   See `set_request_context/1`. This map gets eventually converted
   into a `MyTraceLight.Interfaces.Request` struct.
   """
-  @typedoc since: "9.0.0"
   @type request_context() :: %{
           optional(:method) => String.t() | nil,
           optional(:url) => String.t() | nil,
@@ -116,7 +108,6 @@ defmodule MyTraceLight.Context do
       }
 
   """
-  @typedoc since: "9.0.0"
   @type breadcrumb() :: %{
           optional(:type) => :default | :debug | :error | :navigation | String.t(),
           optional(:category) => String.t(),
@@ -132,7 +123,6 @@ defmodule MyTraceLight.Context do
 
   See `set_tags_context/1`.
   """
-  @typedoc since: "9.0.0"
   @type tags() :: %{optional(atom()) => String.t() | number() | boolean() | nil}
 
   @typedoc """
@@ -140,7 +130,6 @@ defmodule MyTraceLight.Context do
 
   See `set_extra_context/1`.
   """
-  @typedoc since: "9.0.0"
   @type extra() :: %{optional(atom()) => term()}
 
   @logger_metadata_key :__mytracelight__
@@ -233,7 +222,7 @@ defmodule MyTraceLight.Context do
   specific instance of an error.
 
   The user context is documented [in the MyTraceLight
-  documentation](https://docs.mytracelight.my.id/develop/sdk/event-payloads/user/).
+  documentation](https://app.mytracelight.my.id/docs).
 
   > #### Additional Keys {: .error}
   >
@@ -298,7 +287,7 @@ defmodule MyTraceLight.Context do
   specific instance of an error.
 
   The request context is documented [in the MyTraceLight
-  documentation](https://docs.mytracelight.my.id/develop/sdk/event-payloads/request/).
+  documentation](https://app.mytracelight.my.id/docs).
 
   > #### Invalid Keys {: .error}
   >
@@ -364,7 +353,7 @@ defmodule MyTraceLight.Context do
   instance of an error. Breadcrumbs can contain arbitrary key data to assist in
   understanding what happened before an error occurred.
 
-  See the [MyTraceLight documentation](https://docs.mytracelight.my.id/develop/sdk/event-payloads/breadcrumbs/)
+  See the [MyTraceLight documentation](https://app.mytracelight.my.id/docs)
   for more information.
 
   If `breadcrumb_info` is a keyword list, it should be convertible to a map of type
@@ -432,8 +421,11 @@ defmodule MyTraceLight.Context do
   defp set_context(key, new) when is_map(new) do
     mytracelight_metadata =
       case :logger.get_process_metadata() do
-        %{@logger_metadata_key => mytracelight} -> Map.update(mytracelight, key, new, &Map.merge(&1, new))
-        _ -> %{key => new}
+        %{@logger_metadata_key => mytracelight} ->
+          Map.update(mytracelight, key, new, &Map.merge(&1, new))
+
+        _ ->
+          %{key => new}
       end
 
     :logger.update_process_metadata(%{@logger_metadata_key => mytracelight_metadata})
@@ -470,11 +462,15 @@ defmodule MyTraceLight.Context do
       }
 
   """
-  @doc since: "10.1.0"
   @spec add_attachment(Attachment.t()) :: :ok
   def add_attachment(%Attachment{} = attachment) do
     new_context =
-      Map.update(get_mytracelight_context(), @attachments_key, [attachment], &(&1 ++ [attachment]))
+      Map.update(
+        get_mytracelight_context(),
+        @attachments_key,
+        [attachment],
+        &(&1 ++ [attachment])
+      )
 
     :logger.update_process_metadata(%{@logger_metadata_key => new_context})
   end
@@ -494,7 +490,6 @@ defmodule MyTraceLight.Context do
       []
 
   """
-  @doc since: "10.1.0"
   @spec clear_attachments() :: :ok
   def clear_attachments do
     new_context = Map.delete(get_mytracelight_context(), @attachments_key)

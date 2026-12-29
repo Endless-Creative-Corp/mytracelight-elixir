@@ -382,7 +382,7 @@ defmodule MyTraceLight.OpenTelemetry.SpanStorageTest do
 
     @tag span_storage: true
     test "lookup_span finds a stored span by its key", %{table_name: table_name} do
-      root = %SpanRecord{span_id: "root", parent_span_id: nil, baggage: "sentry-trace_id=t"}
+      root = %SpanRecord{span_id: "root", parent_span_id: nil, baggage: "mytracelight-trace_id=t"}
       child = %SpanRecord{span_id: "child", parent_span_id: "root"}
 
       SpanStorage.store_span(root, table_name: table_name)

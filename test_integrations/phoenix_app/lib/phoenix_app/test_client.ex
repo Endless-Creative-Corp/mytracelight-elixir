@@ -39,7 +39,6 @@ defmodule PhoenixApp.TestClient do
 
   defp parse_envelope(body) when is_binary(body) do
     # Envelope format: header\nitem_header\nitem_payload[\nitem_header\nitem_payload...]
-    # See: https://docs.mytracelight.my.id/develop/sdk/envelopes/
 
     lines = String.split(body, "\n")
 

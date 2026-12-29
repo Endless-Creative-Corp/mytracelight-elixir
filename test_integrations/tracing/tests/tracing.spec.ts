@@ -772,8 +772,8 @@ test.describe("Tracing", () => {
         async ({ traceId, spanId, orgId, phoenixUrl }) => {
           await fetch(`${phoenixUrl}/api/data`, {
             headers: {
-              "sentry-trace": `${traceId}-${spanId}-1`,
-              baggage: `sentry-org_id=${orgId},sentry-trace_id=${traceId},sentry-public_key=public`,
+              "mytracelight-trace": `${traceId}-${spanId}-1`,
+              baggage: `mytracelight-org_id=${orgId},mytracelight-trace_id=${traceId},mytracelight-public_key=public`,
             },
           });
         },
@@ -805,7 +805,7 @@ test.describe("Tracing", () => {
       );
       expect(transactions.length).toBeGreaterThan(0);
 
-      // Matching org_id → trace is continued; trace_id preserved from sentry-trace header
+      // Matching org_id → trace is continued; trace_id preserved from mytracelight-trace header
       expect(transactions[transactions.length - 1].contexts?.trace?.trace_id).toBe(
         incomingTraceId
       );
@@ -824,8 +824,8 @@ test.describe("Tracing", () => {
         async ({ traceId, spanId, orgId, phoenixUrl }) => {
           await fetch(`${phoenixUrl}/api/data`, {
             headers: {
-              "sentry-trace": `${traceId}-${spanId}-1`,
-              baggage: `sentry-org_id=${orgId},sentry-trace_id=${traceId},sentry-public_key=public`,
+              "mytracelight-trace": `${traceId}-${spanId}-1`,
+              baggage: `mytracelight-org_id=${orgId},mytracelight-trace_id=${traceId},mytracelight-public_key=public`,
             },
           });
         },
@@ -875,9 +875,9 @@ test.describe("Tracing", () => {
         async ({ traceId, spanId, phoenixUrl }) => {
           await fetch(`${phoenixUrl}/api/data`, {
             headers: {
-              "sentry-trace": `${traceId}-${spanId}-1`,
-              // Baggage has no sentry-org_id
-              baggage: `sentry-trace_id=${traceId},sentry-public_key=public`,
+              "mytracelight-trace": `${traceId}-${spanId}-1`,
+              // Baggage has no mytracelight-org_id
+              baggage: `mytracelight-trace_id=${traceId},mytracelight-public_key=public`,
             },
           });
         },
@@ -931,9 +931,9 @@ test.describe("Tracing", () => {
         async ({ traceId, spanId, phoenixUrl }) => {
           await fetch(`${phoenixUrl}/api/data`, {
             headers: {
-              "sentry-trace": `${traceId}-${spanId}-1`,
-              // Baggage has no sentry-org_id
-              baggage: `sentry-trace_id=${traceId},sentry-public_key=public`,
+              "mytracelight-trace": `${traceId}-${spanId}-1`,
+              // Baggage has no mytracelight-org_id
+              baggage: `mytracelight-trace_id=${traceId},mytracelight-public_key=public`,
             },
           });
         },
@@ -982,8 +982,8 @@ test.describe("Tracing", () => {
         async ({ traceId, spanId, phoenixUrl }) => {
           await fetch(`${phoenixUrl}/api/data`, {
             headers: {
-              "sentry-trace": `${traceId}-${spanId}-0`,
-              baggage: `sentry-trace_id=${traceId},sentry-public_key=public,sentry-sample_rate=0.1,sentry-sampled=false`,
+              "mytracelight-trace": `${traceId}-${spanId}-0`,
+              baggage: `mytracelight-trace_id=${traceId},mytracelight-public_key=public,mytracelight-sample_rate=0.1,mytracelight-sampled=false`,
             },
           });
 

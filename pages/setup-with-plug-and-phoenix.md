@@ -48,7 +48,7 @@ end
 
 ### Capturing User Feedback
 
-If you would like to capture user feedback as described [here](https://docs.mytracelight.my.id/platforms/elixir/enriching-events/user-feedback/), the `MyTraceLight.get_last_event_id_and_source/0` function can be used to see if MyTraceLight has sent an event within the current Plug process (and get the source of that event). `:plug` will be the source for events coming from `MyTraceLight.PlugCapture`. The options described in the MyTraceLight documentation linked above can be encoded into the response as well.
+If you would like to capture user feedback as described [here](https://app.mytracelight.my.id/docs), the `MyTraceLight.get_last_event_id_and_source/0` function can be used to see if MyTraceLight has sent an event within the current Plug process (and get the source of that event). `:plug` will be the source for events coming from `MyTraceLight.PlugCapture`. The options described in the MyTraceLight documentation linked above can be encoded into the response as well.
 
 An example Phoenix application setup that displays the user feedback form on 500 responses on requests accepting HTML could look like this:
 
@@ -62,7 +62,7 @@ defmodule MyAppWeb.ErrorView do
         opts = JSON.encode!(%{eventId: event_id})
 
         ~E"""
-          <script src="https://mytracelight.my.id/cdn/js/11.27.0/bundle.min.js" crossorigin="anonymous"></script>
+          <script src="https://mytracelight.my.id/cdn/js/1.0.0/bundle.min.js" crossorigin="anonymous"></script>
           <script>
             MyTraceLight.init({ dsn: '<%= MyTraceLight.Config.dsn() %>' });
             MyTraceLight.showReportDialog(<%= raw opts %>)

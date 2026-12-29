@@ -7,19 +7,25 @@ defmodule MyTraceLight.OpenTelemetry.DynamicSamplingContextTest do
   alias MyTraceLight.OpenTelemetry.SpanRecord
 
   describe "from_baggage/2" do
-    test "is the baggage's sentry- entries" do
-      assert DynamicSamplingContext.from_baggage("sentry-trace_id=abc,sentry-sampled=true", "abc") ==
+    test "is the baggage's mytracelight- entries" do
+      assert DynamicSamplingContext.from_baggage(
+               "mytracelight-trace_id=abc,mytracelight-sampled=true",
+               "abc"
+             ) ==
                %{"trace_id" => "abc", "sampled" => "true"}
     end
 
     test "is nil without a trace ID" do
-      assert DynamicSamplingContext.from_baggage("sentry-org_id=42", "abc") == nil
+      assert DynamicSamplingContext.from_baggage("mytracelight-org_id=42", "abc") == nil
       assert DynamicSamplingContext.from_baggage("other-vendor=x", "abc") == nil
       assert DynamicSamplingContext.from_baggage(nil, "abc") == nil
     end
 
     test "is nil when its trace ID is not the transaction's" do
-      assert DynamicSamplingContext.from_baggage("sentry-trace_id=abc,sentry-sampled=true", "def") ==
+      assert DynamicSamplingContext.from_baggage(
+               "mytracelight-trace_id=abc,mytracelight-sampled=true",
+               "def"
+             ) ==
                nil
     end
   end
@@ -37,9 +43,9 @@ defmodule MyTraceLight.OpenTelemetry.DynamicSamplingContextTest do
         trace_id: "abc",
         tracestate:
           :otel_tracestate.new([
-            {"sentry-sample_rate", "0.25"},
-            {"sentry-sample_rand", "0.1"},
-            {"sentry-sampled", "true"}
+            {"mytracelight-sample_rate", "0.25"},
+            {"mytracelight-sample_rand", "0.1"},
+            {"mytracelight-sampled", "true"}
           ])
       }
 
@@ -74,7 +80,10 @@ defmodule MyTraceLight.OpenTelemetry.DynamicSamplingContextTest do
       span_record = %SpanRecord{
         trace_id: "abc",
         tracestate:
-          :otel_tracestate.new([{"sentry-sample_rate", "0.25"}, {"sentry-sampled", "true"}])
+          :otel_tracestate.new([
+            {"mytracelight-sample_rate", "0.25"},
+            {"mytracelight-sampled", "true"}
+          ])
       }
 
       assert DynamicSamplingContext.build(span_record, "job.run") == %{
@@ -92,7 +101,10 @@ defmodule MyTraceLight.OpenTelemetry.DynamicSamplingContextTest do
       span_record = %SpanRecord{
         trace_id: "abc",
         tracestate:
-          :otel_tracestate.new([{"sentry-sample_rand", "0.5"}, {"sentry-sampled", "true"}])
+          :otel_tracestate.new([
+            {"mytracelight-sample_rand", "0.5"},
+            {"mytracelight-sampled", "true"}
+          ])
       }
 
       assert %{"sample_rate" => "1.0", "sample_rand" => "0.5", "sampled" => "true"} =

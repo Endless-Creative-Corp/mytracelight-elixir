@@ -3,11 +3,9 @@ defmodule MyTraceLight.Interfaces do
   Top-level module for MyTraceLight interfaces.
 
   Interfaces are pieces of the event payload that include various kinds of information.
-  See the [event payloads documentation](https://docs.mytracelight.my.id/develop/sdk/event-payloads/)
-  and its subsections.
+  See the [MyTraceLight documentation](https://app.mytracelight.my.id/docs).
 
-  The types in this module and the nested structs are taken from MyTraceLight's
-  [JSONSchema definitions](https://github.com/getsentry/sentry-data-schemas/blob/ebc77d3cb2f3ef288913cce80a292ca0389a08e7/relay/event.schema.json).
+  The types in this module and the nested structs follow MyTraceLight's event schema.
   """
 
   @typedoc """
@@ -16,9 +14,8 @@ defmodule MyTraceLight.Interfaces do
   This interface is not a *struct* since it allows any additional arbitrary key
   other than the ones defined in the schema.
 
-  See <https://docs.mytracelight.my.id/develop/sdk/event-payloads/user>.
+  See <https://app.mytracelight.my.id/docs>.
   """
-  @typedoc since: "9.0.0"
   @type user() :: %{
           optional(:id) => term(),
           optional(:username) => term(),
@@ -36,21 +33,17 @@ defmodule MyTraceLight.Interfaces do
   @typedoc """
   The generic **context** interface.
 
-  See <https://docs.mytracelight.my.id/develop/sdk/event-payloads/contexts>.
+  See <https://app.mytracelight.my.id/docs>.
   """
-  @typedoc since: "9.0.0"
   @type context() :: map()
 
   defmodule Request do
     @moduledoc """
     The struct for the **request** interface.
 
-    See <https://docs.mytracelight.my.id/develop/sdk/event-payloads/request>.
+    See <https://app.mytracelight.my.id/docs>.
     """
 
-    @moduledoc since: "9.0.0"
-
-    @typedoc since: "9.0.0"
     @type t() :: %__MODULE__{
             method: String.t() | nil,
             url: String.t() | nil,
@@ -78,12 +71,9 @@ defmodule MyTraceLight.Interfaces do
 
     This is usually filled in by the SDK itself.
 
-    See <https://docs.mytracelight.my.id/develop/sdk/event-payloads/sdk>.
+    See <https://app.mytracelight.my.id/docs>.
     """
 
-    @moduledoc since: "9.0.0"
-
-    @typedoc since: "9.0.0"
     @type t() :: %__MODULE__{
             name: String.t(),
             version: String.t()
@@ -97,12 +87,9 @@ defmodule MyTraceLight.Interfaces do
     @moduledoc """
     The struct for the **message** interface.
 
-    See <https://docs.mytracelight.my.id/develop/sdk/event-payloads/message>.
+    See <https://app.mytracelight.my.id/docs>.
     """
 
-    @moduledoc since: "10.1.0"
-
-    @typedoc since: "10.1.0"
     @type t() :: %__MODULE__{
             message: String.t(),
             formatted: String.t(),
@@ -120,9 +107,6 @@ defmodule MyTraceLight.Interfaces do
     See `MyTraceLight.Interfaces.Exception`.
     """
 
-    @moduledoc since: "10.2.0"
-
-    @typedoc since: "10.2.0"
     @type t() :: %__MODULE__{
             type: String.t(),
             handled: boolean() | nil,
@@ -139,12 +123,9 @@ defmodule MyTraceLight.Interfaces do
     @moduledoc """
     The struct for the **exception** interface.
 
-    See <https://docs.mytracelight.my.id/develop/sdk/event-payloads/exception>.
+    See <https://app.mytracelight.my.id/docs>.
     """
 
-    @moduledoc since: "9.0.0"
-
-    @typedoc since: "9.0.0"
     @type t() :: %__MODULE__{
             type: String.t(),
             value: String.t(),
@@ -164,9 +145,6 @@ defmodule MyTraceLight.Interfaces do
     See `MyTraceLight.Interfaces.Stacktrace`.
     """
 
-    @moduledoc since: "9.0.0"
-
-    @typedoc since: "9.0.0"
     @type t() :: %__MODULE__{
             module: module() | nil,
             filename: Path.t() | nil,
@@ -198,12 +176,9 @@ defmodule MyTraceLight.Interfaces do
     @moduledoc """
     The struct for the **stacktrace** interface.
 
-    See <https://docs.mytracelight.my.id/develop/sdk/event-payloads/stacktrace>.
+    See <https://app.mytracelight.my.id/docs>.
     """
 
-    @moduledoc since: "9.0.0"
-
-    @typedoc since: "9.0.0"
     @type t() :: %__MODULE__{
             frames: [MyTraceLight.Interfaces.Stacktrace.Frame.t()]
           }
@@ -216,12 +191,9 @@ defmodule MyTraceLight.Interfaces do
     @moduledoc """
     The struct for a single **breadcrumb** interface.
 
-    See <https://docs.mytracelight.my.id/develop/sdk/event-payloads/breadcrumbs>.
+    See <https://app.mytracelight.my.id/docs>.
     """
 
-    @moduledoc since: "9.0.0"
-
-    @typedoc since: "9.0.0"
     @type t() :: %__MODULE__{
             type: String.t(),
             category: String.t(),
@@ -238,12 +210,9 @@ defmodule MyTraceLight.Interfaces do
     @moduledoc """
     The struct for the **thread** interface.
 
-    See <https://docs.mytracelight.my.id/develop/sdk/event-payloads/threads>.
+    See <https://app.mytracelight.my.id/docs>.
     """
 
-    @moduledoc since: "10.1.0"
-
-    @typedoc since: "10.1.0"
     @type t() :: %__MODULE__{
             id: term(),
             crashed: boolean() | nil,
@@ -272,12 +241,9 @@ defmodule MyTraceLight.Interfaces do
     @moduledoc """
     The struct for the **span** interface.
 
-    See <https://docs.mytracelight.my.id/develop/sdk/data-model/event-payloads/span/>.
+    See <https://app.mytracelight.my.id/docs>.
     """
 
-    @moduledoc since: "11.0.0"
-
-    @typedoc since: "11.0.0"
     @type t() :: %__MODULE__{
             trace_id: <<_::256>>,
             span_id: <<_::128>>,

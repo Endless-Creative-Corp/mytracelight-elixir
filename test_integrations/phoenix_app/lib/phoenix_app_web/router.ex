@@ -22,7 +22,7 @@ defmodule PhoenixAppWeb.Router do
     |> put_resp_header("access-control-allow-methods", "GET, POST, PUT, DELETE, OPTIONS")
     |> put_resp_header(
       "access-control-allow-headers",
-      "content-type, authorization, sentry-trace, baggage"
+      "content-type, authorization, mytracelight-trace, baggage"
     )
   end
 

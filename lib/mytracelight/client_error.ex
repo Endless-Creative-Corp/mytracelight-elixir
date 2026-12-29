@@ -12,8 +12,6 @@ defmodule MyTraceLight.ClientError do
   leveraging `Exception.message/1`.
   """
 
-  @moduledoc since: "10.7.0"
-
   @doc """
   The exception struct for a MyTraceLight error.
   """

@@ -3,12 +3,11 @@ defmodule MyTraceLight.LogEvent do
   Represents a log event that can be sent to MyTraceLight.
 
   Log events follow the MyTraceLight Logs Protocol as defined in:
-  <https://docs.mytracelight.my.id/develop/sdk/telemetry/logs/>
+  <https://app.mytracelight.my.id/docs>
 
   This module is used internally by `MyTraceLight.LogsHandler` to create structured
   log events from Erlang `:logger` events.
   """
-  @moduledoc since: "12.0.0"
 
   alias MyTraceLight.Config
 
@@ -43,7 +42,6 @@ defmodule MyTraceLight.LogEvent do
   @sdk_version Mix.Project.config()[:version]
 
   # Mapping from Logger levels to MyTraceLight log levels and severity numbers
-  # https://docs.mytracelight.my.id/develop/sdk/telemetry/logs/#log-severity-number
   @level_mapping %{
     emergency: {:fatal, 21},
     alert: {:fatal, 21},
@@ -286,11 +284,11 @@ defmodule MyTraceLight.LogEvent do
 
     # Add MyTraceLight-specific attributes
     formatted_attrs
-    |> put_mytracelight_attr("sentry.sdk.name", "mytracelight.elixir")
-    |> put_mytracelight_attr("sentry.sdk.version", @sdk_version)
-    |> put_mytracelight_attr_if("sentry.environment", Config.environment_name())
-    |> put_mytracelight_attr_if("sentry.release", Config.release())
-    |> put_mytracelight_attr_if("sentry.address", Config.server_name())
+    |> put_mytracelight_attr("mytracelight.sdk.name", "mytracelight.elixir")
+    |> put_mytracelight_attr("mytracelight.sdk.version", @sdk_version)
+    |> put_mytracelight_attr_if("mytracelight.environment", Config.environment_name())
+    |> put_mytracelight_attr_if("mytracelight.release", Config.release())
+    |> put_mytracelight_attr_if("mytracelight.address", Config.server_name())
     |> put_message_template_attrs(log_event.template, log_event.parameters)
   end
 
@@ -301,7 +299,7 @@ defmodule MyTraceLight.LogEvent do
 
   defp put_message_template_attrs(attrs, template, parameters) when is_list(parameters) do
     attrs
-    |> put_mytracelight_attr("sentry.message.template", template)
+    |> put_mytracelight_attr("mytracelight.message.template", template)
     |> put_parameter_attrs(parameters)
   end
 
@@ -309,7 +307,7 @@ defmodule MyTraceLight.LogEvent do
     parameters
     |> Enum.with_index()
     |> Enum.reduce(attrs, fn {value, index}, acc ->
-      put_mytracelight_attr(acc, "sentry.message.parameter.#{index}", value)
+      put_mytracelight_attr(acc, "mytracelight.message.parameter.#{index}", value)
     end)
   end
 

@@ -46,7 +46,9 @@ defmodule MyTraceLight.Scrubber.StacktraceScrubberTest do
     test "scrubs each arg independently, with no conn/params mirroring" do
       # A registered body_scrubber only governs the conn's params field; the standalone
       # params arg is scrubbed independently with the default keys (no mirror).
-      MyTraceLight.Scrubber.put_conn_scrubber(body_scrubber: fn _conn -> %{"marker" => "scrubbed"} end)
+      MyTraceLight.Scrubber.put_conn_scrubber(
+        body_scrubber: fn _conn -> %{"marker" => "scrubbed"} end
+      )
 
       conn = %Plug.Conn{params: %{"password" => "secret", "ssn" => "123-45-6789"}}
       args = [conn, conn.params]

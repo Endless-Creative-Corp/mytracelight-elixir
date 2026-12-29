@@ -338,7 +338,9 @@ defmodule MyTraceLight.EnvelopeTest do
       decoded_header = decode!(header_line)
       assert decoded_header["type"] == "trace_metric"
       assert decoded_header["item_count"] == 2
-      assert decoded_header["content_type"] == "application/vnd.sentry.items.trace-metric+json"
+
+      assert decoded_header["content_type"] ==
+               "application/vnd.mytracelight.items.trace-metric+json"
 
       decoded_payload = decode!(payload_line)
       assert %{"items" => items} = decoded_payload
@@ -353,8 +355,8 @@ defmodule MyTraceLight.EnvelopeTest do
       assert counter["timestamp"] == 1_588_601_261.535_386
       assert counter["unit"] == nil
       assert is_map(counter["attributes"])
-      assert counter["attributes"]["sentry.environment"]["value"] == "production"
-      assert counter["attributes"]["sentry.release"]["value"] == "1.0.0"
+      assert counter["attributes"]["mytracelight.environment"]["value"] == "production"
+      assert counter["attributes"]["mytracelight.release"]["value"] == "1.0.0"
 
       # Verify gauge metric
       assert gauge["type"] == "gauge"

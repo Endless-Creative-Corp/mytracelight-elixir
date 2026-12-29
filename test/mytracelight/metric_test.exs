@@ -19,10 +19,10 @@ defmodule MyTraceLight.MetricTest do
 
       result = Metric.attach_default_attributes(metric)
 
-      assert result.attributes["sentry.sdk.name"] == "mytracelight.elixir"
-      assert result.attributes["sentry.sdk.version"] == Mix.Project.config()[:version]
-      assert result.attributes["sentry.environment"] == "test"
-      assert result.attributes["sentry.release"] == "1.0.0"
+      assert result.attributes["mytracelight.sdk.name"] == "mytracelight.elixir"
+      assert result.attributes["mytracelight.sdk.version"] == Mix.Project.config()[:version]
+      assert result.attributes["mytracelight.environment"] == "test"
+      assert result.attributes["mytracelight.release"] == "1.0.0"
       assert result.attributes["server.address"] == "server1"
     end
 
@@ -40,8 +40,8 @@ defmodule MyTraceLight.MetricTest do
       result = Metric.attach_default_attributes(metric)
 
       # SDK name and version should always be present
-      assert result.attributes["sentry.sdk.name"] == "mytracelight.elixir"
-      assert is_binary(result.attributes["sentry.sdk.version"])
+      assert result.attributes["mytracelight.sdk.name"] == "mytracelight.elixir"
+      assert is_binary(result.attributes["mytracelight.sdk.version"])
 
       # Optional attributes behavior:
       # If Config returns nil, they should not be added
@@ -70,8 +70,8 @@ defmodule MyTraceLight.MetricTest do
       assert result.attributes["custom.attribute"] == 42
 
       # Default attributes should also be present
-      assert result.attributes["sentry.sdk.name"] == "mytracelight.elixir"
-      assert result.attributes["sentry.environment"] == "test"
+      assert result.attributes["mytracelight.sdk.name"] == "mytracelight.elixir"
+      assert result.attributes["mytracelight.environment"] == "test"
     end
 
     test "user attributes take precedence over defaults" do
@@ -83,14 +83,14 @@ defmodule MyTraceLight.MetricTest do
         value: 1,
         timestamp: 1_234_567_890.0,
         attributes: %{
-          "sentry.environment" => "custom_environment"
+          "mytracelight.environment" => "custom_environment"
         }
       }
 
       result = Metric.attach_default_attributes(metric)
 
       # User-provided value should take precedence
-      assert result.attributes["sentry.environment"] == "custom_environment"
+      assert result.attributes["mytracelight.environment"] == "custom_environment"
     end
   end
 

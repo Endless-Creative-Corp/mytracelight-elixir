@@ -10,8 +10,6 @@ defmodule Mix.Tasks.Mytracelight.PackageSourceCode do
   MyTraceLight then uses this to report source code context. See the documentation for the
   `MyTraceLight` module for configuration options related to the source code context.
 
-  *This task is available since v10.0.0 of this library*.
-
   ## Usage
 
   ```shell
@@ -54,13 +52,10 @@ defmodule Mix.Tasks.Mytracelight.PackageSourceCode do
       This option can be useful when the source
       `priv` directory is read-only, such as with [NixOS](https://github.com/NixOS/nixpkgs)
       and similar tools.
-      *Available since v10.2.0*.
     * `--no-compile` - does not compile applications before running
     * `--no-deps-check` - does not check dependencies before running
 
   """
-
-  @moduledoc since: "10.0.0"
 
   use Mix.Task
 
@@ -81,8 +76,8 @@ defmodule Mix.Tasks.Mytracelight.PackageSourceCode do
   def run(args) do
     {opts, _args} = OptionParser.parse!(args, strict: @switches)
 
-    # Don't call the app.config task here, see
-    # https://github.com/Endless-Creative-Corp/mytracelight-elixir/commit/b2a04ddcf5d5c5f861da9888b3dec2f4f12cee01
+    # Don't call the app.config task here: it loads the runtime configuration, which might
+    # not be available when the source code is packaged.
 
     if not Keyword.get(opts, :no_deps_check, false) do
       Mix.Task.run("loadpaths")

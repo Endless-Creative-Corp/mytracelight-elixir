@@ -4,7 +4,6 @@ defmodule MyTraceLight.Scrubber do
   # The denylist required by the MyTraceLight Data Collection spec, matched as a
   # case-insensitive substring of the key name rather than for equality, so that
   # "auth" covers "Authorization" and "X-Auth-Token".
-  # https://docs.mytracelight.my.id/develop/sdk/foundations/client/data-collection/
   @default_scrubbed_param_keys [
     "auth",
     "token",
@@ -30,8 +29,6 @@ defmodule MyTraceLight.Scrubber do
   @moduledoc """
   Shared, framework-agnostic helpers for scrubbing sensitive data before it is
   sent to MyTraceLight.
-
-  *Available since v13.1.0.*
 
   This module owns the default sensitive key lists, the placeholder used in
   place of redacted values, the credit-card detection heuristic, and the
@@ -122,8 +119,6 @@ defmodule MyTraceLight.Scrubber do
   Registering `url_scrubber: nil` opts out of that, though `query_string` is
   still scrubbed against the sensitive key list.
   """
-
-  @moduledoc since: "13.1.0"
 
   alias MyTraceLight.Callback
 
@@ -246,7 +241,6 @@ defmodule MyTraceLight.Scrubber do
   @doc """
   Returns the placeholder that replaces redacted values: `"[Filtered]"`.
   """
-  @doc since: "13.1.0"
   @spec scrubbed_value() :: String.t()
   def scrubbed_value, do: @scrubbed_value
 
@@ -257,14 +251,12 @@ defmodule MyTraceLight.Scrubber do
   compared case-insensitively. The `scrubber: [param_keys: ...]` configuration
   option extends this list; it cannot shorten it.
   """
-  @doc since: "13.1.0"
   @spec default_param_keys() :: [String.t()]
   def default_param_keys, do: @default_scrubbed_param_keys
 
   @doc """
   Returns the default list of sensitive header keys.
   """
-  @doc since: "13.1.0"
   @spec default_header_keys() :: [String.t()]
   def default_header_keys, do: @default_scrubbed_header_keys
 
@@ -276,7 +268,6 @@ defmodule MyTraceLight.Scrubber do
   high-signal, non-sensitive breadcrumbs for triaging errors. This is the
   default for the `scrubber: [conn_private_allow_list: ...]` configuration option.
   """
-  @doc since: "13.2.0"
   @spec default_private_allow_list() :: [atom()]
   def default_private_allow_list, do: @default_private_allow_list
 
@@ -291,7 +282,6 @@ defmodule MyTraceLight.Scrubber do
     * `:keys` - the list of sensitive keys to drop. Defaults to
       `default_header_keys/0`.
   """
-  @doc since: "13.1.0"
   @spec drop_keys(map(), [option()]) :: map()
   def drop_keys(map, opts \\ []) when is_map(map) do
     keys = Keyword.get(opts, :keys, @default_scrubbed_header_keys)
@@ -307,7 +297,6 @@ defmodule MyTraceLight.Scrubber do
 
   See `scrub/2`.
   """
-  @doc since: "13.1.0"
   @spec scrub_url(String.t(), [option()]) :: String.t()
   def scrub_url(url, opts \\ []) when is_binary(url) do
     case URI.parse(url) do
@@ -330,7 +319,6 @@ defmodule MyTraceLight.Scrubber do
 
   See `scrub/2`.
   """
-  @doc since: "13.1.0"
   @spec scrub_query_string(String.t(), [option()]) :: String.t()
   def scrub_query_string(query, opts \\ []) when is_binary(query) do
     keys = param_keys(opts)
@@ -386,7 +374,6 @@ defmodule MyTraceLight.Scrubber do
 
   Returns `:ok`.
   """
-  @doc since: "13.2.0"
   @spec put_conn_scrubber(conn_scrubber_opts()) :: :ok
   def put_conn_scrubber(opts) when is_list(opts) do
     Process.put(@scrubber_pdict_key, new(opts))
@@ -404,7 +391,6 @@ defmodule MyTraceLight.Scrubber do
   Unlike `put_conn_scrubber/1`, this only constructs the struct — it does not
   register it for the current process.
   """
-  @doc since: "13.2.0"
   @spec new(conn_scrubber_opts()) :: t()
   def new(opts \\ []) when is_list(opts) do
     %__MODULE__{
@@ -494,7 +480,6 @@ defmodule MyTraceLight.Scrubber do
   returned function takes a `%Plug.Conn{}` and returns the scrubbed value, so
   callers apply it as `MyTraceLight.Scrubber.get(:url_scrubber).(conn)`.
   """
-  @doc since: "13.2.0"
   @spec get(atom()) :: (Plug.Conn.t() -> term())
   def get(key) when key in @scrubber_names, do: Map.get(scrubber(), key)
 
@@ -516,7 +501,6 @@ defmodule MyTraceLight.Scrubber do
   for example when the struct is inspected into stacktrace frame vars. See
   `scrub/2`.
   """
-  @doc since: "13.2.0"
   @spec scrub(Plug.Conn.t()) :: Plug.Conn.t()
   @spec scrub(map()) :: map()
   @spec scrub(term()) :: term()
@@ -596,7 +580,6 @@ defmodule MyTraceLight.Scrubber do
 
       MyTraceLight.Scrubber.scrub(conn, assigns: :clear, query_params: :params)
   """
-  @doc since: "13.1.0"
   @spec scrub(map(), [option()]) :: map()
   @spec scrub(list(), [option()]) :: list()
   @spec scrub(term(), [option()]) :: term()

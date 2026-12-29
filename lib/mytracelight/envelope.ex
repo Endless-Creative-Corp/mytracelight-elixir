@@ -1,6 +1,5 @@
 defmodule MyTraceLight.Envelope do
   @moduledoc false
-  # https://docs.mytracelight.my.id/develop/sdk/envelopes/
 
   alias MyTraceLight.{
     Attachment,
@@ -60,7 +59,6 @@ defmodule MyTraceLight.Envelope do
   @doc """
   Creates a new envelope containing the client report.
   """
-  @doc since: "10.8.0"
   @spec from_client_report(ClientReport.t()) :: t()
   def from_client_report(%ClientReport{} = client_report) do
     %__MODULE__{
@@ -85,10 +83,9 @@ defmodule MyTraceLight.Envelope do
   Creates a new envelope containing log events.
 
   According to the MyTraceLight Logs Protocol, log events are sent in batches
-  within a single envelope item with content type `application/vnd.sentry.items.log+json`.
+  within a single envelope item with content type `application/vnd.mytracelight.items.log+json`.
   All log events are wrapped in a single item with `{ items: [...] }`.
   """
-  @doc since: "12.0.0"
   @spec from_log_events([LogEvent.t()]) :: t()
   def from_log_events(log_events) when is_list(log_events) do
     # Create a single log batch item that wraps all log events
@@ -104,10 +101,9 @@ defmodule MyTraceLight.Envelope do
   Creates a new envelope containing metric events.
 
   According to the MyTraceLight Metrics Protocol, metrics are sent in batches
-  within a single envelope item with content type `application/vnd.sentry.items.trace-metric+json`.
+  within a single envelope item with content type `application/vnd.mytracelight.items.trace-metric+json`.
   All metric events are wrapped in a single item with `{ items: [...] }`.
   """
-  @doc since: "13.0.0"
   @spec from_metric_events([Metric.t()]) :: t()
   def from_metric_events(metrics) when is_list(metrics) do
     # Create a single metric batch item that wraps all metrics
@@ -122,7 +118,6 @@ defmodule MyTraceLight.Envelope do
   @doc """
   Returns the "data category" of the envelope's contents (to be used in client reports and more).
   """
-  @doc since: "10.8.0"
   @spec get_data_category(
           Attachment.t()
           | CheckIn.t()
@@ -213,7 +208,6 @@ defmodule MyTraceLight.Envelope do
 
   # The envelope headers: the event ID and, for a transaction, the dynamic
   # sampling context as the `trace` header.
-  # https://docs.mytracelight.my.id/develop/sdk/telemetry/traces/dynamic-sampling-context/#envelope-header
   defp encode_headers(%__MODULE__{} = envelope, json_library) do
     headers =
       for {key, value} <- [event_id: envelope.event_id, trace: envelope.trace],
@@ -275,7 +269,9 @@ defmodule MyTraceLight.Envelope do
   end
 
   defp item_to_binary(json_library, %Transaction{} = transaction) do
-    case transaction |> MyTraceLight.Client.render_transaction() |> MyTraceLight.JSON.encode(json_library) do
+    case transaction
+         |> MyTraceLight.Client.render_transaction()
+         |> MyTraceLight.JSON.encode(json_library) do
       {:ok, encoded_transaction} ->
         header = ~s({"type":"transaction","length":#{byte_size(encoded_transaction)}})
         [header, ?\n, encoded_transaction, ?\n]
@@ -294,7 +290,7 @@ defmodule MyTraceLight.Envelope do
         header = %{
           "type" => "log",
           "item_count" => length(items),
-          "content_type" => "application/vnd.sentry.items.log+json"
+          "content_type" => "application/vnd.mytracelight.items.log+json"
         }
 
         {:ok, encoded_header} = MyTraceLight.JSON.encode(header, json_library)
@@ -314,7 +310,7 @@ defmodule MyTraceLight.Envelope do
         header = %{
           "type" => "trace_metric",
           "item_count" => length(items),
-          "content_type" => "application/vnd.sentry.items.trace-metric+json"
+          "content_type" => "application/vnd.mytracelight.items.trace-metric+json"
         }
 
         {:ok, encoded_header} = MyTraceLight.JSON.encode(header, json_library)

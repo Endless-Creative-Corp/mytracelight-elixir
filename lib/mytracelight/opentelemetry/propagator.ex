@@ -3,7 +3,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
     @moduledoc """
     OpenTelemetry propagator for MyTraceLight distributed tracing.
 
-    This propagator implements the `sentry-trace` and `sentry-baggage` header propagation
+    This propagator implements the `mytracelight-trace` and `baggage` header propagation
     to enable distributed tracing across service boundaries. It follows the W3C Trace Context.
     """
 
@@ -19,9 +19,9 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
     @fields Record.extract(:span_ctx, from_lib: "opentelemetry_api/include/opentelemetry.hrl")
     Record.defrecordp(:span_ctx, @fields)
 
-    @mytracelight_trace_key "sentry-trace"
+    @mytracelight_trace_key "mytracelight-trace"
     @mytracelight_baggage_key "baggage"
-    @mytracelight_trace_ctx_key :"sentry-trace"
+    @mytracelight_trace_ctx_key :"mytracelight-trace"
 
     @impl true
     def fields(_opts) do
@@ -56,7 +56,10 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
               if should_continue_trace?(raw_baggage) do
                 ctx =
                   ctx
-                  |> :otel_ctx.set_value(@mytracelight_trace_ctx_key, {trace_hex, span_hex, sampled})
+                  |> :otel_ctx.set_value(
+                    @mytracelight_trace_ctx_key,
+                    {trace_hex, span_hex, sampled}
+                  )
                   |> Baggage.put(raw_baggage)
 
                 trace_id = hex_to_int(trace_hex)
@@ -118,14 +121,14 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
       end
     end
 
-    # Encode trace ID, span ID, and sampled flag to sentry-trace header format
+    # Encode trace ID, span ID, and sampled flag to mytracelight-trace header format
     # Format: {trace_id}-{span_id}-{sampled}
     defp encode_mytracelight_trace({trace_id_int, span_id_int, trace_flags}) do
       sampled = if (trace_flags &&& 1) == 1, do: "1", else: "0"
       int_to_hex(trace_id_int, 16) <> "-" <> int_to_hex(span_id_int, 8) <> "-" <> sampled
     end
 
-    # Decode sentry-trace header
+    # Decode mytracelight-trace header
     # Format: {trace_id}-{span_id}-{sampled} or {trace_id}-{span_id}
     defp decode_mytracelight_trace(
            <<trace_hex::binary-size(32), "-", span_hex::binary-size(16), "-",
@@ -166,15 +169,15 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
 
       sample_rate_member =
         case sample_rate do
-          {value, _float} -> [{"sentry-sample_rate", value}]
+          {value, _float} -> [{"mytracelight-sample_rate", value}]
           nil -> []
         end
 
       :otel_tracestate.new(
         sample_rate_member ++
           [
-            {"sentry-sample_rand", sample_rand_value},
-            {"sentry-sampled", to_string(sampled)}
+            {"mytracelight-sample_rand", sample_rand_value},
+            {"mytracelight-sampled", to_string(sampled)}
           ]
       )
     end

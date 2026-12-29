@@ -230,7 +230,11 @@ defmodule MyTraceLight.ApplicationTest do
       assert :ok = Application.stop(:mytracelight)
 
       assert [%{"items" => logs}] = collect_mytracelight_logs(ref, 1)
-      find_mytracelight_report!(logs, level: "warn", body: "Auto-handler integration test message")
+
+      find_mytracelight_report!(logs,
+        level: "warn",
+        body: "Auto-handler integration test message"
+      )
     end
   end
 

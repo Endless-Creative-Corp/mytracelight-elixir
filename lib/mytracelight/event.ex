@@ -5,7 +5,7 @@ defmodule MyTraceLight.Event do
   This module also contains the main event struct. Events are the fundamental data
   that clients send to the MyTraceLight server.
 
-  See <https://docs.mytracelight.my.id/develop/sdk/event-payloads>.
+  See <https://app.mytracelight.my.id/docs>.
   """
 
   alias MyTraceLight.{Attachment, Config, Interfaces, Sources, UUID, Options}
@@ -18,14 +18,13 @@ defmodule MyTraceLight.Event do
   @typedoc """
   The level of an event.
   """
-  @typedoc since: "9.0.0"
   @type level() :: :fatal | :error | :warning | :info | :debug
 
   @typedoc """
   The type for the event struct.
 
   All of the fields in this struct map directly to the fields described in the
-  [MyTraceLight documentation](https://docs.mytracelight.my.id/develop/sdk/event-payloads). These fields
+  [MyTraceLight documentation](https://app.mytracelight.my.id/docs). These fields
   are the exceptions, and are specific to the Elixir MyTraceLight SDK:
 
     * `:source` - the source of the event. `MyTraceLight.LoggerBackend` and `MyTraceLight.LoggerHandler`
@@ -40,12 +39,11 @@ defmodule MyTraceLight.Event do
       term (such as `%RuntimeError{...}`).
 
     * `:integration_meta` - a free-form map of integration-specific metadata. Integrations
-      (such as [the Oban integration](https://docs.mytracelight.my.id/platforms/elixir/integrations/oban/))
+      (such as [the Oban integration](https://app.mytracelight.my.id/docs))
       can set this field to store metadata that
       is specific to the integration. This field is not part of the MyTraceLight API payload,
       but you can use it for example in [`:before_send`
       callbacks](`t:MyTraceLight.before_send_event_callback/0`) to determine whether to report events.
-      *Available since v10.7.0*.
 
   See also [`%MyTraceLight.Event{}`](`__struct__/0`).
   """
@@ -129,7 +127,6 @@ defmodule MyTraceLight.Event do
     integration_meta: %{},
 
     # "Culprit" is not documented anymore and we should move to transactions at some point.
-    # https://forum.mytracelight.my.id/t/culprit-deprecated-in-favor-of-what/4871/9
     culprit: nil,
 
     # Non-payload "private" fields.
@@ -262,11 +259,8 @@ defmodule MyTraceLight.Event do
     }
 
     # If we have a message *and* a stacktrace, but no exception, we need to store the stacktrace
-    # information within a "thread" interface. This is how the Python SDK also does it. An issue
-    # was opened in the mytracelight-elixir repo about this, but this is also a MyTraceLight issue (if there
-    # is an exception of type "message" with a stacktrace *and* a "message" attribute, it should
-    # still show properly). This issue is now tracked in MyTraceLight itself:
-    # https://github.com/getsentry/sentry/issues/61239
+    # information within a "thread" interface. This is how the Python SDK also does it. An exception
+    # of type "message" with a stacktrace *and* a "message" attribute does not show properly.
     if message && stacktrace && is_nil(exception) do
       add_thread_with_stacktrace(event, stacktrace)
     else
@@ -312,7 +306,7 @@ defmodule MyTraceLight.Event do
 
   # If we have a message with a stacktrace, but no exceptions, for now we store the stacktrace in
   # the "threads" interface and we don't fill in the "exception" interface altogether. This might
-  # be eventually fixed in MyTraceLight itself: https://github.com/getsentry/sentry/issues/61239
+  # be eventually fixed in MyTraceLight itself.
   defp coerce_exception(_exception = nil, _stacktrace_or_nil, message, _handled?)
        when is_binary(message) do
     nil

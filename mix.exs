@@ -1,7 +1,7 @@
 defmodule MyTraceLight.Mixfile do
   use Mix.Project
 
-  @version "14.2.0"
+  @version "1.0.0"
   @source_url "https://github.com/Endless-Creative-Corp/mytracelight-elixir"
 
   def project do
@@ -33,11 +33,7 @@ defmodule MyTraceLight.Mixfile do
           "pages/setup-with-plug-and-phoenix.md",
           "pages/oban-integration.md",
           "pages/quantum-integration.md",
-          "pages/telemetry-integration.md",
-          "pages/upgrade-8.x.md",
-          "pages/upgrade-9.x.md",
-          "pages/upgrade-10.x.md",
-          "pages/upgrade-14.x.md"
+          "pages/telemetry-integration.md"
         ],
         groups_for_extras: [
           Integrations: [
@@ -45,25 +41,28 @@ defmodule MyTraceLight.Mixfile do
             "pages/oban-integration.md",
             "pages/quantum-integration.md",
             "pages/telemetry-integration.md"
-          ],
-          "Upgrade Guides": [~r{^pages/upgrade}]
+          ]
         ],
         groups_for_modules: [
-          "Plug and Phoenix": [MyTraceLight.PlugCapture, MyTraceLight.PlugContext, MyTraceLight.LiveViewHook],
+          "Plug and Phoenix": [
+            MyTraceLight.PlugCapture,
+            MyTraceLight.PlugContext,
+            MyTraceLight.LiveViewHook
+          ],
           Loggers: [MyTraceLight.LoggerBackend, MyTraceLight.LoggerHandler],
-          "Data Structures": [MyTraceLight.Attachment, MyTraceLight.CheckIn, MyTraceLight.ClientReport],
+          "Data Structures": [
+            MyTraceLight.Attachment,
+            MyTraceLight.CheckIn,
+            MyTraceLight.ClientReport
+          ],
           HTTP: [MyTraceLight.HTTPClient, MyTraceLight.FinchClient, MyTraceLight.HackneyClient],
           Interfaces: [~r/^MyTraceLight\.Interfaces/],
           Testing: [MyTraceLight.Test]
         ],
-        source_ref: "#{@version}",
+        source_ref: "v#{@version}",
         source_url: @source_url,
         main: "readme",
-        skip_undefined_reference_warnings_on: [
-          "CHANGELOG.md",
-          "pages/upgrade-9.x.md",
-          "pages/upgrade-14.x.md"
-        ],
+        skip_undefined_reference_warnings_on: ["CHANGELOG.md"],
         authors: ["MyTraceLight"]
       ],
       aliases: aliases()
@@ -169,7 +168,7 @@ defmodule MyTraceLight.Mixfile do
     ] ++ logger_backends_dep()
   end
 
-  # This will go away when we remove `LoggerBackend` in `14.0.0`
+  # This will go away when we remove `LoggerBackend`
   defp logger_backends_dep do
     if Version.match?(System.version(), ">= 1.15.0") do
       [{:logger_backends, "~> 1.0", only: [:test]}]

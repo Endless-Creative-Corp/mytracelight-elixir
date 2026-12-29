@@ -34,10 +34,10 @@ defmodule MyTraceLight.TransportTest do
         assert {:ok, body, conn} = Plug.Conn.read_body(conn)
 
         assert ["mytracelight.elixir/" <> _] = Plug.Conn.get_req_header(conn, "user-agent")
-        assert [mytracelight_auth_header] = Plug.Conn.get_req_header(conn, "x-sentry-auth")
+        assert [mytracelight_auth_header] = Plug.Conn.get_req_header(conn, "x-mytracelight-auth")
 
         assert mytracelight_auth_header =~
-                 ~r/^Sentry sentry_version=5, sentry_client=mytracelight\.elixir\/#{Application.spec(:mytracelight, :vsn)}, sentry_timestamp=\d{10}, sentry_key=public, sentry_secret=secret$/
+                 ~r/^MyTraceLight mytracelight_version=5, mytracelight_client=mytracelight\.elixir\/#{Application.spec(:mytracelight, :vsn)}, mytracelight_timestamp=\d{10}, mytracelight_key=public, mytracelight_secret=secret$/
 
         assert {:ok, ^body} = Envelope.to_binary(envelope)
 
@@ -95,7 +95,7 @@ defmodule MyTraceLight.TransportTest do
 
       Bypass.expect(bypass, "POST", "/api/1/envelope/", fn conn ->
         conn
-        |> Plug.Conn.put_resp_header("x-sentry-error", "some error")
+        |> Plug.Conn.put_resp_header("x-mytracelight-error", "some error")
         |> Plug.Conn.resp(400, ~s<{}>)
       end)
 
@@ -104,7 +104,7 @@ defmodule MyTraceLight.TransportTest do
 
       assert error.reason == :server_error
       assert {400, headers, "{}"} = error.http_response
-      assert :proplists.get_value("x-sentry-error", headers, nil) == "some error"
+      assert :proplists.get_value("x-mytracelight-error", headers, nil) == "some error"
 
       assert Exception.message(error) =~
                "the MyTraceLight server responded with an error, the details are below."
@@ -299,7 +299,7 @@ defmodule MyTraceLight.TransportTest do
         send(test_pid, {:request, ref})
 
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", "60:error:key")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", "60:error:key")
         |> Plug.Conn.resp(500, ~s<{}>)
       end)
 
@@ -341,7 +341,9 @@ defmodule MyTraceLight.TransportTest do
       assert :sys.get_state(sender) == %{{:ratelimit_backoff, "attachment"} => 1}
     end
 
-    test "fails immediately when MyTraceLight replies with 413 (envelope too large)", %{bypass: bypass} do
+    test "fails immediately when MyTraceLight replies with 413 (envelope too large)", %{
+      bypass: bypass
+    } do
       envelope = Envelope.from_event(Event.create_event(message: "Hello"))
       test_pid = self()
       ref = make_ref()
@@ -350,7 +352,7 @@ defmodule MyTraceLight.TransportTest do
         send(test_pid, {:request, ref})
 
         conn
-        |> Plug.Conn.put_resp_header("x-sentry-error", "Payload Too Large")
+        |> Plug.Conn.put_resp_header("x-mytracelight-error", "Payload Too Large")
         |> Plug.Conn.resp(413, ~s<Payload Too Large>)
       end)
 
@@ -359,7 +361,7 @@ defmodule MyTraceLight.TransportTest do
 
       assert error.reason == :envelope_too_large
       assert {413, headers, "Payload Too Large"} = error.http_response
-      assert :proplists.get_value("x-sentry-error", headers, nil) == "Payload Too Large"
+      assert :proplists.get_value("x-mytracelight-error", headers, nil) == "Payload Too Large"
 
       assert Exception.message(error) =~
                "the envelope was rejected due to exceeding size limits"
@@ -376,7 +378,7 @@ defmodule MyTraceLight.TransportTest do
       assert log =~ "exceeding size limits"
     end
 
-    test "updates rate limits from X-Sentry-Rate-Limits header in 200 OK response", %{
+    test "updates rate limits from X-MyTraceLight-Rate-Limits header in 200 OK response", %{
       bypass: bypass
     } do
       envelope = Envelope.from_event(Event.create_event(message: "Hello"))
@@ -384,7 +386,7 @@ defmodule MyTraceLight.TransportTest do
       # Simulate MyTraceLight sending rate limit in successful response
       Bypass.expect(bypass, "POST", "/api/1/envelope/", fn conn ->
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", "60:error:key")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", "60:error:key")
         |> Plug.Conn.resp(200, ~s<{"id":"abc123"}>)
       end)
 
@@ -396,7 +398,7 @@ defmodule MyTraceLight.TransportTest do
       refute Transport.RateLimiter.rate_limited?("transaction")
     end
 
-    test "updates rate limits from X-Sentry-Rate-Limits header in error responses", %{
+    test "updates rate limits from X-MyTraceLight-Rate-Limits header in error responses", %{
       bypass: bypass
     } do
       envelope = Envelope.from_event(Event.create_event(message: "Hello"))
@@ -404,7 +406,7 @@ defmodule MyTraceLight.TransportTest do
       # Simulate MyTraceLight sending rate limit in error response
       Bypass.expect(bypass, "POST", "/api/1/envelope/", fn conn ->
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", "120:transaction:organization")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", "120:transaction:organization")
         |> Plug.Conn.resp(500, ~s<{"error":"Internal Server Error"}>)
       end)
 
@@ -423,7 +425,7 @@ defmodule MyTraceLight.TransportTest do
       # First request returns 200 with rate limit header
       Bypass.expect(bypass, "POST", "/api/1/envelope/", fn conn ->
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", "60:error:key")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", "60:error:key")
         |> Plug.Conn.resp(200, ~s<{"id":"first-event"}>)
       end)
 
@@ -574,7 +576,7 @@ defmodule MyTraceLight.TransportTest do
           end
 
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", rate_limits)
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", rate_limits)
         |> Plug.Conn.resp(200, ~s<{"id":"accepted"}>)
       end)
 
@@ -601,7 +603,7 @@ defmodule MyTraceLight.TransportTest do
     test "applies a fractional retry delay from the rate limits header", %{bypass: bypass} do
       Bypass.expect_once(bypass, "POST", "/api/1/envelope/", fn conn ->
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", "1.5:error:key")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", "1.5:error:key")
         |> Plug.Conn.resp(200, ~s<{"id":"first"}>)
       end)
 
@@ -748,14 +750,16 @@ defmodule MyTraceLight.TransportTest do
       refute log =~ "MyTraceLight is rate-limiting"
     end
 
-    test "handles multiple categories in single X-Sentry-Rate-Limits header", %{bypass: bypass} do
+    test "handles multiple categories in single X-MyTraceLight-Rate-Limits header", %{
+      bypass: bypass
+    } do
       envelope = Envelope.from_event(Event.create_event(message: "Hello"))
 
       # Simulate MyTraceLight rate-limiting multiple categories at once
       Bypass.expect(bypass, "POST", "/api/1/envelope/", fn conn ->
         conn
         |> Plug.Conn.put_resp_header(
-          "X-Sentry-Rate-Limits",
+          "X-MyTraceLight-Rate-Limits",
           "60:error;transaction:key, 120:attachment:org"
         )
         |> Plug.Conn.resp(200, ~s<{"id":"xyz"}>)
@@ -777,7 +781,7 @@ defmodule MyTraceLight.TransportTest do
     test "drops log envelopes when a log_byte rate limit is active", %{bypass: bypass} do
       Bypass.expect_once(bypass, "POST", "/api/1/envelope/", fn conn ->
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", "60:log_byte:key")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", "60:log_byte:key")
         |> Plug.Conn.resp(200, ~s<{"id":"first"}>)
       end)
 
@@ -794,7 +798,7 @@ defmodule MyTraceLight.TransportTest do
     test "drops metric envelopes when a trace_metric_byte rate limit is active", %{bypass: bypass} do
       Bypass.expect_once(bypass, "POST", "/api/1/envelope/", fn conn ->
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", "60:trace_metric_byte:key")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", "60:trace_metric_byte:key")
         |> Plug.Conn.resp(200, ~s<{"id":"first"}>)
       end)
 
@@ -886,7 +890,7 @@ defmodule MyTraceLight.TransportTest do
 
       if sent_attachment? do
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", "60:attachment:key")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", "60:attachment:key")
         |> Plug.Conn.resp(500, ~s<{}>)
       else
         Plug.Conn.resp(conn, 200, ~s<{"id":"retried"}>)

@@ -139,7 +139,8 @@ defmodule MyTraceLight.Metrics.RuntimeTest do
       assert :ok = Runtime.dispatch_scheduler_utilization()
       assert :ok = Runtime.dispatch_scheduler_utilization()
 
-      metric = assert_mytracelight_metric(:gauge, name: "process.runtime.elixir.scheduler.utilization")
+      metric =
+        assert_mytracelight_metric(:gauge, name: "process.runtime.elixir.scheduler.utilization")
 
       assert metric.unit == "ratio"
       assert metric.value >= 0.0 and metric.value <= 1.0
@@ -190,7 +191,7 @@ defmodule MyTraceLight.Metrics.RuntimeTest do
 
     test "tags every metric with the runtime metrics origin" do
       for metric <- emit_memory() do
-        assert metric.attributes["sentry.origin"] == "auto.elixir.runtime_metrics"
+        assert metric.attributes["mytracelight.origin"] == "auto.elixir.runtime_metrics"
       end
     end
 

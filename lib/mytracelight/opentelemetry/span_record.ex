@@ -14,7 +14,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
     # versions the span processor supplies the value through
     # @parent_is_remote_attribute instead.
     @parent_is_remote_on_record Keyword.has_key?(@fields, :parent_span_is_remote)
-    @parent_is_remote_attribute "sentry.parent_is_remote"
+    @parent_is_remote_attribute "mytracelight.parent_is_remote"
 
     # `baggage` is the incoming baggage header of a continued trace, set by the
     # span processor at span start; nil otherwise.

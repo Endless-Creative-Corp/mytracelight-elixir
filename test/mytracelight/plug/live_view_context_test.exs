@@ -9,7 +9,7 @@ defmodule MyTraceLight.Plug.LiveViewContextTest do
   @session_key LiveViewContext.session_key()
 
   @trace "d4cda95b652f4a1592b449d5929fda1b-6e0c63257de34c92-1"
-  @baggage "sentry-trace_id=d4cda95b652f4a1592b449d5929fda1b,sentry-public_key=abc"
+  @baggage "mytracelight-trace_id=d4cda95b652f4a1592b449d5929fda1b,mytracelight-public_key=abc"
 
   defp call_plug(conn) do
     conn
@@ -21,7 +21,7 @@ defmodule MyTraceLight.Plug.LiveViewContextTest do
     test "persists only trace-relevant headers, not sensitive ones" do
       conn =
         conn(:get, "/")
-        |> put_req_header("sentry-trace", @trace)
+        |> put_req_header("mytracelight-trace", @trace)
         |> put_req_header("baggage", @baggage)
         |> put_req_header("authorization", "Bearer super-secret-token")
         |> put_req_header("cookie", "_app_session=topsecret")
@@ -30,7 +30,7 @@ defmodule MyTraceLight.Plug.LiveViewContextTest do
 
       stored = get_session(conn, @session_key)
 
-      assert stored["sentry-trace"] == @trace
+      assert stored["mytracelight-trace"] == @trace
       assert stored["baggage"] == @baggage
 
       refute Map.has_key?(stored, "authorization")
@@ -41,7 +41,7 @@ defmodule MyTraceLight.Plug.LiveViewContextTest do
     test "does not persist W3C trace headers, only MyTraceLight's own" do
       conn =
         conn(:get, "/")
-        |> put_req_header("sentry-trace", @trace)
+        |> put_req_header("mytracelight-trace", @trace)
         |> put_req_header(
           "traceparent",
           "00-#{String.duplicate("a", 32)}-#{String.duplicate("b", 16)}-01"
@@ -51,12 +51,12 @@ defmodule MyTraceLight.Plug.LiveViewContextTest do
 
       stored = get_session(conn, @session_key)
 
-      assert stored["sentry-trace"] == @trace
+      assert stored["mytracelight-trace"] == @trace
       refute Map.has_key?(stored, "traceparent")
       refute Map.has_key?(stored, "tracestate")
     end
 
-    test "stores nothing when there is no sentry-trace header" do
+    test "stores nothing when there is no mytracelight-trace header" do
       conn =
         conn(:get, "/")
         |> put_req_header(

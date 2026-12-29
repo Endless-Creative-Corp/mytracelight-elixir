@@ -44,7 +44,10 @@ defmodule MyTraceLightTest do
              )
 
     assert {:ok, _} =
-             MyTraceLight.capture_message("RuntimeError: error", event_source: :plug, result: :sync)
+             MyTraceLight.capture_message("RuntimeError: error",
+               event_source: :plug,
+               result: :sync
+             )
 
     events = MyTraceLightTest.pop_mytracelight_reports()
     assert length(events) == 2
@@ -257,7 +260,8 @@ defmodule MyTraceLightTest do
       )
 
       capture_log(fn ->
-        assert :excluded = MyTraceLight.capture_message("self-reporting before_send", result: :sync)
+        assert :excluded =
+                 MyTraceLight.capture_message("self-reporting before_send", result: :sync)
       end)
 
       assert_received {^ref, :called}
@@ -468,7 +472,7 @@ defmodule MyTraceLightTest do
 
         if request_number == 0 do
           conn
-          |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", "60:error:organization")
+          |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", "60:error:organization")
           |> Plug.Conn.resp(429, ~s<{"error": "Rate limited"}>)
         else
           {:ok, body, conn} = Plug.Conn.read_body(conn)
@@ -515,7 +519,9 @@ defmodule MyTraceLightTest do
     test "supports before_send option", %{bypass: bypass, transaction: transaction} do
       # Exclude transaction
       assert :excluded =
-               MyTraceLight.send_transaction(transaction, before_send: fn _transaction -> false end)
+               MyTraceLight.send_transaction(transaction,
+                 before_send: fn _transaction -> false end
+               )
 
       # Modify transaction — passing before_send as a per-call option bypasses
       # the collecting callback installed by setup_mytracelight, so use the envelope
@@ -630,7 +636,8 @@ defmodule MyTraceLightTest do
       :ok = Supervisor.terminate_child(MyTraceLight.Supervisor, MyTraceLight.TelemetryProcessor)
 
       on_exit(fn ->
-        {:ok, _} = Supervisor.restart_child(MyTraceLight.Supervisor, MyTraceLight.TelemetryProcessor)
+        {:ok, _} =
+          Supervisor.restart_child(MyTraceLight.Supervisor, MyTraceLight.TelemetryProcessor)
       end)
 
       log =

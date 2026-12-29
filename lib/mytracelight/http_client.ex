@@ -2,7 +2,7 @@ defmodule MyTraceLight.HTTPClient do
   @moduledoc """
   A behaviour for HTTP clients that MyTraceLight can use.
 
-  The default HTTP client is `MyTraceLight.FinchClient` since v12.0.0 (it was based on Hackney before that).
+  The default HTTP client is `MyTraceLight.FinchClient`.
 
   To configure a different HTTP client, implement the `MyTraceLight.HTTPClient` behaviour and
   change the `:client` configuration:
@@ -17,10 +17,9 @@ defmodule MyTraceLight.HTTPClient do
   HTTP client under your application's supervision tree, just don't implement the callback
   and MyTraceLight won't do anything to start the client.
 
-  > #### Optional Since v9.0.0 {: .warning}
+  > #### Optional {: .warning}
   >
-  > The `c:child_spec/0` callback is optional only since v9.0.0 of MyTraceLight, and was required
-  > before.
+  > The `c:child_spec/0` callback is optional.
 
   ## Alternative Clients
 
@@ -95,7 +94,6 @@ defmodule MyTraceLight.HTTPClient do
   @typedoc """
   The response status for an HTTP request.
   """
-  @typedoc since: "9.0.0"
   @type status :: 100..599
 
   @typedoc """
@@ -106,7 +104,6 @@ defmodule MyTraceLight.HTTPClient do
   @typedoc """
   HTTP request or response body.
   """
-  @typedoc since: "9.0.0"
   @type body :: binary()
 
   @doc """

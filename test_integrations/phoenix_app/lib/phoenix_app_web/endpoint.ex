@@ -62,7 +62,7 @@ defmodule PhoenixAppWeb.Endpoint do
     conn
     |> put_resp_header("access-control-allow-origin", "*")
     |> put_resp_header("access-control-allow-methods", "GET, POST, PUT, DELETE, OPTIONS")
-    |> put_resp_header("access-control-allow-headers", "content-type, sentry-trace, baggage")
+    |> put_resp_header("access-control-allow-headers", "content-type, mytracelight-trace, baggage")
     |> handle_preflight()
   end
 

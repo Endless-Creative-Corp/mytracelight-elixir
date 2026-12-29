@@ -2,10 +2,8 @@ defmodule MyTraceLight.Transaction do
   @moduledoc """
   The struct for the **transaction** interface.
 
-  See <https://docs.mytracelight.my.id/develop/sdk/data-model/event-payloads/transaction/>.
+  See <https://app.mytracelight.my.id/docs>.
   """
-
-  @moduledoc since: "11.0.0"
 
   alias MyTraceLight.{Config, UUID, Interfaces, Interfaces.Span, Interfaces.SDK}
 
@@ -17,11 +15,8 @@ defmodule MyTraceLight.Transaction do
   @typedoc """
   A map of measurements.
 
-  See
-  [here](https://github.com/getsentry/sentry/blob/a8c960a933d2ded5225841573d8fc426a482ca9c/static/app/utils/discover/fields.tsx#L654-L676)
-  for the list of supported keys (which could change in the future).
+  The list of supported keys could change in the future.
   """
-  @typedoc since: "11.0.0"
   @type measurements() :: %{
           optional(key :: atom()) => %{
             required(:value) => number(),
@@ -34,12 +29,10 @@ defmodule MyTraceLight.Transaction do
 
   Should only be set by integrations and not developers directly.
   """
-  @typedoc since: "11.0.0"
   @type transaction_info() :: %{
           required(:source) => String.t()
         }
 
-  @typedoc since: "11.0.0"
   @type t() ::
           %__MODULE__{
             # Required
@@ -47,7 +40,6 @@ defmodule MyTraceLight.Transaction do
             start_timestamp: String.t() | number(),
             timestamp: String.t() | number(),
             platform: String.t(),
-            # See https://docs.mytracelight.my.id/develop/sdk/data-model/event-payloads/contexts/#trace-context
             contexts: %{
               required(:trace) => %{
                 required(:trace_id) => String.t(),

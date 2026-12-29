@@ -48,7 +48,7 @@ defmodule MyTraceLight.StrictTraceContinuationTest do
         )
 
         assert MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
-                 "sentry-trace_id=abc,sentry-org_id=1"
+                 "mytracelight-trace_id=abc,mytracelight-org_id=1"
                )
       end
 
@@ -58,20 +58,31 @@ defmodule MyTraceLight.StrictTraceContinuationTest do
           strict_trace_continuation: false
         )
 
-        assert MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?("sentry-trace_id=abc")
+        assert MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
+                 "mytracelight-trace_id=abc"
+               )
       end
 
       test "strict=false, SDK missing org - continues trace" do
-        put_test_config(dsn: "https://key@mytracelight.my.id/123", strict_trace_continuation: false)
+        put_test_config(
+          dsn: "https://key@mytracelight.my.id/123",
+          strict_trace_continuation: false
+        )
 
         assert MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
-                 "sentry-trace_id=abc,sentry-org_id=1"
+                 "mytracelight-trace_id=abc,mytracelight-org_id=1"
                )
       end
 
       test "strict=false, both missing org - continues trace" do
-        put_test_config(dsn: "https://key@mytracelight.my.id/123", strict_trace_continuation: false)
-        assert MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?("sentry-trace_id=abc")
+        put_test_config(
+          dsn: "https://key@mytracelight.my.id/123",
+          strict_trace_continuation: false
+        )
+
+        assert MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
+                 "mytracelight-trace_id=abc"
+               )
       end
 
       test "strict=false, mismatched orgs - starts new trace" do
@@ -81,7 +92,7 @@ defmodule MyTraceLight.StrictTraceContinuationTest do
         )
 
         refute MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
-                 "sentry-trace_id=abc,sentry-org_id=1"
+                 "mytracelight-trace_id=abc,mytracelight-org_id=1"
                )
       end
 
@@ -92,7 +103,7 @@ defmodule MyTraceLight.StrictTraceContinuationTest do
         )
 
         assert MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
-                 "sentry-trace_id=abc,sentry-org_id=1"
+                 "mytracelight-trace_id=abc,mytracelight-org_id=1"
                )
       end
 
@@ -102,20 +113,31 @@ defmodule MyTraceLight.StrictTraceContinuationTest do
           strict_trace_continuation: true
         )
 
-        refute MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?("sentry-trace_id=abc")
+        refute MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
+                 "mytracelight-trace_id=abc"
+               )
       end
 
       test "strict=true, SDK missing org - starts new trace" do
-        put_test_config(dsn: "https://key@mytracelight.my.id/123", strict_trace_continuation: true)
+        put_test_config(
+          dsn: "https://key@mytracelight.my.id/123",
+          strict_trace_continuation: true
+        )
 
         refute MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
-                 "sentry-trace_id=abc,sentry-org_id=1"
+                 "mytracelight-trace_id=abc,mytracelight-org_id=1"
                )
       end
 
       test "strict=true, both missing org - continues trace" do
-        put_test_config(dsn: "https://key@mytracelight.my.id/123", strict_trace_continuation: true)
-        assert MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?("sentry-trace_id=abc")
+        put_test_config(
+          dsn: "https://key@mytracelight.my.id/123",
+          strict_trace_continuation: true
+        )
+
+        assert MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
+                 "mytracelight-trace_id=abc"
+               )
       end
 
       test "strict=true, mismatched orgs - starts new trace" do
@@ -125,7 +147,7 @@ defmodule MyTraceLight.StrictTraceContinuationTest do
         )
 
         refute MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
-                 "sentry-trace_id=abc,sentry-org_id=1"
+                 "mytracelight-trace_id=abc,mytracelight-org_id=1"
                )
       end
 
@@ -138,7 +160,7 @@ defmodule MyTraceLight.StrictTraceContinuationTest do
 
         # SDK org is "2" (explicit), baggage org is "1" -> mismatch
         refute MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
-                 "sentry-trace_id=abc,sentry-org_id=1"
+                 "mytracelight-trace_id=abc,mytracelight-org_id=1"
                )
       end
 
@@ -159,7 +181,7 @@ defmodule MyTraceLight.StrictTraceContinuationTest do
 
         # Empty org_id in baggage should be treated as missing
         refute MyTraceLight.OpenTelemetry.Propagator.should_continue_trace?(
-                 "sentry-org_id=,sentry-trace_id=abc"
+                 "mytracelight-org_id=,mytracelight-trace_id=abc"
                )
       end
     end

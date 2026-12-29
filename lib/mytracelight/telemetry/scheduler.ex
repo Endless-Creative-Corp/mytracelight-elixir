@@ -27,7 +27,6 @@ defmodule MyTraceLight.Telemetry.Scheduler do
   For log envelopes, each log event counts as one item toward capacity.
 
   """
-  @moduledoc since: "12.0.0"
 
   use GenServer
 
@@ -425,7 +424,9 @@ defmodule MyTraceLight.Telemetry.Scheduler do
     item_count = Envelope.item_count(envelope)
 
     if state.size + item_count > state.capacity do
-      LoggerUtils.log(fn -> "MyTraceLight: transport queue full, dropping #{item_count} item(s)" end)
+      LoggerUtils.log(fn ->
+        "MyTraceLight: transport queue full, dropping #{item_count} item(s)"
+      end)
 
       ClientReport.Sender.record_discarded_events(:queue_overflow, envelope.items)
       state

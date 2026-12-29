@@ -176,7 +176,7 @@ defmodule MyTraceLight.Metrics.Runtime do
   defp config(opts) do
     attributes =
       Map.merge(
-        %{"sentry.origin" => @origin},
+        %{"mytracelight.origin" => @origin},
         version_attributes(Keyword.get(opts, :version_attributes, false))
       )
 

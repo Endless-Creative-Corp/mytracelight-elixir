@@ -143,7 +143,7 @@ defmodule MyTraceLight.TestHelpers do
   def stub_rate_limit(bypass, rate_limits) when is_binary(rate_limits) do
     Bypass.expect(bypass, "POST", "/api/1/envelope/", fn conn ->
       conn
-      |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", rate_limits)
+      |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", rate_limits)
       |> Plug.Conn.resp(200, ~s<{"id":"accepted"}>)
     end)
 

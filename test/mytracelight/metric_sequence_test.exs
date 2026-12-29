@@ -15,7 +15,7 @@ defmodule MyTraceLight.MetricSequenceTest do
   end
 
   test "cannot be overridden by a user-supplied attribute" do
-    assert sequence_of(build(:counter, %{"sentry.timestamp.sequence" => 999})) == 0
+    assert sequence_of(build(:counter, %{"mytracelight.timestamp.sequence" => 999})) == 0
   end
 
   defp build(type, attributes \\ %{}) do
@@ -32,6 +32,6 @@ defmodule MyTraceLight.MetricSequenceTest do
     metric
     |> Metric.attach_default_attributes()
     |> Map.fetch!(:attributes)
-    |> Map.fetch!("sentry.timestamp.sequence")
+    |> Map.fetch!("mytracelight.timestamp.sequence")
   end
 end

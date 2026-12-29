@@ -2,9 +2,10 @@
 
 set -euo pipefail
 
-repository="${CONVENTIONS_REPOSITORY:-getsentry/sentry-conventions}"
+# owner/name of a GitHub repository with the attribute and metric conventions (model/ directory)
+repository="${CONVENTIONS_REPOSITORY:?CONVENTIONS_REPOSITORY must be set to owner/name}"
 ref="${1:-${CONVENTIONS_REF:-main}}"
-checkout="${CONVENTIONS_CHECKOUT:-tmp/sentry-conventions}"
+checkout="${CONVENTIONS_CHECKOUT:-tmp/conventions}"
 
 cd "$(dirname "$0")/.."
 
@@ -17,7 +18,7 @@ echo "==> Checking out $repository@$ref"
 git -C "$checkout" fetch --quiet origin "$ref"
 git -C "$checkout" checkout --quiet --force --detach FETCH_HEAD
 git -C "$checkout" clean --quiet -fd -- model
-echo "==> sentry-conventions at $(git -C "$checkout" rev-parse --short HEAD)"
+echo "==> conventions at $(git -C "$checkout" rev-parse --short HEAD)"
 
 echo "==> Checking emitted runtime metrics against $repository@$ref"
 MYTRACELIGHT_CONVENTIONS_PATH="$checkout" MIX_ENV=test mix test test/mytracelight/metrics/runtime_conventions_test.exs

@@ -48,8 +48,6 @@ defmodule MyTraceLight.PlugContext do
 
   ### Configuring Sensitive Parameter Keys
 
-  *Available since 14.0.0.*
-
   If you only need to add key names to the SDK's denylist, you do not need a
   custom scrubber at all. The `:scrubber` configuration extends it globally, and
   applies to body params, query params, the query string, the request URL, and
@@ -102,8 +100,6 @@ defmodule MyTraceLight.PlugContext do
       plug MyTraceLight.PlugContext, cookie_scrubber: &MyMyTraceLightScrubber.scrub_cookies/1
 
   ### Scrubbing URLs
-
-  *Available since v10.2.0.*
 
   By default, `MyTraceLight.PlugContext` scrubs sensitive query parameters (such as
   `password`, `passwd`, and `secret`) from the request URL before sending it to
@@ -167,8 +163,6 @@ defmodule MyTraceLight.PlugContext do
 
   ## Crashing Callbacks
 
-  *Available since 14.0.0.*
-
   If a callback this plug accepts raises, throws, or exits, the request is still
   served and the event is still sent. Only the field that callback was
   responsible for falls back to the SDK's own default for that field:
@@ -215,7 +209,8 @@ defmodule MyTraceLight.PlugContext do
   @default_plug_request_id_header "x-request-id"
 
   @doc false
-  @spec build_request_interface_data(Plug.Conn.t(), keyword()) :: MyTraceLight.Context.request_context()
+  @spec build_request_interface_data(Plug.Conn.t(), keyword()) ::
+          MyTraceLight.Context.request_context()
   def build_request_interface_data(conn, opts) do
     request_id_header = Keyword.get(opts, :request_id_header, @default_plug_request_id_header)
 

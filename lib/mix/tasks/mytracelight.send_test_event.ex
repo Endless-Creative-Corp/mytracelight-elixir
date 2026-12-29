@@ -14,9 +14,8 @@ defmodule Mix.Tasks.Mytracelight.SendTestEvent do
   ## Options
 
     * `--no-compile` - does not compile, even if files require compilation.
-    * `--type` - `exception` or `message`. Defaults to `exception`. *Available since v10.1.0.*.
-    * `--no-stacktrace` - does not include a stacktrace in the reported event. *Available since
-      v10.1.0.*.
+    * `--type` - `exception` or `message`. Defaults to `exception`.
+    * `--no-stacktrace` - does not include a stacktrace in the reported event.
 
   """
 

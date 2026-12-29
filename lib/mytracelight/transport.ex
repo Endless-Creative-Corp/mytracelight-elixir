@@ -20,8 +20,8 @@ defmodule MyTraceLight.Transport do
   alias MyTraceLight.Transport.RateLimiter
 
   @default_retries [1000, 2000, 4000, 8000]
-  @sentry_version 5
-  @sentry_client "mytracelight.elixir/#{Mix.Project.config()[:version]}"
+  @mytracelight_version 5
+  @mytracelight_client "mytracelight.elixir/#{Mix.Project.config()[:version]}"
 
   @spec default_retries() :: [pos_integer(), ...]
   def default_retries do
@@ -180,7 +180,7 @@ defmodule MyTraceLight.Transport do
   end
 
   defp update_rate_limits(headers, status) do
-    rate_limits_header = get_header(headers, "x-sentry-rate-limits")
+    rate_limits_header = get_header(headers, "x-mytracelight-rate-limits")
 
     cond do
       is_binary(rate_limits_header) ->
@@ -203,7 +203,6 @@ defmodule MyTraceLight.Transport do
       delay
     else
       # Per the spec, if Retry-After is missing or malformed, default to 60 seconds
-      # https://docs.mytracelight.my.id/develop/sdk/rate-limiting/#stage-1-parse-response-headers
       _ -> 60
     end
   end
@@ -223,18 +222,18 @@ defmodule MyTraceLight.Transport do
 
     auth_query =
       [
-        sentry_version: @sentry_version,
-        sentry_client: @sentry_client,
-        sentry_timestamp: System.system_time(:second),
-        sentry_key: dsn.public_key,
-        sentry_secret: dsn.secret_key
+        mytracelight_version: @mytracelight_version,
+        mytracelight_client: @mytracelight_client,
+        mytracelight_timestamp: System.system_time(:second),
+        mytracelight_key: dsn.public_key,
+        mytracelight_secret: dsn.secret_key
       ]
       |> Enum.reject(fn {_, value} -> is_nil(value) end)
       |> Enum.map_join(", ", fn {name, value} -> "#{name}=#{value}" end)
 
     auth_headers = [
-      {"User-Agent", @sentry_client},
-      {"X-Sentry-Auth", "Sentry " <> auth_query}
+      {"User-Agent", @mytracelight_client},
+      {"X-MyTraceLight-Auth", "MyTraceLight " <> auth_query}
     ]
 
     {dsn.endpoint_uri, auth_headers}

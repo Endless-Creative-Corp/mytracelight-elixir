@@ -2,8 +2,8 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
   defmodule MyTraceLight.OpenTelemetry.Baggage do
     @moduledoc false
 
-    @mytracelight_prefix "sentry-"
-    @ctx_key :"sentry-baggage"
+    @mytracelight_prefix "mytracelight-"
+    @ctx_key :"mytracelight-baggage"
 
     # The limits of the W3C Baggage specification (https://www.w3.org/TR/baggage/#limits),
     # counted over every vendor's entries. A header kept for a trace's
@@ -38,16 +38,16 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
     end
 
     @spec org_id(header() | nil | :undefined) :: String.t() | nil
-    def org_id(header), do: value(header, "sentry-org_id")
+    def org_id(header), do: value(header, "mytracelight-org_id")
 
     @spec sample_rate(header() | nil | :undefined) :: parsed_float() | nil
     def sample_rate(header) do
-      float(header, "sentry-sample_rate", &(&1 >= 0.0 and &1 <= 1.0))
+      float(header, "mytracelight-sample_rate", &(&1 >= 0.0 and &1 <= 1.0))
     end
 
     @spec sample_rand(header() | nil | :undefined) :: parsed_float() | nil
     def sample_rand(header) do
-      float(header, "sentry-sample_rand", &(&1 >= 0.0 and &1 < 1.0))
+      float(header, "mytracelight-sample_rand", &(&1 >= 0.0 and &1 < 1.0))
     end
 
     @spec within_size_limit(header() | nil) :: header() | nil
@@ -79,13 +79,13 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
 
     @spec with_org_id(header() | nil, String.t() | nil) :: header() | nil
     def with_org_id(header, nil), do: header
-    def with_org_id(nil, org_id), do: "sentry-org_id=" <> org_id
+    def with_org_id(nil, org_id), do: "mytracelight-org_id=" <> org_id
 
     def with_org_id(header, org_id) do
       if org_id(header) == nil do
         case header |> entries() |> Enum.reject(&empty_org_id_entry?/1) |> Enum.join(",") do
-          "" -> "sentry-org_id=" <> org_id
-          stripped -> stripped <> ",sentry-org_id=" <> org_id
+          "" -> "mytracelight-org_id=" <> org_id
+          stripped -> stripped <> ",mytracelight-org_id=" <> org_id
         end
       else
         header
@@ -130,7 +130,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
 
     defp empty_org_id_entry?(entry) do
       case String.split(String.trim(entry), "=", parts: 2) do
-        ["sentry-org_id", value] -> String.trim(value) == ""
+        ["mytracelight-org_id", value] -> String.trim(value) == ""
         _ -> false
       end
     end

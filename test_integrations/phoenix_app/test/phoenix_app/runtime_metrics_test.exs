@@ -47,7 +47,7 @@ defmodule MyTraceLight.Integrations.Phoenix.RuntimeMetricsTest do
       assert item["unit"] == "byte"
       assert item["value"] > 0
       assert item["attributes"]["process.runtime.elixir.memory.type"]["value"] in @memory_types
-      assert item["attributes"]["sentry.origin"]["value"] == "auto.elixir.runtime_metrics"
+      assert item["attributes"]["mytracelight.origin"]["value"] == "auto.elixir.runtime_metrics"
     end
   end
 

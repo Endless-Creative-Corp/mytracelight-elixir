@@ -51,8 +51,8 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
                )
 
       assert is_list(tracestate)
-      assert {"sentry-sample_rate", "1.0"} in tracestate
-      assert {"sentry-sampled", "true"} in tracestate
+      assert {"mytracelight-sample_rate", "1.0"} in tracestate
+      assert {"mytracelight-sampled", "true"} in tracestate
     end
 
     test "records and samples spans when drop list is nil" do
@@ -71,8 +71,8 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
                )
 
       assert is_list(tracestate)
-      assert {"sentry-sample_rate", "1.0"} in tracestate
-      assert {"sentry-sampled", "true"} in tracestate
+      assert {"mytracelight-sample_rate", "1.0"} in tracestate
+      assert {"mytracelight-sampled", "true"} in tracestate
     end
   end
 
@@ -86,8 +86,8 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
       assert {:drop, [], tracestate} =
                Sampler.should_sample(test_ctx, 123, nil, "test span", nil, nil, drop: [])
 
-      assert {"sentry-sample_rate", "0.0"} in tracestate
-      assert {"sentry-sampled", "false"} in tracestate
+      assert {"mytracelight-sample_rate", "0.0"} in tracestate
+      assert {"mytracelight-sampled", "false"} in tracestate
 
       state = :sys.get_state(sender)
       assert state == %{{:sample_rate, "transaction"} => 1, {:sample_rate, "span"} => 1}
@@ -101,8 +101,8 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
       assert {:record_and_sample, [], tracestate} =
                Sampler.should_sample(test_ctx, 123, nil, "test span", nil, nil, drop: [])
 
-      assert {"sentry-sample_rate", "1.0"} in tracestate
-      assert {"sentry-sampled", "true"} in tracestate
+      assert {"mytracelight-sample_rate", "1.0"} in tracestate
+      assert {"mytracelight-sampled", "true"} in tracestate
     end
 
     test "different trace_ids produce different sampling decisions" do
@@ -171,9 +171,9 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
       trace_id = 12_345_678_901_234_567_890_123_456_789_012
 
       trace_tracestate = [
-        {"sentry-sample_rate", "1.0"},
-        {"sentry-sample_rand", "0.5"},
-        {"sentry-sampled", "false"}
+        {"mytracelight-sample_rate", "1.0"},
+        {"mytracelight-sample_rand", "0.5"},
+        {"mytracelight-sampled", "false"}
       ]
 
       existing_span_ctx = create_span_context_with_tracestate(trace_id, trace_tracestate)
@@ -202,9 +202,9 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
       trace_id = 12_345_678_901_234_567_890_123_456_789_012
 
       trace_tracestate = [
-        {"sentry-sample_rate", "1.0"},
-        {"sentry-sample_rand", "0.5"},
-        {"sentry-sampled", "true"}
+        {"mytracelight-sample_rate", "1.0"},
+        {"mytracelight-sample_rand", "0.5"},
+        {"mytracelight-sampled", "true"}
       ]
 
       existing_span_ctx = create_span_context_with_tracestate(trace_id, trace_tracestate)
@@ -232,7 +232,7 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
       trace_id = 12_345_678_901_234_567_890_123_456_789_012
 
       parent_span_ctx =
-        create_span_context_with_tracestate(trace_id, [{"sentry-sampled", "true"}])
+        create_span_context_with_tracestate(trace_id, [{"mytracelight-sampled", "true"}])
 
       ctx = :otel_tracer.set_current_span(:otel_ctx.new(), parent_span_ctx)
 
@@ -256,7 +256,8 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
         {"other-system", "some-value"}
       ]
 
-      existing_span_ctx = create_span_context_with_tracestate(trace_id, non_mytracelight_tracestate)
+      existing_span_ctx =
+        create_span_context_with_tracestate(trace_id, non_mytracelight_tracestate)
 
       ctx = :otel_ctx.new()
       ctx_with_span = :otel_tracer.set_current_span(ctx, existing_span_ctx)
@@ -271,7 +272,7 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
           )
 
         assert {:record_and_sample, [], new_tracestate} = result
-        assert {"sentry-sampled", "true"} in new_tracestate
+        assert {"mytracelight-sampled", "true"} in new_tracestate
       after
         :otel_ctx.detach(token)
       end
@@ -282,9 +283,9 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
       different_trace_id = 98_765_432_109_876_543_210_987_654_321_098
 
       trace_tracestate = [
-        {"sentry-sample_rate", "1.0"},
-        {"sentry-sample_rand", "0.5"},
-        {"sentry-sampled", "false"}
+        {"mytracelight-sample_rate", "1.0"},
+        {"mytracelight-sample_rand", "0.5"},
+        {"mytracelight-sampled", "false"}
       ]
 
       existing_span_ctx = create_span_context_with_tracestate(trace_id, trace_tracestate)
@@ -316,14 +317,16 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
       {_decision, [], tracestate} =
         Sampler.should_sample(test_ctx, 123, nil, "test span", nil, nil, drop: [])
 
-      assert List.keyfind(tracestate, "sentry-sample_rate", 0)
-      assert List.keyfind(tracestate, "sentry-sample_rand", 0)
-      assert List.keyfind(tracestate, "sentry-sampled", 0)
+      assert List.keyfind(tracestate, "mytracelight-sample_rate", 0)
+      assert List.keyfind(tracestate, "mytracelight-sample_rand", 0)
+      assert List.keyfind(tracestate, "mytracelight-sampled", 0)
 
-      {"sentry-sample_rate", rate_str} = List.keyfind(tracestate, "sentry-sample_rate", 0)
+      {"mytracelight-sample_rate", rate_str} =
+        List.keyfind(tracestate, "mytracelight-sample_rate", 0)
+
       assert rate_str == "0.75"
 
-      {"sentry-sampled", sampled_str} = List.keyfind(tracestate, "sentry-sampled", 0)
+      {"mytracelight-sampled", sampled_str} = List.keyfind(tracestate, "mytracelight-sampled", 0)
       assert sampled_str in ["true", "false"]
     end
   end
@@ -339,8 +342,8 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
         Sampler.should_sample(test_ctx, 123, nil, "test span", :server, %{}, drop: [])
 
       assert decision in [:record_and_sample, :drop]
-      assert {"sentry-sample_rate", "0.5"} in tracestate
-      assert {"sentry-sampled", _} = List.keyfind(tracestate, "sentry-sampled", 0)
+      assert {"mytracelight-sample_rate", "0.5"} in tracestate
+      assert {"mytracelight-sampled", _} = List.keyfind(tracestate, "mytracelight-sampled", 0)
     end
 
     test "traces_sampler receives correct sampling context" do
@@ -376,14 +379,14 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
       assert {:record_and_sample, [], tracestate} =
                Sampler.should_sample(test_ctx, 123, nil, "test span", nil, %{}, drop: [])
 
-      assert {"sentry-sampled", "true"} in tracestate
+      assert {"mytracelight-sampled", "true"} in tracestate
 
       put_test_config(traces_sampler: fn _ -> false end)
 
       assert {:drop, [], tracestate} =
                Sampler.should_sample(test_ctx, 123, nil, "test span", nil, %{}, drop: [])
 
-      assert {"sentry-sampled", "false"} in tracestate
+      assert {"mytracelight-sampled", "false"} in tracestate
     end
 
     test "traces_sampler can return float values" do
@@ -395,7 +398,7 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
         Sampler.should_sample(test_ctx, 123, nil, "test span", nil, %{}, drop: [])
 
       assert decision in [:record_and_sample, :drop]
-      assert {"sentry-sample_rate", "0.75"} in tracestate
+      assert {"mytracelight-sample_rate", "0.75"} in tracestate
     end
 
     test "traces_sampler takes precedence over traces_sample_rate" do
@@ -418,9 +421,9 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
       put_test_config(traces_sampler: sampler_fun)
 
       trace_tracestate = [
-        {"sentry-sample_rate", "1.0"},
-        {"sentry-sample_rand", "0.5"},
-        {"sentry-sampled", "true"}
+        {"mytracelight-sample_rate", "1.0"},
+        {"mytracelight-sample_rand", "0.5"},
+        {"mytracelight-sampled", "true"}
       ]
 
       existing_span_ctx = create_span_context_with_tracestate(123, trace_tracestate)
@@ -503,7 +506,7 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
                    drop: []
                  )
 
-        assert {"sentry-sampled", "false"} in tracestate
+        assert {"mytracelight-sampled", "false"} in tracestate
 
         existing_span_ctx = create_span_context_with_tracestate(123, tracestate)
         ctx_with_span = :otel_tracer.set_current_span(:otel_ctx.new(), existing_span_ctx)
@@ -575,7 +578,7 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
         assert {:record_and_sample, [], tracestate} =
                  Sampler.should_sample(test_ctx, 123, nil, "test span", nil, %{}, drop: [])
 
-        assert {"sentry-sampled", "true"} in tracestate
+        assert {"mytracelight-sampled", "true"} in tracestate
       end)
     end
 
@@ -588,7 +591,7 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
         assert {:record_and_sample, [], tracestate} =
                  Sampler.should_sample(test_ctx, 123, nil, "test span", nil, %{}, drop: [])
 
-        assert {"sentry-sampled", "true"} in tracestate
+        assert {"mytracelight-sampled", "true"} in tracestate
       end)
     end
 
@@ -614,8 +617,8 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
             result = Sampler.should_sample(test_ctx, 123, nil, "test span", nil, %{}, drop: [])
 
             assert {:drop, [], tracestate} = result
-            assert {"sentry-sample_rate", "0.0"} in tracestate
-            assert {"sentry-sampled", "false"} in tracestate
+            assert {"mytracelight-sample_rate", "0.0"} in tracestate
+            assert {"mytracelight-sampled", "false"} in tracestate
           end)
         end)
 
@@ -636,7 +639,7 @@ defmodule MyTraceLight.Opentelemetry.SamplerTest do
         Sampler.should_sample(test_ctx, 123, nil, "test span", nil, %{}, drop: [])
 
       assert decision in [:record_and_sample, :drop]
-      assert {"sentry-sample_rate", "0.25"} in tracestate
+      assert {"mytracelight-sample_rate", "0.25"} in tracestate
     end
 
     test "uses span name as operation and passes attributes" do

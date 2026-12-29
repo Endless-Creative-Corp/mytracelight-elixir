@@ -1,6 +1,8 @@
 for {worker, failure} <- [
-      {MyTraceLight.RaisingConfigWorker, quote(do: raise("the check-in configuration is broken"))},
-      {MyTraceLight.ThrowingConfigWorker, quote(do: throw(:the_check_in_configuration_is_broken))},
+      {MyTraceLight.RaisingConfigWorker,
+       quote(do: raise("the check-in configuration is broken"))},
+      {MyTraceLight.ThrowingConfigWorker,
+       quote(do: throw(:the_check_in_configuration_is_broken))},
       {MyTraceLight.ExitingConfigWorker, quote(do: exit(:the_check_in_configuration_is_broken))}
     ] do
   defmodule worker do
@@ -88,7 +90,10 @@ defmodule MyTraceLight.Integrations.Oban.CronTest do
 
     test "ignores #{event_type} events with a cron expr that is not a string", %{ref: ref} do
       :telemetry.execute([:oban, :job, unquote(event_type)], %{}, %{
-        job: %Oban.Job{worker: "MyTraceLight.MyWorker", meta: %{"cron" => true, "cron_expr" => 123}}
+        job: %Oban.Job{
+          worker: "MyTraceLight.MyWorker",
+          meta: %{"cron" => true, "cron_expr" => 123}
+        }
       })
 
       refute_mytracelight_check_in(ref)
@@ -360,7 +365,10 @@ defmodule MyTraceLight.Integrations.Oban.CronTest do
     })
 
     [check_in_body] = MyTraceLightTest.collect_mytracelight_check_ins(ref, 1)
-    assert_mytracelight_report(check_in_body, monitor_slug: "my-trace-light-client-worker-my-client")
+
+    assert_mytracelight_report(check_in_body,
+      monitor_slug: "my-trace-light-client-worker-my-client"
+    )
   end
 
   test "custom options overide job metadata", %{ref: ref} do
@@ -642,7 +650,10 @@ defmodule MyTraceLight.Integrations.Oban.CronTest do
     )
   end
 
-  def custom_name_generator(%Oban.Job{worker: "MyTraceLight.ClientWorker", args: %{"client" => client}}) do
+  def custom_name_generator(%Oban.Job{
+        worker: "MyTraceLight.ClientWorker",
+        args: %{"client" => client}
+      }) do
     "MyTraceLight.ClientWorker.#{client}"
   end
 

@@ -123,8 +123,8 @@ defmodule MyTraceLight.Integrations.Phoenix.TransactionTest do
              mount_tx["contexts"]["trace"]["trace_id"]
   end
 
-  describe "distributed tracing with sentry-trace header" do
-    test "LiveView mount inherits trace context from sentry-trace header", %{
+  describe "distributed tracing with mytracelight-trace header" do
+    test "LiveView mount inherits trace context from mytracelight-trace header", %{
       conn: conn,
       ref: ref
     } do
@@ -133,7 +133,7 @@ defmodule MyTraceLight.Integrations.Phoenix.TransactionTest do
 
       conn =
         conn
-        |> put_req_header("sentry-trace", "#{trace_id}-#{parent_span_id}-1")
+        |> put_req_header("mytracelight-trace", "#{trace_id}-#{parent_span_id}-1")
 
       get(conn, ~p"/users")
 
@@ -159,7 +159,7 @@ defmodule MyTraceLight.Integrations.Phoenix.TransactionTest do
 
       conn =
         conn
-        |> put_req_header("sentry-trace", "#{trace_id}-#{parent_span_id}-1")
+        |> put_req_header("mytracelight-trace", "#{trace_id}-#{parent_span_id}-1")
 
       {:ok, view, _html} = live(conn, ~p"/tracing-test")
 
@@ -176,11 +176,11 @@ defmodule MyTraceLight.Integrations.Phoenix.TransactionTest do
     test "baggage header is preserved through LiveView lifecycle", %{conn: conn, ref: ref} do
       trace_id = "abababababababababababababababab"
       parent_span_id = "cdcdcdcdcdcdcdcd"
-      baggage = "sentry-environment=production,sentry-release=1.0.0"
+      baggage = "mytracelight-environment=production,mytracelight-release=1.0.0"
 
       conn =
         conn
-        |> put_req_header("sentry-trace", "#{trace_id}-#{parent_span_id}-1")
+        |> put_req_header("mytracelight-trace", "#{trace_id}-#{parent_span_id}-1")
         |> put_req_header("baggage", baggage)
 
       get(conn, ~p"/users")

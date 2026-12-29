@@ -50,11 +50,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() and
           # ... other plugs
           plug MyTraceLight.Plug.LiveViewContext
         end
-
-    *Available since v12.0.0.*
     """
-
-    @moduledoc since: "12.0.0"
 
     require Record
 

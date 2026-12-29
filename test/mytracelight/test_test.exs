@@ -31,7 +31,9 @@ defmodule MyTraceLight.TestTest do
 
     test ":telemetry_processor option configures the per-test processor" do
       %{telemetry_processor: name} =
-        MyTraceLightTest.setup_mytracelight(telemetry_processor: [buffer_configs: %{log: %{batch_size: 1}}])
+        MyTraceLightTest.setup_mytracelight(
+          telemetry_processor: [buffer_configs: %{log: %{batch_size: 1}}]
+        )
 
       log_buffer = MyTraceLight.TelemetryProcessor.get_buffer(name, :log)
 
@@ -49,7 +51,9 @@ defmodule MyTraceLight.TestTest do
 
     test "re-tags the scheduler after restarting with :telemetry_processor opts" do
       %{telemetry_processor: name} =
-        MyTraceLightTest.setup_mytracelight(telemetry_processor: [buffer_configs: %{log: %{batch_size: 1}}])
+        MyTraceLightTest.setup_mytracelight(
+          telemetry_processor: [buffer_configs: %{log: %{batch_size: 1}}]
+        )
 
       scheduler_pid = MyTraceLight.TelemetryProcessor.get_scheduler(name)
 
@@ -92,7 +96,8 @@ defmodule MyTraceLight.TestTest do
       assert [%{"message" => %{"formatted" => "typed event"}}] =
                MyTraceLightTest.extract_events(envelopes)
 
-      assert [%{"monitor_slug" => "typed-check-in"}] = MyTraceLightTest.extract_check_ins(envelopes)
+      assert [%{"monitor_slug" => "typed-check-in"}] =
+               MyTraceLightTest.extract_check_ins(envelopes)
     end
 
     test "collects envelopes even when the configured response is an HTTP error" do
@@ -261,7 +266,9 @@ defmodule MyTraceLight.TestTest do
 
       assert {:ok, _} = MyTraceLight.send_transaction(transaction, result: :sync)
 
-      assert [%MyTraceLight.Transaction{} = collected] = MyTraceLightTest.pop_mytracelight_transactions()
+      assert [%MyTraceLight.Transaction{} = collected] =
+               MyTraceLightTest.pop_mytracelight_transactions()
+
       assert collected.span_id == "parent-312"
     end
 
@@ -327,7 +334,9 @@ defmodule MyTraceLight.TestTest do
         spawn(fn ->
           receive do
             :go ->
-              assert {:ok, _} = MyTraceLight.capture_message("from allowed process", result: :sync)
+              assert {:ok, _} =
+                       MyTraceLight.capture_message("from allowed process", result: :sync)
+
               send(test_pid, :done)
           end
         end)
@@ -640,7 +649,10 @@ defmodule MyTraceLight.TestTest do
 
   defp envelope(type, payload) do
     json_library = MyTraceLight.Config.json_library()
-    {:ok, id_line} = MyTraceLight.JSON.encode(%{"event_id" => MyTraceLight.UUID.uuid4_hex()}, json_library)
+
+    {:ok, id_line} =
+      MyTraceLight.JSON.encode(%{"event_id" => MyTraceLight.UUID.uuid4_hex()}, json_library)
+
     {:ok, header} = MyTraceLight.JSON.encode(%{"type" => type}, json_library)
     {:ok, item} = MyTraceLight.JSON.encode(payload, json_library)
     Enum.join([id_line, header, item], "\n")

@@ -134,7 +134,7 @@ defmodule MyTraceLight.MetricsIntegrationTest do
       Metrics.count("test.counter", 42, unit: "request", attributes: %{method: "GET"})
 
       [[{header, %{"items" => [metric]} = payload}]] = collect_envelopes(ctx.ref, 1)
-      assert header["content_type"] == "application/vnd.sentry.items.trace-metric+json"
+      assert header["content_type"] == "application/vnd.mytracelight.items.trace-metric+json"
 
       assert_mytracelight_report(metric,
         type: "counter",
@@ -142,7 +142,7 @@ defmodule MyTraceLight.MetricsIntegrationTest do
         value: 42,
         unit: "request",
         attributes: %{
-          :"sentry.sdk.name" => %{value: "mytracelight.elixir"},
+          :"mytracelight.sdk.name" => %{value: "mytracelight.elixir"},
           method: %{value: "GET"}
         }
       )
@@ -158,8 +158,8 @@ defmodule MyTraceLight.MetricsIntegrationTest do
       assert_mytracelight_metric(:gauge,
         name: "memory.usage",
         attributes: %{
-          "sentry.environment" => "production",
-          "sentry.release" => "1.0.0"
+          "mytracelight.environment" => "production",
+          "mytracelight.release" => "1.0.0"
         }
       )
     end

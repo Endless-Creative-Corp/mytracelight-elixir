@@ -38,7 +38,9 @@ defmodule MyTraceLight.LoggerHandler.LogsBackend do
 
     case TelemetryProcessor.add(log_event_struct) do
       {:ok, {:rate_limited, _data_category}} ->
-        MyTraceLight.ClientReport.Sender.record_discarded_events(:ratelimit_backoff, [log_event_struct])
+        MyTraceLight.ClientReport.Sender.record_discarded_events(:ratelimit_backoff, [
+          log_event_struct
+        ])
 
       :ok ->
         :ok

@@ -582,7 +582,7 @@ defmodule MyTraceLight.Telemetry.SchedulerTest do
 
       Bypass.expect(bypass, "POST", "/api/1/envelope/", fn conn ->
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", "0:error:key")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", "0:error:key")
         |> Plug.Conn.resp(429, ~s<{}>)
       end)
 

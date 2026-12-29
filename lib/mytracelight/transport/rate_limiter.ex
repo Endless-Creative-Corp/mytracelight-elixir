@@ -14,8 +14,6 @@ defmodule MyTraceLight.Transport.RateLimiter do
   #      entry expires and can be pruned). Milliseconds because the protocol allows
   #      fractional retry delays, which whole seconds cannot represent.
   #
-  # See https://docs.mytracelight.my.id/develop/sdk/expected-features/rate-limiting/
-  #
   # For testing, we use the trick of determining the name of this GenServer
   # and consequently the ETS table it uses) based on the Mix environment (at compile
   # time, so no impact on performance). If we're in the :test environment, we require
@@ -126,7 +124,7 @@ defmodule MyTraceLight.Transport.RateLimiter do
   @doc """
   Updates global rate limit from a `Retry-After` header value.
 
-  This is a fallback for when `X-Sentry-Rate-Limits` is not present.
+  This is a fallback for when `X-MyTraceLight-Rate-Limits` is not present.
   Stores a global rate limit (`:global` key) that affects all categories.
   The `Retry-After` header is parsed before getting here, so we get a clean
   integer value here.
@@ -146,7 +144,7 @@ defmodule MyTraceLight.Transport.RateLimiter do
   end
 
   @doc """
-  Updates rate limits from the `X-Sentry-Rate-Limits` header value.
+  Updates rate limits from the `X-MyTraceLight-Rate-Limits` header value.
 
   Parses the header value and stores expiry timestamps for each category.
   Returns `:ok` regardless of parsing success.
@@ -263,7 +261,7 @@ defmodule MyTraceLight.Transport.RateLimiter do
     end
   end
 
-  # Parse X-Sentry-Rate-Limits header
+  # Parse X-MyTraceLight-Rate-Limits header
   # Format: "60:error;transaction:key, 2700:default:organization"
   # Returns: [{category, retry_after_ms}, ...]
   defp parse_rate_limits_header(header_value) do

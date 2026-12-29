@@ -59,7 +59,7 @@ defmodule PhoenixAppWeb.DistributedTraceController do
       nil ->
         conn
         |> put_status(:bad_request)
-        |> json(%{error: "no traceparent or sentry-trace header"})
+        |> json(%{error: "no traceparent or mytracelight-trace header"})
 
       traceparent ->
         start_background_sync(traceparent)
@@ -85,7 +85,7 @@ defmodule PhoenixAppWeb.DistributedTraceController do
   defp upstream_traceparent(conn) do
     case get_req_header(conn, "traceparent") do
       [traceparent | _] -> traceparent
-      [] -> conn |> get_req_header("sentry-trace") |> from_mytracelight_trace()
+      [] -> conn |> get_req_header("mytracelight-trace") |> from_mytracelight_trace()
     end
   end
 

@@ -3,8 +3,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @moduledoc """
     A module that provides a `Phoenix.LiveView` hook to add MyTraceLight context and breadcrumbs.
 
-    *Available since v10.5.0.*
-
     This module sets context and breadcrumbs for the live view process through
     `MyTraceLight.Context`. It sets things like:
 
@@ -51,8 +49,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     ## Scrubbing Sensitive Data
 
-    *Available since v13.1.0.*
-
     LiveView events and `handle_params` calls frequently carry user-submitted
     form data, which may include passwords or other sensitive values. Before
     storing this data in breadcrumbs, this hook scrubs it using
@@ -75,8 +71,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     ## Crashing Callbacks
 
-    *Available since 14.0.0.*
-
     If the `:scrubber` raises, throws, exits, or returns anything other than a
     map, the LiveView keeps running and the breadcrumb is recorded with redacted
     data - an empty map - rather than with data that was never scrubbed. See the
@@ -85,8 +79,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     """
 
-    @moduledoc since: "10.5.0"
-
     import Phoenix.LiveView, only: [attach_hook: 4, get_connect_info: 2]
 
     alias MyTraceLight.Callback
@@ -94,9 +86,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias MyTraceLight.LoggerUtils
 
     @scrubber_pdict_key {__MODULE__, :scrubber}
-
-    # See also:
-    # https://docs.mytracelight.my.id/develop/sdk/event-payloads/request/
 
     @doc false
     @spec on_mount(:default | keyword(), map() | :not_mounted_at_router, map(), struct()) ::
@@ -120,7 +109,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     Delegates to `MyTraceLight.Scrubber.scrub/2` with the configured sensitive
     parameter keys.
     """
-    @doc since: "13.1.0"
     @spec default_scrubber(map()) :: map()
     def default_scrubber(data) when is_map(data) do
       MyTraceLight.Scrubber.scrub(data)

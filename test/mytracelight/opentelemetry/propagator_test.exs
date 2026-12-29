@@ -17,12 +17,12 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
 
     describe "fields/1" do
       test "returns the header fields used by the propagator" do
-        assert Propagator.fields([]) == ["sentry-trace", "baggage"]
+        assert Propagator.fields([]) == ["mytracelight-trace", "baggage"]
       end
     end
 
     describe "inject/4" do
-      test "injects sentry-trace header from current span context" do
+      test "injects mytracelight-trace header from current span context" do
         trace_id = 0x1234567890ABCDEF1234567890ABCDEF
         span_id = 0x1234567890ABCDEF
         trace_flags = 1
@@ -45,8 +45,8 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
 
         carrier = Propagator.inject(ctx, %{}, setter, [])
 
-        assert Map.has_key?(carrier, "sentry-trace")
-        mytracelight_trace = Map.get(carrier, "sentry-trace")
+        assert Map.has_key?(carrier, "mytracelight-trace")
+        mytracelight_trace = Map.get(carrier, "mytracelight-trace")
 
         assert mytracelight_trace =~ ~r/^[0-9a-f]{32}-[0-9a-f]{16}-[01]$/
         assert String.ends_with?(mytracelight_trace, "-1")
@@ -66,12 +66,12 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
     end
 
     describe "extract/5" do
-      test "extracts sentry-trace header and sets remote span context" do
+      test "extracts mytracelight-trace header and sets remote span context" do
         mytracelight_trace_header = "1234567890abcdef1234567890abcdef-1234567890abcdef-1"
 
         getter = fn key, _carrier ->
           case key do
-            "sentry-trace" -> mytracelight_trace_header
+            "mytracelight-trace" -> mytracelight_trace_header
             "baggage" -> :undefined
             _ -> :undefined
           end
@@ -91,12 +91,12 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
         assert span_ctx(span_ctx, :is_remote) == true
       end
 
-      test "extracts sentry-trace without sampled flag" do
+      test "extracts mytracelight-trace without sampled flag" do
         mytracelight_trace_header = "1234567890abcdef1234567890abcdef-1234567890abcdef"
 
         getter = fn key, _carrier ->
           case key do
-            "sentry-trace" -> mytracelight_trace_header
+            "mytracelight-trace" -> mytracelight_trace_header
             _ -> :undefined
           end
         end
@@ -114,12 +114,12 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
         tracestate =
           extracted_tracestate(
             "1234567890abcdef1234567890abcdef-1234567890abcdef-1",
-            "sentry-trace_id=1234567890abcdef1234567890abcdef,sentry-sample_rate=0.25,sentry-sample_rand=0.123456"
+            "mytracelight-trace_id=1234567890abcdef1234567890abcdef,mytracelight-sample_rate=0.25,mytracelight-sample_rand=0.123456"
           )
 
-        assert :otel_tracestate.get("sentry-sampled", tracestate) == "true"
-        assert :otel_tracestate.get("sentry-sample_rate", tracestate) == "0.25"
-        assert :otel_tracestate.get("sentry-sample_rand", tracestate) == "0.123456"
+        assert :otel_tracestate.get("mytracelight-sampled", tracestate) == "true"
+        assert :otel_tracestate.get("mytracelight-sample_rate", tracestate) == "0.25"
+        assert :otel_tracestate.get("mytracelight-sample_rand", tracestate) == "0.123456"
       end
 
       for {flag, sampled?} <- [{"1", true}, {"0", false}] do
@@ -127,17 +127,18 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
           tracestate =
             extracted_tracestate(
               "1234567890abcdef1234567890abcdef-1234567890abcdef-#{unquote(flag)}",
-              "sentry-sample_rate=0.25"
+              "mytracelight-sample_rate=0.25"
             )
 
-          {sample_rand, ""} = Float.parse(:otel_tracestate.get("sentry-sample_rand", tracestate))
+          {sample_rand, ""} =
+            Float.parse(:otel_tracestate.get("mytracelight-sample_rand", tracestate))
 
           assert sample_rand >= 0.0 and sample_rand < 1.0
           assert sample_rand < 0.25 == unquote(sampled?)
         end
       end
 
-      test "handles missing sentry-trace header" do
+      test "handles missing mytracelight-trace header" do
         getter = fn _key, _carrier -> :undefined end
 
         ctx = Propagator.extract(:otel_ctx.new(), %{}, nil, getter, [])
@@ -145,7 +146,7 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
         assert Tracer.current_span_ctx(ctx) == :undefined
       end
 
-      test "handles invalid sentry-trace header format" do
+      test "handles invalid mytracelight-trace header format" do
         invalid_headers = [
           "invalid",
           "1234-5678",
@@ -157,7 +158,7 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
         for invalid_header <- invalid_headers do
           getter = fn key, _carrier ->
             case key do
-              "sentry-trace" -> invalid_header
+              "mytracelight-trace" -> invalid_header
               _ -> :undefined
             end
           end
@@ -172,13 +173,13 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
         mytracelight_trace_header = "1234567890abcdef1234567890abcdef-1234567890abcdef-1"
 
         baggage_header =
-          "sentry-trace_id=771a43a4192642f0b136d5159a501700," <>
-            "sentry-public_key=49d0f7386ad645858ae85020e393bef3," <>
-            "sentry-sample_rate=0.01337,sentry-user_id=Am%C3%A9lie"
+          "mytracelight-trace_id=771a43a4192642f0b136d5159a501700," <>
+            "mytracelight-public_key=49d0f7386ad645858ae85020e393bef3," <>
+            "mytracelight-sample_rate=0.01337,mytracelight-user_id=Am%C3%A9lie"
 
         getter = fn key, _carrier ->
           case key do
-            "sentry-trace" -> mytracelight_trace_header
+            "mytracelight-trace" -> mytracelight_trace_header
             "baggage" -> baggage_header
             _ -> :undefined
           end
@@ -195,7 +196,7 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
 
         getter = fn key, _carrier ->
           case key do
-            "sentry-trace" -> mytracelight_trace_header
+            "mytracelight-trace" -> mytracelight_trace_header
             _ -> :undefined
           end
         end
@@ -214,7 +215,9 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
         trace_id = 0x1234567890ABCDEF1234567890ABCDEF
         span_id = 0x1234567890ABCDEF
         trace_flags = 1
-        baggage_value = "sentry-trace_id=771a43a4192642f0b136d5159a501700,sentry-release=1.0.0"
+
+        baggage_value =
+          "mytracelight-trace_id=771a43a4192642f0b136d5159a501700,mytracelight-release=1.0.0"
 
         span_context =
           span_ctx(
@@ -237,7 +240,7 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
 
         carrier = Propagator.inject(ctx, %{}, setter, [])
 
-        assert Map.has_key?(carrier, "sentry-trace")
+        assert Map.has_key?(carrier, "mytracelight-trace")
         assert Map.get(carrier, "baggage") == baggage_value
       end
 
@@ -266,7 +269,7 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
 
         carrier = Propagator.inject(ctx, %{}, setter, [])
 
-        assert Map.has_key?(carrier, "sentry-trace")
+        assert Map.has_key?(carrier, "mytracelight-trace")
         assert not Map.has_key?(carrier, "baggage")
       end
     end
@@ -312,10 +315,10 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
         )
 
         mytracelight_trace = "1234567890abcdef1234567890abcdef-1234567890abcdef-1"
-        baggage = "sentry-org_id=99,sentry-public_key=key"
+        baggage = "mytracelight-org_id=99,mytracelight-public_key=key"
 
         getter = fn
-          "sentry-trace", _ -> mytracelight_trace
+          "mytracelight-trace", _ -> mytracelight_trace
           "baggage", _ -> baggage
           _, _ -> :undefined
         end
@@ -332,10 +335,10 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
         )
 
         mytracelight_trace = "1234567890abcdef1234567890abcdef-1234567890abcdef-1"
-        baggage = "sentry-org_id=42,sentry-public_key=key"
+        baggage = "mytracelight-org_id=42,mytracelight-public_key=key"
 
         getter = fn
-          "sentry-trace", _ -> mytracelight_trace
+          "mytracelight-trace", _ -> mytracelight_trace
           "baggage", _ -> baggage
           _, _ -> :undefined
         end
@@ -360,15 +363,15 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
         )
 
         getter = fn
-          "sentry-trace", _ -> "1234567890abcdef1234567890abcdef-1234567890abcdef-1"
-          "baggage", _ -> "sentry-org_id=42,sentry-public_key=key,tenant=acme"
+          "mytracelight-trace", _ -> "1234567890abcdef1234567890abcdef-1234567890abcdef-1"
+          "baggage", _ -> "mytracelight-org_id=42,mytracelight-public_key=key,tenant=acme"
           _, _ -> :undefined
         end
 
         ctx =
           :otel_baggage.set(:otel_ctx.new(), %{
-            "sentry-org_id" => "42",
-            "sentry-public_key" => "key",
+            "mytracelight-org_id" => "42",
+            "mytracelight-public_key" => "key",
             "tenant" => "acme"
           })
 
@@ -385,10 +388,10 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
         )
 
         mytracelight_trace = "1234567890abcdef1234567890abcdef-1234567890abcdef-1"
-        baggage = "sentry-public_key=key"
+        baggage = "mytracelight-public_key=key"
 
         getter = fn
-          "sentry-trace", _ -> mytracelight_trace
+          "mytracelight-trace", _ -> mytracelight_trace
           "baggage", _ -> baggage
           _, _ -> :undefined
         end
@@ -406,11 +409,11 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
         assert log =~ ~r/domain=(\w+\.)*mytracelight/
       end
 
-      test "inject adds sentry-org_id to outgoing baggage when SDK org is configured" do
+      test "inject adds mytracelight-org_id to outgoing baggage when SDK org is configured" do
         put_test_config(dsn: "https://key@o99.ingest.mytracelight.my.id/123")
 
         Tracer.with_span "test_span" do
-          baggage_value = "sentry-trace_id=abc,sentry-public_key=key"
+          baggage_value = "mytracelight-trace_id=abc,mytracelight-public_key=key"
 
           ctx =
             :otel_ctx.get_current()
@@ -419,7 +422,7 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
           setter = fn key, value, carrier -> Map.put(carrier, key, value) end
           carrier = Propagator.inject(ctx, %{}, setter, [])
 
-          assert String.contains?(Map.get(carrier, "baggage", ""), "sentry-org_id=99")
+          assert String.contains?(Map.get(carrier, "baggage", ""), "mytracelight-org_id=99")
         end
       end
 
@@ -437,18 +440,19 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
           injected_baggage = Map.get(carrier, "baggage", "")
 
           refute String.starts_with?(injected_baggage, ",")
-          assert injected_baggage == "sentry-org_id=99"
+          assert injected_baggage == "mytracelight-org_id=99"
         end
       end
 
-      test "inject does not append sentry-org_id when baggage already has an empty sentry-org_id entry" do
+      test "inject does not append mytracelight-org_id when baggage already has an empty mytracelight-org_id entry" do
         put_test_config(dsn: "https://key@o99.ingest.mytracelight.my.id/123")
 
         Tracer.with_span "test_span" do
-          # A downstream service may forward baggage with sentry-org_id= (empty value).
-          # We must not append a second sentry-org_id entry; the empty one should be
+          # A downstream service may forward baggage with mytracelight-org_id= (empty value).
+          # We must not append a second mytracelight-org_id entry; the empty one should be
           # replaced (or at minimum, no duplicate should be produced).
-          baggage_value = "sentry-trace_id=abc,sentry-org_id=,sentry-public_key=key"
+          baggage_value =
+            "mytracelight-trace_id=abc,mytracelight-org_id=,mytracelight-public_key=key"
 
           ctx =
             :otel_ctx.get_current()
@@ -459,17 +463,17 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
 
           injected_baggage = Map.get(carrier, "baggage", "")
 
-          # Must not produce two sentry-org_id entries
-          assert length(String.split(injected_baggage, "sentry-org_id=")) == 2,
-                 "expected exactly one sentry-org_id entry, got: #{inspect(injected_baggage)}"
+          # Must not produce two mytracelight-org_id entries
+          assert length(String.split(injected_baggage, "mytracelight-org_id=")) == 2,
+                 "expected exactly one mytracelight-org_id entry, got: #{inspect(injected_baggage)}"
         end
       end
 
-      test "inject does not duplicate sentry-org_id when already present in baggage" do
+      test "inject does not duplicate mytracelight-org_id when already present in baggage" do
         put_test_config(dsn: "https://key@o99.ingest.mytracelight.my.id/123")
 
         Tracer.with_span "test_span" do
-          baggage_value = "sentry-trace_id=abc,sentry-org_id=99"
+          baggage_value = "mytracelight-trace_id=abc,mytracelight-org_id=99"
 
           ctx =
             :otel_ctx.get_current()
@@ -480,15 +484,15 @@ defmodule MyTraceLight.OpenTelemetry.PropagatorTest do
 
           injected_baggage = Map.get(carrier, "baggage", "")
 
-          assert String.contains?(injected_baggage, "sentry-org_id=99")
-          assert length(String.split(injected_baggage, "sentry-org_id=")) == 2
+          assert String.contains?(injected_baggage, "mytracelight-org_id=99")
+          assert length(String.split(injected_baggage, "mytracelight-org_id=")) == 2
         end
       end
     end
 
     defp extracted_tracestate(mytracelight_trace, baggage) do
       getter = fn
-        "sentry-trace", _carrier -> mytracelight_trace
+        "mytracelight-trace", _carrier -> mytracelight_trace
         "baggage", _carrier -> baggage
         _key, _carrier -> :undefined
       end

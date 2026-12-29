@@ -50,8 +50,7 @@ defmodule MyTraceLight.LoggerBackendTest do
     assert event.message.formatted =~ ~s<Last message: {:"$gen_cast",>
     assert event.message.formatted =~ ~s<State: []>
 
-    # The stacktrace seems to be quite flaky, see
-    # https://github.com/Endless-Creative-Corp/mytracelight-elixir/actions/runs/8858037496/job/24326204153.
+    # The stacktrace seems to be quite flaky.
     # Instead of going nuts with flaky tests, just assert stuff if it's there, otherwise
     # it's fine. Just make sure that on the latest Elixir/OTP versions it's there.
     if System.otp_release() >= "26" do
@@ -286,7 +285,10 @@ defmodule MyTraceLight.LoggerBackendTest do
     assert event.message.formatted == "Testing"
     assert event.user.user_id == 3
   after
-    configure_logger_backend(MyTraceLight.LoggerBackend, level: :error, capture_log_messages: false)
+    configure_logger_backend(MyTraceLight.LoggerBackend,
+      level: :error,
+      capture_log_messages: false
+    )
   end
 
   test "does not send debug messages when configured to :error" do
@@ -302,7 +304,10 @@ defmodule MyTraceLight.LoggerBackendTest do
     assert_receive {^ref, event}
     assert_formatted_message_matches(event, "Error")
   after
-    configure_logger_backend(MyTraceLight.LoggerBackend, level: :error, capture_log_messages: false)
+    configure_logger_backend(MyTraceLight.LoggerBackend,
+      level: :error,
+      capture_log_messages: false
+    )
   end
 
   test "MyTraceLight metadata and extra context are retrieved from callers" do
@@ -359,7 +364,10 @@ defmodule MyTraceLight.LoggerBackendTest do
     assert_receive {^ref, event}
     assert event.level == :warning
   after
-    configure_logger_backend(MyTraceLight.LoggerBackend, level: :error, capture_log_messages: false)
+    configure_logger_backend(MyTraceLight.LoggerBackend,
+      level: :error,
+      capture_log_messages: false
+    )
   end
 
   def task(parent, fun \\ fn -> raise "oops" end) do
@@ -406,7 +414,7 @@ defmodule MyTraceLight.LoggerBackendTest do
   end
 
   # This is only needed for the `LoggerBackend` that will be deprecated
-  # and removed in `14.0.0`.
+  # and removed.
   if Code.ensure_loaded?(LoggerBackends) do
     def add_logger_backend(backend), do: LoggerBackends.add(backend)
 

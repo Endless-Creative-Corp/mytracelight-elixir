@@ -18,7 +18,13 @@ defmodule MyTraceLight.LoggerUtils do
           [atom()]
         ) ::
           keyword()
-  def build_mytracelight_options(level, mytracelight_context, meta, allowed_meta, tags_from_metadata) do
+  def build_mytracelight_options(
+        level,
+        mytracelight_context,
+        meta,
+        allowed_meta,
+        tags_from_metadata
+      ) do
     default_extra =
       Map.merge(
         %{logger_metadata: logger_metadata(meta, allowed_meta), logger_level: level},

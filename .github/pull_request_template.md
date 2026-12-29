@@ -8,5 +8,5 @@
 -->
 
 #### Reminders
-- Add GH Issue ID _&_ Linear ID
-- PR title should use [conventional commit](https://docs.mytracelight.my.id/develop/engineering-practices/commit-messages/#type) style (`feat:`, `fix:`, `ref:`, `meta:`)
+- Add the GitHub issue ID
+- PR title should use [conventional commit](https://www.conventionalcommits.org/) style (`feat:`, `fix:`, `ref:`, `meta:`)

@@ -222,7 +222,9 @@ defmodule MyTraceLight.Integrations.Quantum.CronTest do
         })
       end)
 
-    assert log =~ "MyTraceLight cannot report Quantum cron jobs correctly if they don't have a :name"
+    assert log =~
+             "MyTraceLight cannot report Quantum cron jobs correctly if they don't have a :name"
+
     assert log =~ ~r/domain=(\w+\.)*mytracelight/
 
     [check_in_body] = MyTraceLightTest.collect_mytracelight_check_ins(ref, 1)

@@ -3,8 +3,6 @@ defmodule MyTraceLight.Integrations.Oban.Cron do
   This module provides built-in integration for cron jobs managed by Oban.
   """
 
-  @moduledoc since: "10.9.0"
-
   alias MyTraceLight.Callback
   alias MyTraceLight.Integrations.CheckInIDMappings
   alias MyTraceLight.Integrations.Oban.Callbacks
@@ -25,8 +23,8 @@ defmodule MyTraceLight.Integrations.Oban.Cron do
   instead. See the [*Crashing Callbacks*](`m:MyTraceLight#module-crashing-callbacks`) section of the
   `MyTraceLight` documentation for more information.
   """
-  @doc since: "10.9.0"
-  @callback mytracelight_check_in_configuration(oban_job :: struct()) :: options_to_merge :: keyword()
+  @callback mytracelight_check_in_configuration(oban_job :: struct()) ::
+              options_to_merge :: keyword()
 
   @events [
     [:oban, :job, :start],

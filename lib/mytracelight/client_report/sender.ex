@@ -64,8 +64,7 @@ defmodule MyTraceLight.ClientReport.Sender do
                | MyTraceLight.Transaction.t()
   def record_discarded_events(reason, event_items, genserver)
       when is_list(event_items) do
-    # We silently ignore events whose reasons aren't valid because we have to add it to the allowlist in Snuba
-    # https://docs.mytracelight.my.id/develop/sdk/client-reports/
+    # We silently ignore events whose reasons aren't valid because we have to add it to the allowlist of the server
     if Enum.member?(@client_report_reasons, reason) do
       # The items are cast as-is: expanding them into outcomes can mean a full
       # JSON encode (for the byte categories), and callers are hot paths such as
@@ -79,9 +78,8 @@ defmodule MyTraceLight.ClientReport.Sender do
 
   # A dropped transaction also drops the spans it contains. Per MyTraceLight's client
   # report spec, we must record an additional `span` outcome whose quantity is
-  # the number of spans in the transaction plus one, because Relay extracts an
+  # the number of spans in the transaction plus one, because the server extracts an
   # extra span from the transaction itself.
-  # https://docs.mytracelight.my.id/develop/sdk/telemetry/client-reports/#span-outcomes
   defp data_categories(%Transaction{spans: spans} = transaction) do
     span_count = length(List.wrap(spans)) + 1
     [{Envelope.get_data_category(transaction), 1}, {"span", span_count}]

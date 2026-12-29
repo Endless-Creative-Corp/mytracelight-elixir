@@ -5,7 +5,8 @@ defmodule MyTraceLight.TestBackwardCompatTest do
 
   describe "original behavior without setup_mytracelight" do
     test "capture_exception returns {:ok, \"\"}" do
-      assert {:ok, ""} = MyTraceLight.capture_exception(%RuntimeError{message: "boom"}, result: :sync)
+      assert {:ok, ""} =
+               MyTraceLight.capture_exception(%RuntimeError{message: "boom"}, result: :sync)
     end
 
     test "capture_message returns {:ok, \"\"}" do
@@ -42,7 +43,9 @@ defmodule MyTraceLight.TestBackwardCompatTest do
 
       assert {:ok, ""} = MyTraceLight.send_transaction(transaction, result: :sync)
 
-      assert [%MyTraceLight.Transaction{} = collected] = MyTraceLightTest.pop_mytracelight_transactions()
+      assert [%MyTraceLight.Transaction{} = collected] =
+               MyTraceLightTest.pop_mytracelight_transactions()
+
       assert collected.span_id == "compat-span"
     end
 
@@ -83,7 +86,8 @@ defmodule MyTraceLight.TestBackwardCompatTest do
     end
 
     test "capture_exception/2 returns :ignored and routes the event to the collector" do
-      assert :ignored = MyTraceLight.capture_exception(%RuntimeError{message: "boom"}, result: :sync)
+      assert :ignored =
+               MyTraceLight.capture_exception(%RuntimeError{message: "boom"}, result: :sync)
 
       assert [%MyTraceLight.Event{} = event] = MyTraceLightTest.pop_mytracelight_reports()
       assert event.original_exception == %RuntimeError{message: "boom"}
@@ -108,7 +112,9 @@ defmodule MyTraceLight.TestBackwardCompatTest do
 
       assert :ignored = MyTraceLight.send_transaction(transaction, result: :sync)
 
-      assert [%MyTraceLight.Transaction{} = collected] = MyTraceLightTest.pop_mytracelight_transactions()
+      assert [%MyTraceLight.Transaction{} = collected] =
+               MyTraceLightTest.pop_mytracelight_transactions()
+
       assert collected.span_id == "nil-dsn-span"
     end
 

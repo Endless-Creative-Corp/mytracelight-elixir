@@ -16,11 +16,15 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
     @fields Record.extract(:span_ctx, from_lib: "opentelemetry_api/include/opentelemetry.hrl")
     Record.defrecordp(:span_ctx, @fields)
 
-    @mytracelight_sample_rate_key "sentry-sample_rate"
-    @mytracelight_sample_rand_key "sentry-sample_rand"
-    @mytracelight_sampled_key "sentry-sampled"
+    @mytracelight_sample_rate_key "mytracelight-sample_rate"
+    @mytracelight_sample_rand_key "mytracelight-sample_rand"
+    @mytracelight_sampled_key "mytracelight-sampled"
     @max_tracestate_members 32
-    @sampling_keys [@mytracelight_sample_rate_key, @mytracelight_sample_rand_key, @mytracelight_sampled_key]
+    @sampling_keys [
+      @mytracelight_sample_rate_key,
+      @mytracelight_sample_rand_key,
+      @mytracelight_sampled_key
+    ]
 
     @impl true
     def setup(config) do
@@ -76,7 +80,8 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
 
                   {:record_and_sample,
                    [
-                     {@mytracelight_sample_rand_key, :erlang.float_to_binary(sample_rand, decimals: 6)},
+                     {@mytracelight_sample_rand_key,
+                      :erlang.float_to_binary(sample_rand, decimals: 6)},
                      {@mytracelight_sampled_key, "true"}
                    ]}
                 end
@@ -162,7 +167,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
     end
 
     defp deferred_mytracelight_parent?(ctx, span_ctx(trace_id: trace_id, span_id: span_id)) do
-      case :otel_ctx.get_value(ctx, :"sentry-trace", :undefined) do
+      case :otel_ctx.get_value(ctx, :"mytracelight-trace", :undefined) do
         {trace_hex, span_hex, nil} ->
           String.to_integer(trace_hex, 16) == trace_id and
             String.to_integer(span_hex, 16) == span_id
@@ -295,7 +300,6 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
       # A dropped transaction also drops its spans. The sampling decision happens
       # before any child spans are recorded, so only the transaction itself is
       # extracted as a span (0 spans + 1).
-      # https://docs.mytracelight.my.id/develop/sdk/telemetry/client-reports/#span-outcomes
       ClientReport.Sender.record_discarded_events(reason, "span")
     end
   end

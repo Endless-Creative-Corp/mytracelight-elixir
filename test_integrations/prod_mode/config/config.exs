@@ -5,7 +5,7 @@ import Config
 # cannot — the main suite forces `test_mode: true`, which enables per-test
 # config isolation and the test collector. With test_mode disabled,
 # user-provided callbacks must be dropped when DSN is `nil`, matching the
-# no-op semantics that pre-13.0.0 had at the MyTraceLight.send_event/2 layer.
+# no-op semantics that production has at the MyTraceLight.send_event/2 layer.
 #
 # The Mix project itself is run under `MIX_ENV=prod` (see the parent
 # `mix.exs` aliases) so that `Mix.env()`-gated configuration also reflects

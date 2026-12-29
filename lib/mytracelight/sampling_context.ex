@@ -4,10 +4,8 @@ defmodule SamplingContext do
 
   This is set up via `MyTraceLight.OpenTelemetry.Sampler`.
 
-  See also <https://docs.mytracelight.my.id/develop/sdk/telemetry/traces/#sampling-context>.
+  See also <https://app.mytracelight.my.id/docs>.
   """
-
-  @moduledoc since: "11.0.0"
 
   @typedoc """
   The sampling context struct that contains information needed for sampling decisions.

@@ -3,19 +3,14 @@ defmodule MyTraceLight.Attachment do
   A struct to represent an **attachment**.
 
   You can send attachments over to MyTraceLight alongside an event. See:
-  <https://docs.mytracelight.my.id/develop/sdk/envelopes/#attachment>.
+  <https://app.mytracelight.my.id/docs>.
 
   To add attachments, use `MyTraceLight.Context.add_attachment/1`.
-
-  *Available since v10.1.0*.
   """
-
-  @moduledoc since: "10.1.0"
 
   @typedoc """
   The type for the attachment struct.
   """
-  @typedoc since: "10.1.0"
   @type t() :: %__MODULE__{
           filename: String.t(),
           data: binary(),

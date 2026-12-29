@@ -8,9 +8,9 @@
 [![Hex Package](https://img.shields.io/hexpm/v/mytracelight.svg)](https://hex.pm/packages/mytracelight)
 [![Hex Docs](https://img.shields.io/badge/hex-docs-blue.svg)](https://hexdocs.pm/mytracelight)
 
-This is the official MyTraceLight SDK for [MyTraceLight].
+This is the official Elixir SDK for [MyTraceLight].
 
-*💁: This README documents unreleased features (from the `master` branch). For documentation on the current release, see [the official documentation][docs].*
+*💁: This README documents unreleased features (from the `main` branch). For documentation on the current release, see [the official documentation][docs].*
 
 ## Getting Started
 
@@ -25,7 +25,7 @@ defp deps do
   [
     # ...
 
-    {:mytracelight, "~> 14.1"},
+    {:mytracelight, github: "Endless-Creative-Corp/mytracelight-elixir", tag: "v1.0.0"},
     {:jason, "~> 1.4"},
     {:finch, "~> 0.21"}
   ]
@@ -39,7 +39,7 @@ end
 > defp deps do
 >   [
 >     # ...
->     {:mytracelight, "~> 14.1"},
+>     {:mytracelight, github: "Endless-Creative-Corp/mytracelight-elixir", tag: "v1.0.0"},
 >     {:jason, "~> 1.4"},
 >     {:finch, "~> 0.21"}
 >   ]
@@ -64,7 +64,7 @@ config :mytracelight,
 This library comes with a [`:logger` handler][logger-handlers],
 [`MyTraceLight.LoggerHandler`](https://hexdocs.pm/mytracelight/MyTraceLight.LoggerHandler.html), that does two
 things: it reports crashes (and, optionally, `Logger` messages) to MyTraceLight as **error events**,
-and it forwards log entries to [MyTraceLight's Logs UI](https://docs.mytracelight.my.id/develop/sdk/telemetry/logs/)
+and it forwards log entries to [MyTraceLight's Logs UI](https://app.mytracelight.my.id/docs)
 as **structured logs**.
 
 Set the `:logs` option in your MyTraceLight config and the SDK **attaches the handler
@@ -213,26 +213,13 @@ When testing, you will also want to set the `:send_result` type to `:sync`, so t
 
 Please make sure to read the [CONTRIBUTING.md](CONTRIBUTING.md) before making a pull request.
 
-Thanks to everyone who has contributed to this project so far.
-
-<a href="https://github.com/Endless-Creative-Corp/mytracelight-elixir/graphs/contributors">
-  <img src="https://contributors-img.web.app/image?repo=Endless-Creative-Corp/mytracelight-elixir" />
-</a>
-
-## Getting Help/Support
-
-
 ## Resources
 
-  * [![Documentation](https://img.shields.io/badge/documentation-hexdocs.svg)][docs]
-  * [![Forum](https://img.shields.io/badge/forum-mytracelight-green.svg)](https://forum.mytracelight.my.id/c/sdks)
-  * [![Stack Overflow](https://img.shields.io/badge/stack%20overflow-mytracelight-green.svg)](http://stackoverflow.com/questions/tagged/mytracelight)
+  * [API reference][docs]
+  * [Documentation](https://app.mytracelight.my.id/docs)
+  * [Issues](https://github.com/Endless-Creative-Corp/mytracelight-elixir/issues)
 
-## License
-
-Licensed under the MIT license, see [`LICENSE`](./LICENSE).
-
-[MyTraceLight]: http://mytracelight.my.id/
+[MyTraceLight]: https://mytracelight.my.id
 [Jason]: https://github.com/michalmuskala/jason
 [Finch]: https://github.com/sneako/finch
 [Bypass]: https://github.com/PSPDFKit-labs/bypass
@@ -240,3 +227,5 @@ Licensed under the MIT license, see [`LICENSE`](./LICENSE).
 [logger-handlers]: https://www.erlang.org/doc/apps/kernel/logger_chapter#handlers
 [setup-phoenix-and-plug]: https://hexdocs.pm/mytracelight/setup-with-plug-and-phoenix.html
 [exunit-on-exit]: https://hexdocs.pm/ex_unit/ExUnit.Callbacks.html#on_exit/2
+
+Licensed under the MIT License. See LICENSE for copyright notices.

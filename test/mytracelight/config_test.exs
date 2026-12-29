@@ -32,7 +32,9 @@ defmodule MyTraceLight.ConfigTest do
       message = ~r"using a MyTraceLight DSN with query parameters is not supported"
 
       assert_raise ArgumentError, message, fn ->
-        Config.validate!(dsn: "https://public:secret@app.mytracelight.my.id/1?send_max_attempts=5")
+        Config.validate!(
+          dsn: "https://public:secret@app.mytracelight.my.id/1?send_max_attempts=5"
+        )
       end
     end
 
@@ -187,7 +189,7 @@ defmodule MyTraceLight.ConfigTest do
       end
     end
 
-    # TODO: remove me on v11.0.0. :included_environments has been deprecated in v10.0.0.
+    # TODO: remove in the next major version, :included_environments is deprecated.
     test ":included_environments" do
       output =
         ExUnit.CaptureIO.capture_io(:stderr, fn ->
@@ -282,7 +284,7 @@ defmodule MyTraceLight.ConfigTest do
       end
     end
 
-    # TODO: Remove in v11.0.0, we deprecated it in v10.0.0.
+    # TODO: remove in the next major version, :before_send_event is deprecated.
     test ":before_send_event" do
       assert ExUnit.CaptureIO.capture_io(:stderr, fn ->
                assert Config.validate!(before_send_event: {MyMod, :my_fun})[:before_send] ==
@@ -554,7 +556,11 @@ defmodule MyTraceLight.ConfigTest do
     end
 
     test "explicit org_id takes precedence over DSN-derived org ID" do
-      put_test_config(dsn: "https://public@o1234567.ingest.mytracelight.my.id/123", org_id: "9999999")
+      put_test_config(
+        dsn: "https://public@o1234567.ingest.mytracelight.my.id/123",
+        org_id: "9999999"
+      )
+
       assert Config.effective_org_id() == "9999999"
     end
   end

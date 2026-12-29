@@ -196,7 +196,7 @@ defmodule MyTraceLight.PlugCaptureTest do
       assert_received {:plug_conn, :sent}
       {event_id, _} = MyTraceLight.get_last_event_id_and_source()
       assert {500, _headers, body} = sent_resp(conn)
-      assert body =~ "mytracelight.my.id/cdn/js/11.27.0/bundle.min.js"
+      assert body =~ "mytracelight.my.id/cdn/js/1.0.0/bundle.min.js"
       assert body =~ event_id
       assert body =~ ~s{"title":"Testing"}
     end
@@ -425,7 +425,8 @@ defmodule MyTraceLight.PlugCaptureTest do
 
       event =
         assert_mytracelight_report(:event,
-          culprit: "MyTraceLight.PlugCaptureTest.PhoenixController.action_clause_error_without_conn/2"
+          culprit:
+            "MyTraceLight.PlugCaptureTest.PhoenixController.action_clause_error_without_conn/2"
         )
 
       assert [exception] = event.exception
@@ -445,7 +446,7 @@ defmodule MyTraceLight.PlugCaptureTest do
 
       assert_received {:plug_conn, :sent}
       assert {500, _headers, body} = sent_resp(conn)
-      assert body =~ "mytracelight.my.id/cdn/js/11.27.0/bundle.min.js"
+      assert body =~ "mytracelight.my.id/cdn/js/1.0.0/bundle.min.js"
       assert body =~ event_id
       assert body =~ ~s{"title":"Testing"}
     end
@@ -514,7 +515,8 @@ defmodule MyTraceLight.PlugCaptureTest do
         |> Plug.run([{PhoenixEndpointWithUrlScrubber, []}])
       end
 
-      assert [%{"exception" => [%{"value" => value}]}] = MyTraceLightTest.collect_mytracelight_events(ref, 1)
+      assert [%{"exception" => [%{"value" => value}]}] =
+               MyTraceLightTest.collect_mytracelight_events(ref, 1)
 
       assert value =~ ~s(request_path: "/reset_password/#{@redacted}")
       assert value =~ ~s(path_info: ["reset_password", "#{@redacted}"])
@@ -526,7 +528,8 @@ defmodule MyTraceLight.PlugCaptureTest do
         |> Plug.run([{PhoenixEndpointWithUrlScrubber, []}])
       end
 
-      assert [%{"exception" => [%{"value" => value}]}] = MyTraceLightTest.collect_mytracelight_events(ref, 1)
+      assert [%{"exception" => [%{"value" => value}]}] =
+               MyTraceLightTest.collect_mytracelight_events(ref, 1)
 
       assert value =~ ~s(query_string: "token=#{@redacted}")
     end
@@ -536,7 +539,8 @@ defmodule MyTraceLight.PlugCaptureTest do
         conn(:get, "/verify/#{@token}") |> call_phoenix_endpoint()
       end
 
-      assert [%{"exception" => [%{"value" => value}]}] = MyTraceLightTest.collect_mytracelight_events(ref, 1)
+      assert [%{"exception" => [%{"value" => value}]}] =
+               MyTraceLightTest.collect_mytracelight_events(ref, 1)
 
       assert value =~ ~s(path_params: %{"secret" => "#{@redacted}"})
     end
@@ -546,7 +550,8 @@ defmodule MyTraceLight.PlugCaptureTest do
         conn(:get, "/action_clause_error?Reset-Token=#{@token}") |> call_phoenix_endpoint()
       end
 
-      assert [%{"exception" => [%{"value" => value}]}] = MyTraceLightTest.collect_mytracelight_events(ref, 1)
+      assert [%{"exception" => [%{"value" => value}]}] =
+               MyTraceLightTest.collect_mytracelight_events(ref, 1)
 
       refute value =~ @token
     end
@@ -558,7 +563,8 @@ defmodule MyTraceLight.PlugCaptureTest do
         conn(:get, "/action_clause_error?internal_ref=#{@token}") |> call_phoenix_endpoint()
       end
 
-      assert [%{"exception" => [%{"value" => value}]}] = MyTraceLightTest.collect_mytracelight_events(ref, 1)
+      assert [%{"exception" => [%{"value" => value}]}] =
+               MyTraceLightTest.collect_mytracelight_events(ref, 1)
 
       refute value =~ @token
     end

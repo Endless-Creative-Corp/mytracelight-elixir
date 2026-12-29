@@ -231,7 +231,9 @@ defmodule MyTraceLight.Integrations.Oban.ErrorReporterTest do
           end)
         end)
 
-      assert log =~ ":oban_tags_to_mytracelight_tags callback returned an invalid value: expected a map"
+      assert log =~
+               ":oban_tags_to_mytracelight_tags callback returned an invalid value: expected a map"
+
       assert log =~ ~r/domain=(\w+\.)*mytracelight \[warning\]/
 
       events = MyTraceLightTest.pop_mytracelight_reports()
@@ -397,7 +399,8 @@ defmodule MyTraceLight.Integrations.Oban.ErrorReporterTest do
         %{"id" => "123", "password" => "hunter2", "entity" => "user"}
       )
 
-      event = assert_mytracelight_report(:event, fingerprint: [@worker_as_string, "{{ default }}"])
+      event =
+        assert_mytracelight_report(:event, fingerprint: [@worker_as_string, "{{ default }}"])
 
       assert event.extra[:args]["password"] == "[Filtered]"
       assert event.extra[:args]["id"] == "123"

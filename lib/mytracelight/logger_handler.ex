@@ -36,7 +36,6 @@ defmodule MyTraceLight.LoggerHandler do
       doc: """
       The minimum [`Logger`
       level](https://hexdocs.pm/logger/Logger.html#module-levels) to send MyTraceLight events for.
-      *Available since v13.3.0*.
       """
     ],
     capture_excluded_domains: [
@@ -46,7 +45,6 @@ defmodule MyTraceLight.LoggerHandler do
       doc: """
       Any messages with a domain in the configured list will not be sent as MyTraceLight events.
       The default avoids double-reporting events from `MyTraceLight.PlugCapture`.
-      *Available since v13.3.0*.
       """
     ],
     capture_metadata: [
@@ -57,7 +55,7 @@ defmodule MyTraceLight.LoggerHandler do
       Use this to include non-MyTraceLight logger metadata in captured MyTraceLight events. If it's a
       list of keys, metadata in those keys will be added in the `:extra` context (see
       `MyTraceLight.Context.set_extra_context/1`) under the `:logger_metadata` key.
-      If set to `:all`, all metadata will be included. *Available since v13.3.0*.
+      If set to `:all`, all metadata will be included.
       """
     ],
     tags_from_metadata: [
@@ -65,7 +63,7 @@ defmodule MyTraceLight.LoggerHandler do
       default: [],
       doc: """
       Use this to include logger metadata as tags in reports. Metadata under the specified keys
-      in those keys will be added as tags to the event. *Available since v10.9.0*.
+      in those keys will be added as tags to the event.
       """
     ],
     capture_log_messages: [
@@ -81,7 +79,7 @@ defmodule MyTraceLight.LoggerHandler do
     rate_limiting: [
       type: {:or, [{:in, [nil]}, {:non_empty_keyword_list, rate_limiting_options_schema}]},
       doc: """
-      *since v10.4.0* - If present, enables rate
+      If present, enables rate
       limiting of reported messages. This can help avoid "spamming" MyTraceLight with
       repeated log messages. To disable rate limiting, set this to `nil` or don't
       pass it altogether.
@@ -95,7 +93,7 @@ defmodule MyTraceLight.LoggerHandler do
       type: {:or, [nil, :non_neg_integer]},
       default: 100,
       doc: """
-      (*since v10.6.0*) The number of queued events after which this handler switches
+      The number of queued events after which this handler switches
       to *sync mode*. Generally, this handler sends messages to MyTraceLight **asynchronously**,
       equivalent to using `result: :none` in `MyTraceLight.send_event/2`. However, if the number
       of queued events exceeds this threshold, the handler will switch to *sync mode*,
@@ -113,7 +111,7 @@ defmodule MyTraceLight.LoggerHandler do
       type: {:or, [nil, :non_neg_integer]},
       default: nil,
       doc: """
-      (*since v10.9.0*) The number of queued events after which this handler will start
+      The number of queued events after which this handler will start
       to **discard** events. This option effectively implements **load shedding**.
 
       `:discard_threshold` and `:sync_threshold` cannot be used together. If you set this option,
@@ -145,8 +143,6 @@ defmodule MyTraceLight.LoggerHandler do
   A highly-configurable [`:logger` handler](https://www.erlang.org/doc/apps/kernel/logger_chapter.html#handlers)
   that reports logged messages and crashes to MyTraceLight.
 
-  *This module is available since v9.0.0 of this library*.
-
   This handler can do **two distinct things** with the messages it receives:
 
     * **Captured MyTraceLight events** — report crashes and (optionally) `Logger` messages such as
@@ -156,7 +152,7 @@ defmodule MyTraceLight.LoggerHandler do
       `:capture_log_messages` is `true`.
 
     * **Structured logs** — forward log entries to [MyTraceLight's Logs
-      UI](https://docs.mytracelight.my.id/develop/sdk/telemetry/logs/) as structured log events. This is
+      UI](https://app.mytracelight.my.id/docs) as structured log events. This is
       active once a logs level is set — `:level` under the `:logs` option of your MyTraceLight
       configuration, which a hand-attached handler can override with `:logs_level`.
 
@@ -214,15 +210,11 @@ defmodule MyTraceLight.LoggerHandler do
   number of queued up events exceeds the `:sync_threshold`, then this handler
   starts *blocking* the logging process until the event is sent.
 
-  *Overload protection is available since v10.6.0*.
-
   ### Rate Limiting
 
   You can configure this handler to rate-limit the number of messages it sends to
   MyTraceLight. This can help avoid "spamming" MyTraceLight. See the `:rate_limiting` configuration
   option.
-
-  *Rate limiting is available since v10.5.0*.
 
   ## Usage
 
@@ -262,7 +254,7 @@ defmodule MyTraceLight.LoggerHandler do
   ## Sending logs to MyTraceLight
 
   To send structured logs to [MyTraceLight's logs
-  feature](https://docs.mytracelight.my.id/develop/sdk/telemetry/logs/), set `:level` under the `:logs`
+  feature](https://app.mytracelight.my.id/docs), set `:level` under the `:logs`
   option in your MyTraceLight configuration. That auto-attaches the handler — there is **no need**
   to configure `:logger` or call `:logger.add_handler/3`:
 
@@ -349,8 +341,6 @@ defmodule MyTraceLight.LoggerHandler do
   the context will be included in the reported messages.
   """
 
-  @moduledoc since: "9.0.0"
-
   alias MyTraceLight.Config
   alias MyTraceLight.LoggerHandler.{ErrorBackend, LogsBackend, RateLimiter}
 
@@ -425,7 +415,11 @@ defmodule MyTraceLight.LoggerHandler do
       end
 
     updated_config =
-      update_in(old_config, [:config], &(&1 |> cast_config(new_mytracelight_config) |> put_backends()))
+      update_in(
+        old_config,
+        [:config],
+        &(&1 |> cast_config(new_mytracelight_config) |> put_backends())
+      )
 
     _ignored =
       cond do

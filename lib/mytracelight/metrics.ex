@@ -3,7 +3,7 @@ defmodule MyTraceLight.Metrics do
   Public API for recording metrics and sending them to MyTraceLight.
 
   Metrics follow the MyTraceLight Metrics Protocol as defined in:
-  <https://docs.mytracelight.my.id/develop/sdk/telemetry/metrics/>
+  <https://app.mytracelight.my.id/docs>
 
   ## Metric Types
 
@@ -43,8 +43,6 @@ defmodule MyTraceLight.Metrics do
   clicks. Describe what is counted in the metric name instead.
 
   ## Automatically Collected Metrics
-
-  *Available since 14.0.0.*
 
   The SDK can also report BEAM runtime health on its own, without any calls to the
   functions above. This is opt-in:
@@ -110,11 +108,10 @@ defmodule MyTraceLight.Metrics do
       config :mytracelight,
         before_send_metric: fn metric ->
           # Drop metrics from test environments
-          if metric.attributes["sentry.environment"] == "test", do: nil, else: metric
+          if metric.attributes["mytracelight.environment"] == "test", do: nil, else: metric
         end
 
   """
-  @moduledoc since: "13.0.0"
 
   alias MyTraceLight.{ClientReport, Metric, TelemetryProcessor}
 

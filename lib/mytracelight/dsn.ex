@@ -26,7 +26,7 @@ defmodule MyTraceLight.DSN do
 
     if uri.query do
       raise ArgumentError, """
-      using a MyTraceLight DSN with query parameters is not supported since v9.0.0 of this library.
+      using a MyTraceLight DSN with query parameters is not supported.
       The configured DSN was:
 
           #{inspect(dsn)}
@@ -36,9 +36,7 @@ defmodule MyTraceLight.DSN do
           #{inspect(uri.query)}
 
       Please remove the query parameters from your DSN and pass them in as regular
-      configuration. Check out the guide to upgrade to 9.0.0 at:
-
-        https://hexdocs.pm/mytracelight/upgrade-9-x.html
+      configuration.
 
       See the documentation for the MyTraceLight module for more information on configuration
       in general.

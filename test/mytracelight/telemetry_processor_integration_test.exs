@@ -590,7 +590,10 @@ defmodule MyTraceLight.TelemetryProcessorIntegrationTest do
       set_rate_limit(:global)
 
       :ok =
-        MyTraceLight.Context.add_attachment(%MyTraceLight.Attachment{filename: "report.txt", data: "report"})
+        MyTraceLight.Context.add_attachment(%MyTraceLight.Attachment{
+          filename: "report.txt",
+          data: "report"
+        })
 
       on_exit(&MyTraceLight.Context.clear_attachments/0)
 
@@ -613,7 +616,10 @@ defmodule MyTraceLight.TelemetryProcessorIntegrationTest do
       set_rate_limit("attachment", scope: :scheduler)
 
       :ok =
-        MyTraceLight.Context.add_attachment(%MyTraceLight.Attachment{filename: "report.txt", data: "report"})
+        MyTraceLight.Context.add_attachment(%MyTraceLight.Attachment{
+          filename: "report.txt",
+          data: "report"
+        })
 
       on_exit(&MyTraceLight.Context.clear_attachments/0)
 
@@ -634,7 +640,10 @@ defmodule MyTraceLight.TelemetryProcessorIntegrationTest do
       set_rate_limit("attachment_item", scope: :scheduler)
 
       :ok =
-        MyTraceLight.Context.add_attachment(%MyTraceLight.Attachment{filename: "report.txt", data: "report"})
+        MyTraceLight.Context.add_attachment(%MyTraceLight.Attachment{
+          filename: "report.txt",
+          data: "report"
+        })
 
       on_exit(&MyTraceLight.Context.clear_attachments/0)
 
@@ -655,10 +664,16 @@ defmodule MyTraceLight.TelemetryProcessorIntegrationTest do
       set_rate_limit("attachment", scope: :scheduler)
 
       :ok =
-        MyTraceLight.Context.add_attachment(%MyTraceLight.Attachment{filename: "first.txt", data: "first"})
+        MyTraceLight.Context.add_attachment(%MyTraceLight.Attachment{
+          filename: "first.txt",
+          data: "first"
+        })
 
       :ok =
-        MyTraceLight.Context.add_attachment(%MyTraceLight.Attachment{filename: "second.txt", data: "second"})
+        MyTraceLight.Context.add_attachment(%MyTraceLight.Attachment{
+          filename: "second.txt",
+          data: "second"
+        })
 
       on_exit(&MyTraceLight.Context.clear_attachments/0)
 
@@ -892,7 +907,7 @@ defmodule MyTraceLight.TelemetryProcessorIntegrationTest do
 
       if count == 0 do
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Rate-Limits", "60:#{category}:organization")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Rate-Limits", "60:#{category}:organization")
         |> Plug.Conn.resp(200, ~s<{"id": "340"}>)
       else
         Plug.Conn.resp(conn, 200, ~s<{"id": "340"}>)

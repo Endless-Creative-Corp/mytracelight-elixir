@@ -155,7 +155,9 @@ defmodule MyTraceLight.LoggerHandlerTest do
     @tag handler_config: %{capture_excluded_domains: []}
     test "sends two errors when a Plug process crashes if PlugCapture is used and :bandit not excluded",
          %{sender_ref: ref} do
-      start_supervised!({MyTraceLight.ExamplePlugApplication, server: :bandit}, restart: :temporary)
+      start_supervised!({MyTraceLight.ExamplePlugApplication, server: :bandit},
+        restart: :temporary
+      )
 
       Finch.build(:get, "http://127.0.0.1:8003/error_route", [], "", [])
       |> Finch.request(MyTraceLight.FinchClient)

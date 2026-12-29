@@ -158,7 +158,8 @@ defmodule MyTraceLight.LoggerHandler.LogsTest do
     test "a manually-added handler sends structured logs", %{handler_name: handler_name} do
       :ok = :logger.remove_handler(handler_name)
 
-      manual_handler_name = :"mytracelight_logs_handler_manual_#{System.unique_integer([:positive])}"
+      manual_handler_name =
+        :"mytracelight_logs_handler_manual_#{System.unique_integer([:positive])}"
 
       assert :ok =
                :logger.add_handler(manual_handler_name, MyTraceLight.LoggerHandler, %{config: %{}})
@@ -181,7 +182,9 @@ defmodule MyTraceLight.LoggerHandler.LogsTest do
         :"mytracelight_logs_handler_disabled_#{System.unique_integer([:positive])}"
 
       assert :ok =
-               :logger.add_handler(disabled_handler_name, MyTraceLight.LoggerHandler, %{config: %{}})
+               :logger.add_handler(disabled_handler_name, MyTraceLight.LoggerHandler, %{
+                 config: %{}
+               })
 
       on_exit(fn -> _ = :logger.remove_handler(disabled_handler_name) end)
 
@@ -198,7 +201,8 @@ defmodule MyTraceLight.LoggerHandler.LogsTest do
 
       put_test_config(logs: [capture_log_messages: true])
 
-      own_level_handler_name = :"mytracelight_logs_handler_own_#{System.unique_integer([:positive])}"
+      own_level_handler_name =
+        :"mytracelight_logs_handler_own_#{System.unique_integer([:positive])}"
 
       assert :ok =
                :logger.add_handler(own_level_handler_name, MyTraceLight.LoggerHandler, %{
@@ -263,7 +267,8 @@ defmodule MyTraceLight.LoggerHandler.LogsTest do
 
       handler_config = handler_config_from_logs()
 
-      assert :ok = :logger.add_handler(name, MyTraceLight.LoggerHandler, %{config: handler_config})
+      assert :ok =
+               :logger.add_handler(name, MyTraceLight.LoggerHandler, %{config: handler_config})
 
       on_exit(fn -> _ = :logger.remove_handler(name) end)
 
@@ -321,7 +326,9 @@ defmodule MyTraceLight.LoggerHandler.LogsTest do
 
       handler_config = handler_config_from_logs()
 
-      assert :ok = :logger.add_handler(name, MyTraceLight.LoggerHandler, %{config: handler_config})
+      assert :ok =
+               :logger.add_handler(name, MyTraceLight.LoggerHandler, %{config: handler_config})
+
       on_exit(fn -> _ = :logger.remove_handler(name) end)
 
       Logger.error("no meta in event", secret_info: "hidden")
@@ -353,7 +360,9 @@ defmodule MyTraceLight.LoggerHandler.LogsTest do
 
       handler_config = handler_config_from_logs()
 
-      assert :ok = :logger.add_handler(name, MyTraceLight.LoggerHandler, %{config: handler_config})
+      assert :ok =
+               :logger.add_handler(name, MyTraceLight.LoggerHandler, %{config: handler_config})
+
       on_exit(fn -> _ = :logger.remove_handler(name) end)
 
       Logger.error("error from excluded domain", domain: [:myapp])

@@ -3,8 +3,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
     @moduledoc false
     # The dynamic sampling context (DSC) a transaction envelope carries in its
     # `trace` header, so that MyTraceLight can extrapolate counts from the client
-    # sample rate and sample server-side consistently:
-    # https://docs.mytracelight.my.id/develop/sdk/foundations/trace-propagation/dynamic-sampling-context/
+    # sample rate and sample server-side consistently.
 
     alias MyTraceLight.Config
     alias MyTraceLight.OpenTelemetry.Baggage
@@ -47,7 +46,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
     trace ID of the transaction (it "MUST match the trace id of the submitted
     transaction item", per the specification linked above), compared as the
     32 lowercase hex digits the SDKs send. This SDK's own propagator sends a
-    baggage of only `sentry-org_id` when it heads a trace, which is no
+    baggage of only `mytracelight-org_id` when it heads a trace, which is no
     context.
     """
     @spec from_baggage(String.t() | nil, String.t()) :: t() | nil
@@ -60,7 +59,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() do
 
     # Every decision this SDK makes records its rate, and only sampled spans
     # reach a transaction, so a record without a rate inherited its decision
-    # from the upstream's sentry-trace or traceparent sampled flag.
+    # from the upstream's mytracelight-trace or traceparent sampled flag.
     defp sample_rate(%{sample_rate: nil, sampled: "true"}), do: "1.0"
     defp sample_rate(%{sample_rate: sample_rate}), do: sample_rate
 

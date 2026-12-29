@@ -1,11 +1,7 @@
 defmodule MyTraceLight.Integrations.Telemetry do
   @moduledoc """
   MyTraceLight integration for Telemetry.
-
-  *Available since v10.10.0*.
   """
-
-  @moduledoc since: "10.10.0"
 
   @failure_event [:telemetry, :handler, :failure]
 

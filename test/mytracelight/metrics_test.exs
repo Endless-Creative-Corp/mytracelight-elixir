@@ -67,10 +67,10 @@ defmodule MyTraceLight.MetricsTest do
 
       assert_receive {:callback_with_attrs, attrs}
       # Verify default attributes are present before callback
-      assert attrs["sentry.sdk.name"] == "mytracelight.elixir"
-      assert attrs["sentry.environment"] == "test"
-      assert attrs["sentry.release"] == "1.0.0"
-      assert is_binary(attrs["sentry.sdk.version"])
+      assert attrs["mytracelight.sdk.name"] == "mytracelight.elixir"
+      assert attrs["mytracelight.environment"] == "test"
+      assert attrs["mytracelight.release"] == "1.0.0"
+      assert is_binary(attrs["mytracelight.sdk.version"])
     end
 
     test "filters metric when before_send_metric returns nil" do
@@ -245,7 +245,8 @@ defmodule MyTraceLight.MetricsTest do
           TelemetryProcessor.flush()
         end)
 
-      assert log =~ ~r/domain=(\w+\.)*mytracelight \[error\]\s+:before_send_metric callback failed/
+      assert log =~
+               ~r/domain=(\w+\.)*mytracelight \[error\]\s+:before_send_metric callback failed/
 
       log
     end

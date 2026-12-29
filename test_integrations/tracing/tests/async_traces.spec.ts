@@ -73,7 +73,7 @@ test.describe("Async trace continuation", () => {
     const followUpTrace = followUpTx!.contexts?.trace;
     expect(followUpTrace?.trace_id).toBe(requestTrace?.trace_id);
     expect(followUpTrace?.parent_span_id).toBe(requestTrace?.span_id);
-    expect(followUpTrace?.data?.["sentry.parent_span_already_sent"]).toBe(
+    expect(followUpTrace?.data?.["mytracelight.parent_span_already_sent"]).toBe(
       true
     );
   });
@@ -111,7 +111,7 @@ test.describe("Async trace continuation", () => {
       requestTx!.contexts?.trace?.trace_id
     );
     expect(followUpTrace?.parent_span_id).toBe(batchSpan!.span_id);
-    expect(followUpTrace?.data?.["sentry.parent_span_already_sent"]).toBe(
+    expect(followUpTrace?.data?.["mytracelight.parent_span_already_sent"]).toBe(
       true
     );
   });

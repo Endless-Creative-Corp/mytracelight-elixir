@@ -141,4 +141,4 @@ Example: `Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>`
 
 ## Commit Message Guidelines
 
-Follow the MyTraceLight commit message format: https://docs.mytracelight.my.id/develop/commit-messages/#commit-message-format
+Use the [Conventional Commits](https://www.conventionalcommits.org/) format.

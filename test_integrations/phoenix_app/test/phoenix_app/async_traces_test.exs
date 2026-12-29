@@ -118,7 +118,7 @@ defmodule PhoenixApp.AsyncTracesTest do
 
     assert report_trace["trace_id"] == job_trace["trace_id"]
     assert report_trace["parent_span_id"] == job_trace["span_id"]
-    assert report_trace["data"]["sentry.parent_span_already_sent"] == true
+    assert report_trace["data"]["mytracelight.parent_span_already_sent"] == true
   end
 
   test "late work continuing from a nested span of an Oban job is reported", %{ref: ref} do
@@ -149,7 +149,7 @@ defmodule PhoenixApp.AsyncTracesTest do
 
     assert finalize_trace["trace_id"] == job_tx["contexts"]["trace"]["trace_id"]
     assert finalize_trace["parent_span_id"] == batch_span["span_id"]
-    assert finalize_trace["data"]["sentry.parent_span_already_sent"] == true
+    assert finalize_trace["data"]["mytracelight.parent_span_already_sent"] == true
   end
 
   test "async work started in a LiveView mount is reported after the mount transaction", %{
@@ -184,6 +184,6 @@ defmodule PhoenixApp.AsyncTracesTest do
 
     assert report_trace["trace_id"] == mount_trace["trace_id"]
     assert report_trace["parent_span_id"] == mount_trace["span_id"]
-    assert report_trace["data"]["sentry.parent_span_already_sent"] == true
+    assert report_trace["data"]["mytracelight.parent_span_already_sent"] == true
   end
 end

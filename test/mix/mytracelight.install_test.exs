@@ -71,7 +71,9 @@ defmodule Mix.Tasks.Mytracelight.InstallTest do
     """)
   end
 
-  test "installation does not add MyTraceLight.PlugCapture without plug_cowboy", %{igniter: igniter} do
+  test "installation does not add MyTraceLight.PlugCapture without plug_cowboy", %{
+    igniter: igniter
+  } do
     endpoint =
       igniter
       |> Igniter.compose_task("mytracelight.install", ["--dsn", "test_dsn"])

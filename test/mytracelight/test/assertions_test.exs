@@ -50,9 +50,11 @@ defmodule MyTraceLight.Test.AssertionsTest do
     end
 
     test "fails when 0 items captured" do
-      assert_raise ExUnit.AssertionError, ~r/Expected 1 MyTraceLight event within 10ms, got 0/, fn ->
-        assert_mytracelight_report(:event, level: :error, timeout: 10)
-      end
+      assert_raise ExUnit.AssertionError,
+                   ~r/Expected 1 MyTraceLight event within 10ms, got 0/,
+                   fn ->
+                     assert_mytracelight_report(:event, level: :error, timeout: 10)
+                   end
     end
 
     test "fails when 2+ items captured" do
@@ -252,9 +254,11 @@ defmodule MyTraceLight.Test.AssertionsTest do
     end
 
     test "fails on empty list" do
-      assert_raise ExUnit.AssertionError, ~r/No matching MyTraceLight report found in 0 item/, fn ->
-        find_mytracelight_report!([], level: :error)
-      end
+      assert_raise ExUnit.AssertionError,
+                   ~r/No matching MyTraceLight report found in 0 item/,
+                   fn ->
+                     find_mytracelight_report!([], level: :error)
+                   end
     end
   end
 
@@ -284,9 +288,11 @@ defmodule MyTraceLight.Test.AssertionsTest do
     end
 
     test "fails when 0 metrics captured" do
-      assert_raise ExUnit.AssertionError, ~r/Expected 1 MyTraceLight metric within 10ms, got 0/, fn ->
-        assert_mytracelight_report(:metric, name: "button.clicks", timeout: 10)
-      end
+      assert_raise ExUnit.AssertionError,
+                   ~r/Expected 1 MyTraceLight metric within 10ms, got 0/,
+                   fn ->
+                     assert_mytracelight_report(:metric, name: "button.clicks", timeout: 10)
+                   end
     end
 
     test "fails on field mismatch with clear error" do

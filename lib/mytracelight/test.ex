@@ -50,8 +50,6 @@ defmodule MyTraceLight.Test do
 
   """
 
-  @moduledoc since: "10.2.0"
-
   @compile {:no_warn_undefined, [Bypass, Plug.Conn]}
 
   @ownership_server MyTraceLight.Test.OwnershipServer
@@ -126,7 +124,6 @@ defmodule MyTraceLight.Test do
       end
 
   """
-  @doc since: "13.0.0"
   @spec setup_mytracelight(keyword()) :: %{
           :bypass => term(),
           :telemetry_processor => atom(),
@@ -214,7 +211,6 @@ defmodule MyTraceLight.Test do
       restarted under the same name with the given options, so callers no
       longer need to `stop_supervised!/1` + `start_supervised!/2` manually.
   """
-  @doc since: "13.0.0"
   @spec setup_telemetry_processor(keyword()) :: atom()
   def setup_telemetry_processor(tp_opts \\ []) do
     case Process.get(:mytracelight_telemetry_processor) do
@@ -293,7 +289,6 @@ defmodule MyTraceLight.Test do
   Called for you by `MyTraceLight.Case` and `setup_mytracelight/1`; calling it again
   reuses the sender this test already owns.
   """
-  @doc since: "14.0.0"
   @spec setup_client_report_sender() :: atom()
   def setup_client_report_sender do
     case Process.get(:mytracelight_client_report_sender) do
@@ -336,7 +331,6 @@ defmodule MyTraceLight.Test do
   The `context` parameter is ignored — it exists so this function can be used
   as an ExUnit setup callback.
   """
-  @doc since: "10.2.0"
   @spec start_collecting_mytracelight_reports(map()) :: :ok
   def start_collecting_mytracelight_reports(_context \\ %{}) do
     unless Process.get(:mytracelight_test_collector) do
@@ -352,11 +346,10 @@ defmodule MyTraceLight.Test do
 
   > #### Deprecated {: .warning}
   >
-  > This function is deprecated and will be removed in v14.0.0. Use `setup_mytracelight/1` instead.
+  > This function is deprecated and will be removed in a future major version. Use `setup_mytracelight/1` instead.
 
   The `:owner`, `:cleanup`, and `:key` options are no longer supported and are ignored.
   """
-  @doc since: "10.2.0"
   @doc deprecated: "Use setup_mytracelight/1 or start_collecting_mytracelight_reports/0 instead"
   @spec start_collecting(keyword()) :: :ok
   def start_collecting(_options \\ []) do
@@ -373,10 +366,9 @@ defmodule MyTraceLight.Test do
 
   > #### Deprecated {: .warning}
   >
-  > This function is deprecated and will be removed in v14.0.0.
+  > This function is deprecated and will be removed in a future major version.
   > Cleanup is now handled automatically when the owning test process exits.
   """
-  @doc since: "10.2.0"
   @doc deprecated: "Cleanup is now automatic when the owning test process exits"
   @spec cleanup(pid()) :: :ok
   def cleanup(owner_pid) when is_pid(owner_pid) do
@@ -421,7 +413,6 @@ defmodule MyTraceLight.Test do
       end
 
   """
-  @doc since: "13.1.0"
   @spec allow_mytracelight_reports(pid(), pid() | (-> pid())) :: :ok
   def allow_mytracelight_reports(owner_pid, pid_or_fun) when is_pid(owner_pid) do
     allowed_pid = resolve_allowed_pid(pid_or_fun)
@@ -534,7 +525,6 @@ defmodule MyTraceLight.Test do
       "Oops"
 
   """
-  @doc since: "10.2.0"
   @spec pop_mytracelight_reports(pid()) :: [MyTraceLight.Event.t()]
   def pop_mytracelight_reports(owner_pid \\ self()) when is_pid(owner_pid) do
     pop_by_struct_type(MyTraceLight.Event)
@@ -556,7 +546,6 @@ defmodule MyTraceLight.Test do
       iex> [%MyTraceLight.Transaction{}] = MyTraceLight.Test.pop_mytracelight_transactions()
 
   """
-  @doc since: "10.2.0"
   @spec pop_mytracelight_transactions(pid()) :: [MyTraceLight.Transaction.t()]
   def pop_mytracelight_transactions(owner_pid \\ self()) when is_pid(owner_pid) do
     pop_by_struct_type(MyTraceLight.Transaction)
@@ -576,7 +565,6 @@ defmodule MyTraceLight.Test do
   > all log events have been processed by the `before_send_log` callback.
 
   """
-  @doc since: "11.0.0"
   @spec pop_mytracelight_logs(pid()) :: [MyTraceLight.LogEvent.t()]
   def pop_mytracelight_logs(owner_pid \\ self()) when is_pid(owner_pid) do
     pop_by_struct_type(MyTraceLight.LogEvent)
@@ -596,7 +584,6 @@ defmodule MyTraceLight.Test do
   > all metrics have been processed by the `before_send_metric` callback.
 
   """
-  @doc since: "13.0.0"
   @spec pop_mytracelight_metrics(pid()) :: [MyTraceLight.Metric.t()]
   def pop_mytracelight_metrics(owner_pid \\ self()) when is_pid(owner_pid) do
     pop_by_struct_type(MyTraceLight.Metric)
@@ -617,15 +604,13 @@ defmodule MyTraceLight.Test do
 
     * `:type` - when set to a type or list of types, only envelopes containing a matching
       item (e.g., `"event"`, `"transaction"`, `"log"`) are forwarded to the test
-      process. Envelopes not matching the type are silently dropped. Passing a list
-      of types is *available since 14.0.0*.
+      process. Envelopes not matching the type are silently dropped. A list
+      of types is also accepted.
     * `:response` - two-argument function receiving the `Plug.Conn` and the raw envelope
       body after collection. It must return the response connection. Use it to simulate
       delayed or failed HTTP responses. Defaults to a successful response.
-      *Available since 14.0.0*.
 
   """
-  @doc since: "13.0.0"
   @spec setup_bypass_envelope_collector(term(), keyword()) :: reference()
   def setup_bypass_envelope_collector(bypass, opts \\ []) do
     test_pid = self()
@@ -672,7 +657,6 @@ defmodule MyTraceLight.Test do
     * `:timeout` - timeout in ms to wait for each envelope (default: 1000)
 
   """
-  @doc since: "13.0.0"
   @spec collect_envelopes(reference(), pos_integer(), keyword()) :: [[{map(), map()}]]
   def collect_envelopes(ref, expected_count, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 1000)
@@ -728,7 +712,6 @@ defmodule MyTraceLight.Test do
   @doc """
   Extracts event payloads from decoded envelope item lists.
   """
-  @doc since: "13.0.0"
   @spec extract_events([[{map(), map()}]]) :: [map()]
   def extract_events(envelope_items_list) do
     for items <- envelope_items_list,
@@ -739,7 +722,6 @@ defmodule MyTraceLight.Test do
   @doc """
   Extracts transaction payloads from decoded envelope item lists.
   """
-  @doc since: "13.0.0"
   @spec extract_transactions([[{map(), map()}]]) :: [map()]
   def extract_transactions(envelope_items_list) do
     for items <- envelope_items_list,
@@ -750,7 +732,6 @@ defmodule MyTraceLight.Test do
   @doc """
   Extracts log item payloads from decoded envelope item lists.
   """
-  @doc since: "13.0.0"
   @spec extract_log_items([[{map(), map()}]]) :: [map()]
   def extract_log_items(envelope_items_list) do
     for items <- envelope_items_list,
@@ -761,7 +742,6 @@ defmodule MyTraceLight.Test do
   @doc """
   Extracts check-in payloads from decoded envelope item lists.
   """
-  @doc since: "13.0.0"
   @spec extract_check_ins([[{map(), map()}]]) :: [map()]
   def extract_check_ins(envelope_items_list) do
     for items <- envelope_items_list,
@@ -775,7 +755,6 @@ defmodule MyTraceLight.Test do
   Each returned map has an `"items"` key containing the individual
   metric maps for that batch. This mirrors the structure of `extract_log_items/1`.
   """
-  @doc since: "13.0.0"
   @spec extract_metric_items([[{map(), map()}]]) :: [map()]
   def extract_metric_items(envelope_items_list) do
     for items <- envelope_items_list,
@@ -800,7 +779,6 @@ defmodule MyTraceLight.Test do
       [event] = collect_mytracelight_events(ref, 1)
 
   """
-  @doc since: "13.0.0"
   @spec collect_mytracelight_events(reference(), pos_integer(), keyword()) :: [map()]
   def collect_mytracelight_events(ref, expected_count, opts \\ []) do
     collect_typed_envelopes(ref, expected_count, opts, &extract_events/1)
@@ -823,7 +801,6 @@ defmodule MyTraceLight.Test do
       [tx] = collect_mytracelight_transactions(ref, 1)
 
   """
-  @doc since: "13.0.0"
   @spec collect_mytracelight_transactions(reference(), pos_integer(), keyword()) :: [map()]
   def collect_mytracelight_transactions(ref, expected_count, opts \\ []) do
     collect_typed_envelopes(ref, expected_count, opts, &extract_transactions/1)
@@ -846,7 +823,6 @@ defmodule MyTraceLight.Test do
       [log] = collect_mytracelight_logs(ref, 1)
 
   """
-  @doc since: "13.0.0"
   @spec collect_mytracelight_logs(reference(), pos_integer(), keyword()) :: [map()]
   def collect_mytracelight_logs(ref, expected_count, opts \\ []) do
     collect_typed_envelopes(ref, expected_count, opts, &extract_log_items/1)
@@ -870,7 +846,6 @@ defmodule MyTraceLight.Test do
       assert check_in["status"] == "ok"
 
   """
-  @doc since: "13.0.0"
   @spec collect_mytracelight_check_ins(reference(), pos_integer(), keyword()) :: [map()]
   def collect_mytracelight_check_ins(ref, expected_count, opts \\ []) do
     collect_typed_envelopes(ref, expected_count, opts, &extract_check_ins/1)
@@ -897,7 +872,6 @@ defmodule MyTraceLight.Test do
       assert metric["name"] == "button.clicks"
 
   """
-  @doc since: "13.0.0"
   @spec collect_mytracelight_metric_items(reference(), pos_integer(), keyword()) :: [map()]
   def collect_mytracelight_metric_items(ref, expected_count, opts \\ []) do
     collect_typed_envelopes(ref, expected_count, opts, &extract_metric_items/1)
@@ -906,7 +880,6 @@ defmodule MyTraceLight.Test do
   @doc """
   Decodes a raw envelope binary into a list of `{header, item}` tuples.
   """
-  @doc since: "13.0.0"
   @spec decode_envelope!(binary()) :: [{header :: map(), item :: map()}]
   def decode_envelope!(binary) do
     json_library = MyTraceLight.Config.json_library()
@@ -1022,7 +995,10 @@ defmodule MyTraceLight.Test do
 
   defp get_scheduler_pid do
     processor =
-      Process.get(:mytracelight_telemetry_processor, MyTraceLight.TelemetryProcessor.default_name())
+      Process.get(
+        :mytracelight_telemetry_processor,
+        MyTraceLight.TelemetryProcessor.default_name()
+      )
 
     scheduler_name = MyTraceLight.TelemetryProcessor.scheduler_name(processor)
     GenServer.whereis(scheduler_name)
@@ -1063,7 +1039,11 @@ defmodule MyTraceLight.Test do
   defp caller_allowed_for?(owner_pid) do
     pids = [self() | Process.get(:"$callers", [])]
 
-    case NimbleOwnership.fetch_owner(@ownership_server, pids, MyTraceLight.Test.Registry.scope_key()) do
+    case NimbleOwnership.fetch_owner(
+           @ownership_server,
+           pids,
+           MyTraceLight.Test.Registry.scope_key()
+         ) do
       {:ok, ^owner_pid} -> true
       _ -> false
     end
@@ -1072,7 +1052,7 @@ defmodule MyTraceLight.Test do
   # The collector runs in `before_send`, which executes before
   # `MyTraceLight.Client` calls `maybe_dedupe/1`.
   #
-  # This will go away in 14.0.0 along with the full switch to
+  # This will go away along with the full switch to
   # Telemetry Processor and simplified testing infra.
   defp collect_struct(table, %MyTraceLight.Event{} = event) do
     unless MyTraceLight.Config.dedup_events?() and MyTraceLight.Dedupe.member?(event) do

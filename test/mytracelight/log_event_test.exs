@@ -229,12 +229,12 @@ defmodule MyTraceLight.LogEventTest do
       assert result.span_id == "span456"
       assert result.trace_id == "abc123"
 
-      assert result.attributes["sentry.message.template"] == %{
+      assert result.attributes["mytracelight.message.template"] == %{
                value: "User ~s logged in",
                type: "string"
              }
 
-      assert result.attributes["sentry.message.parameter.0"] == %{
+      assert result.attributes["mytracelight.message.parameter.0"] == %{
                value: "jane_doe",
                type: "string"
              }
@@ -252,9 +252,9 @@ defmodule MyTraceLight.LogEventTest do
 
       result = LogEvent.to_map(log_event)
 
-      assert result.attributes["sentry.message.parameter.0"] == %{value: 1, type: "integer"}
-      assert result.attributes["sentry.message.parameter.1"] == %{value: 2, type: "integer"}
-      assert result.attributes["sentry.message.parameter.2"] == %{value: 3, type: "integer"}
+      assert result.attributes["mytracelight.message.parameter.0"] == %{value: 1, type: "integer"}
+      assert result.attributes["mytracelight.message.parameter.1"] == %{value: 2, type: "integer"}
+      assert result.attributes["mytracelight.message.parameter.2"] == %{value: 3, type: "integer"}
     end
 
     test "preserves parameter types in attributes" do
@@ -269,10 +269,25 @@ defmodule MyTraceLight.LogEventTest do
 
       result = LogEvent.to_map(log_event)
 
-      assert result.attributes["sentry.message.parameter.0"] == %{value: "string", type: "string"}
-      assert result.attributes["sentry.message.parameter.1"] == %{value: 42, type: "integer"}
-      assert result.attributes["sentry.message.parameter.2"] == %{value: 3.14, type: "double"}
-      assert result.attributes["sentry.message.parameter.3"] == %{value: true, type: "boolean"}
+      assert result.attributes["mytracelight.message.parameter.0"] == %{
+               value: "string",
+               type: "string"
+             }
+
+      assert result.attributes["mytracelight.message.parameter.1"] == %{
+               value: 42,
+               type: "integer"
+             }
+
+      assert result.attributes["mytracelight.message.parameter.2"] == %{
+               value: 3.14,
+               type: "double"
+             }
+
+      assert result.attributes["mytracelight.message.parameter.3"] == %{
+               value: true,
+               type: "boolean"
+             }
     end
 
     test "does not include template attributes when template is nil" do
@@ -287,8 +302,8 @@ defmodule MyTraceLight.LogEventTest do
 
       result = LogEvent.to_map(log_event)
 
-      refute Map.has_key?(result.attributes, "sentry.message.template")
-      refute Map.has_key?(result.attributes, "sentry.message.parameter.0")
+      refute Map.has_key?(result.attributes, "mytracelight.message.template")
+      refute Map.has_key?(result.attributes, "mytracelight.message.parameter.0")
     end
 
     test "does not include template attributes when parameters is empty" do
@@ -303,8 +318,8 @@ defmodule MyTraceLight.LogEventTest do
 
       result = LogEvent.to_map(log_event)
 
-      refute Map.has_key?(result.attributes, "sentry.message.template")
-      refute Map.has_key?(result.attributes, "sentry.message.parameter.0")
+      refute Map.has_key?(result.attributes, "mytracelight.message.template")
+      refute Map.has_key?(result.attributes, "mytracelight.message.parameter.0")
     end
 
     test "safely serializes struct attribute values" do

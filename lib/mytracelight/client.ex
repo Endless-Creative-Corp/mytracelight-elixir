@@ -3,7 +3,6 @@ defmodule MyTraceLight.Client do
 
   # A Client is the part of the SDK that is responsible for event creation, running callbacks,
   # and sampling.
-  # See https://docs.mytracelight.my.id/develop/sdk/unified-api/#client.
 
   alias MyTraceLight.{
     Callback,
@@ -56,7 +55,6 @@ defmodule MyTraceLight.Client do
   end
 
   # This is what executes the "Event Pipeline".
-  # See: https://docs.mytracelight.my.id/develop/sdk/unified-api/#event-pipeline
   @spec send_event(Event.t(), keyword()) ::
           {:ok, event_id :: String.t()}
           | {:error, ClientError.t()}
@@ -94,7 +92,7 @@ defmodule MyTraceLight.Client do
         result
 
       :unsampled ->
-        # See https://github.com/getsentry/develop/pull/551/files
+        # Unsampled events still count as the last event ID
         MyTraceLight.put_last_event_id_and_source(event.event_id, event.source)
         ClientReport.Sender.record_discarded_events(:sample_rate, [event])
         :unsampled
@@ -116,7 +114,8 @@ defmodule MyTraceLight.Client do
     client = Config.client()
 
     # This is a "private" option, only really used in testing.
-    request_retries = Application.get_env(:mytracelight, :request_retries, Transport.default_retries())
+    request_retries =
+      Application.get_env(:mytracelight, :request_retries, Transport.default_retries())
 
     client_report
     |> Envelope.from_client_report()

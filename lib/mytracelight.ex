@@ -36,11 +36,10 @@ defmodule MyTraceLight do
 
   > #### Included Environments {: .warning}
   >
-  > Before v10.0.0, the recommended way to control whether to report events to MyTraceLight
-  > was the `:included_environments` option (a list of environments to report events for).
-  > This was used together with the `:environment_name` option to determine whether to
-  > send events. `:included_environments` is deprecated in v10.0.0 in favor of setting
-  > or not setting `:dsn`. It will be removed in v12.0.0.
+  > The `:included_environments` option (a list of environments to report events for) is
+  > used together with the `:environment_name` option to determine whether to send events.
+  > It is deprecated in favor of setting or not setting `:dsn` and will be removed in a
+  > future major version.
 
   You can even rely on more specific logic to determine the environment name. It's
   not uncommon for most applications to have a "staging" environment. In order
@@ -69,7 +68,7 @@ defmodule MyTraceLight do
   ## Configuration
 
   *See also the [official MyTraceLight
-  documentation](https://docs.mytracelight.my.id/platforms/elixir/configuration/).*
+  documentation](https://app.mytracelight.my.id/docs).*
 
   You can configure MyTraceLight through the application environment, under the `:mytracelight` application.
   For example, you can do this in `config/config.exs`:
@@ -110,9 +109,8 @@ defmodule MyTraceLight do
   use the `:before_send` configuration option. See the [*Event Callbacks*
   section](#module-event-callbacks) below.
 
-  Before v9.0.0, the recommended way to filter out exceptions was to use a *filter*,
-  that is, a module implementing the `MyTraceLight.EventFilter` behaviour. This is still supported,
-  but is now deprecated. See `MyTraceLight.EventFilter` for more information.
+  A *filter*, that is, a module implementing the `MyTraceLight.EventFilter` behaviour, is also
+  supported, but deprecated. See `MyTraceLight.EventFilter` for more information.
 
   If the configured filter cannot be called, or its `c:MyTraceLight.EventFilter.exclude_exception?/2`
   callback crashes, the exception is excluded and the failure is logged. See the
@@ -154,8 +152,6 @@ defmodule MyTraceLight do
   If the `before_send` callback returns `nil` or `false`, the event is not reported.
 
   ## Crashing Callbacks
-
-  *Available since 14.0.0.*
 
   When a callback you configure raises, throws, or exits, MyTraceLight catches the failure and logs
   it at the `:error` level instead of letting it reach the code that was reporting the event
@@ -305,7 +301,6 @@ defmodule MyTraceLight do
   See the [*Configuration* section](#module-configuration) in the module documentation
   for more information on configuration.
   """
-  @typedoc since: "9.0.0"
   @type before_send_event_callback() ::
           (MyTraceLight.Event.t() -> as_boolean(MyTraceLight.Event.t()))
           | {module(), function_name :: atom()}
@@ -316,7 +311,6 @@ defmodule MyTraceLight do
   If this is `{module, function_name}`, then `module.function_name(event, result)` will
   be called, where `event` is of type `t:MyTraceLight.Event.t/0`.
   """
-  @typedoc since: "9.0.0"
   @type after_send_event_callback() ::
           (MyTraceLight.Event.t(), result :: term() -> term())
           | {module(), function_name :: atom()}
@@ -327,7 +321,6 @@ defmodule MyTraceLight do
   If this is `{module, function_name}`, then `module.function_name(log_event)` will
   be called, where `log_event` is of type `t:MyTraceLight.LogEvent.t/0`.
   """
-  @typedoc since: "12.0.0"
   @type before_send_log_callback() ::
           (MyTraceLight.LogEvent.t() -> as_boolean(MyTraceLight.LogEvent.t()))
           | {module(), function_name :: atom()}
@@ -338,7 +331,6 @@ defmodule MyTraceLight do
   If this is `{module, function_name}`, then `module.function_name(metric)` will
   be called, where `metric` is of type `t:MyTraceLight.Metric.t/0`.
   """
-  @typedoc since: "13.0.0"
   @type before_send_metric_callback() ::
           (MyTraceLight.Metric.t() -> as_boolean(MyTraceLight.Metric.t()))
           | {module(), function_name :: atom()}
@@ -346,7 +338,6 @@ defmodule MyTraceLight do
   @typedoc """
   The strategy to use when sending an event to MyTraceLight.
   """
-  @typedoc since: "9.0.0"
   @type send_type() :: :sync | :none
 
   @type send_result() ::
@@ -416,7 +407,7 @@ defmodule MyTraceLight do
 
   #{Options.docs_for(:capture_message)}
 
-  ## Interpolation (since v10.1.0)
+  ## Interpolation
 
   The `message` argument supports interpolation. You can pass a string with formatting
   markers as `%s`, and then pass in the `:interpolation_parameters` option as a list
@@ -463,11 +454,8 @@ defmodule MyTraceLight do
 
   > #### Async Send {: .error}
   >
-  > Before v9.0.0 of this library, the `:result` option also supported the `:async` value.
-  > This would spawn a `Task` to make the API call, and would return a `{:ok, Task.t()}` tuple.
-  > You could use `Task` operations to wait for the result asynchronously. Since v9.0.0, this
-  > option is not present anymore. Instead, you can spawn a task yourself that then calls this
-  > function with `result: :sync`. The effect is exactly the same.
+  > To send an event asynchronously and wait for the result later, spawn a task yourself that
+  > calls this function with `result: :sync`.
 
   > #### Sending Exceptions and Messages {: .tip}
   >
@@ -477,7 +465,7 @@ defmodule MyTraceLight do
   """
   @spec send_event(Event.t(), keyword()) :: send_result
   def send_event(event, options \\ []) do
-    # TODO: remove on v12.0.0, :included_environments was deprecated in 10.0.0.
+    # TODO: remove in the next major version, :included_environments is deprecated.
     included_envs = Config.included_environments()
 
     cond do
@@ -495,7 +483,7 @@ defmodule MyTraceLight do
   end
 
   def send_transaction(transaction, options \\ []) do
-    # TODO: remove on v12.0.0, :included_environments was deprecated in 10.0.0.
+    # TODO: remove in the next major version, :included_environments is deprecated.
     included_envs = Config.included_environments()
 
     cond do
@@ -551,7 +539,6 @@ defmodule MyTraceLight do
       end
 
   """
-  @doc since: "10.2.0"
   @spec capture_check_in(keyword()) ::
           {:ok, check_in_id :: String.t()} | :ignored | {:error, ClientError.t()}
   def capture_check_in(options) when is_list(options) do
@@ -592,7 +579,6 @@ defmodule MyTraceLight do
       end
 
   """
-  @doc since: "10.0.0"
   @spec put_config(atom(), term()) :: :ok
   defdelegate put_config(key, value), to: Config
 
@@ -601,7 +587,6 @@ defmodule MyTraceLight do
 
   This is useful in situations like capturing user feedback.
   """
-  @doc since: "10.6.0"
   @spec get_dsn() :: String.t() | nil
   def get_dsn do
     case Config.dsn() do
@@ -632,7 +617,6 @@ defmodule MyTraceLight do
       MyTraceLight.flush(timeout: 10_000)
 
   """
-  @doc since: "12.0.0"
   @spec flush(keyword()) :: :ok
   def flush(opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 5000)

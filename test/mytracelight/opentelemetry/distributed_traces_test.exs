@@ -44,8 +44,8 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
       assert step["parent_span_id"] == trace["span_id"]
       assert step["trace_id"] == @trace_id
 
-      refute Map.has_key?(trace["data"], "sentry.parent_is_remote")
-      refute Enum.any?(tx["spans"], &Map.has_key?(&1["data"], "sentry.parent_is_remote"))
+      refute Map.has_key?(trace["data"], "mytracelight.parent_is_remote")
+      refute Enum.any?(tx["spans"], &Map.has_key?(&1["data"], "mytracelight.parent_is_remote"))
     end
 
     test "is reported as a single transaction, not one per span", %{bypass: bypass} do
@@ -82,10 +82,10 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
       ref = setup_bypass_envelope_collector(bypass, type: "transaction")
 
       continue_mytracelight_trace_with_baggage(
-        "sentry-trace_id=#{@trace_id},sentry-public_key=upstream," <>
-          "sentry-sample_rate = 0.25,\tsentry-sample_rand\t=0.1 , sentry-sampled=true," <>
-          "sentry-release=upstream-7,sentry-environment=prod," <>
-          "sentry-transaction=GET%20%2Fupstream;prop=1,other-vendor=x"
+        "mytracelight-trace_id=#{@trace_id},mytracelight-public_key=upstream," <>
+          "mytracelight-sample_rate = 0.25,\tmytracelight-sample_rand\t=0.1 , mytracelight-sampled=true," <>
+          "mytracelight-release=upstream-7,mytracelight-environment=prod," <>
+          "mytracelight-transaction=GET%20%2Fupstream;prop=1,other-vendor=x"
       )
 
       Tracer.with_span "job.run" do
@@ -113,8 +113,8 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
       ref = setup_bypass_envelope_collector(bypass, type: "transaction")
 
       continue_mytracelight_trace_with_baggage(
-        "sentry-trace_id=#{@trace_id},sentry-public_key=upstream," <>
-          "sentry-release=%FF,sentry-environment=%zz,sentry-transaction=abc%,sentry-sampled=true"
+        "mytracelight-trace_id=#{@trace_id},mytracelight-public_key=upstream," <>
+          "mytracelight-release=%FF,mytracelight-environment=%zz,mytracelight-transaction=abc%,mytracelight-sampled=true"
       )
 
       Tracer.with_span "job.run" do
@@ -137,8 +137,8 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
       ref = setup_bypass_envelope_collector(bypass, type: "transaction")
 
       continue_mytracelight_trace_with_baggage(
-        "sentry-trace_id=#{@trace_id},sentry-sample_rate=0.25," <>
-          Enum.map_join(1..70, ",", &"sentry-member_#{&1}=#{String.duplicate("x", 200)}")
+        "mytracelight-trace_id=#{@trace_id},mytracelight-sample_rate=0.25," <>
+          Enum.map_join(1..70, ",", &"mytracelight-member_#{&1}=#{String.duplicate("x", 200)}")
       )
 
       Tracer.with_span "job.run" do
@@ -158,7 +158,7 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
       ref = setup_bypass_envelope_collector(bypass, type: "transaction")
 
       continue_mytracelight_trace_with_baggage(
-        "sentry-trace_id=#{String.duplicate("c", 32)},sentry-sample_rate=0.25,sentry-sampled=true"
+        "mytracelight-trace_id=#{String.duplicate("c", 32)},mytracelight-sample_rate=0.25,mytracelight-sampled=true"
       )
 
       Tracer.with_span "job.run" do
@@ -181,7 +181,7 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
       ref = setup_bypass_envelope_collector(bypass, type: "transaction")
 
       continue_mytracelight_trace_with_baggage(
-        "sentry-trace_id=#{@trace_id},sentry-sample_rate=0.25,sentry-sampled=true"
+        "mytracelight-trace_id=#{@trace_id},mytracelight-sample_rate=0.25,mytracelight-sampled=true"
       )
 
       Tracer.set_current_span(:undefined)
@@ -197,9 +197,11 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
       refute trace["trace_id"] == @trace_id
     end
 
-    # The sampler inherits the sentry-trace sampled flag over the local rate
+    # The sampler inherits the mytracelight-trace sampled flag over the local rate
     # of 0.0; a decision inherited without a rate is reported at 1.0.
-    test "is this service's own when the baggage carries no MyTraceLight entries", %{bypass: bypass} do
+    test "is this service's own when the baggage carries no MyTraceLight entries", %{
+      bypass: bypass
+    } do
       put_test_config(environment_name: "test", traces_sample_rate: 0.0)
       ref = setup_bypass_envelope_collector(bypass, type: "transaction")
 
@@ -242,14 +244,14 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
              } = trace
     end
 
-    # This SDK's propagator sends a baggage of only `sentry-org_id` when it
+    # This SDK's propagator sends a baggage of only `mytracelight-org_id` when it
     # heads a trace, so a hop between two services on it arrives like this.
     test "is this service's own when the baggage carries only an organization ID",
          %{bypass: bypass} do
       put_test_config(environment_name: "test", traces_sample_rate: 1.0)
       ref = setup_bypass_envelope_collector(bypass, type: "transaction")
 
-      continue_mytracelight_trace_with_baggage("sentry-org_id=42")
+      continue_mytracelight_trace_with_baggage("mytracelight-org_id=42")
 
       Tracer.with_span "job.run" do
         Process.sleep(1)
@@ -295,14 +297,14 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
       assert {"tracestate", tracestate} = List.keyfind(outgoing_headers, "tracestate", 0)
       entries = String.split(tracestate, ",")
       assert "vendor=upstream" in entries
-      assert "sentry-sampled=true" in entries
+      assert "mytracelight-sampled=true" in entries
 
-      assert "sentry-sample_rand=" <> sample_rand =
-               Enum.find(entries, &String.starts_with?(&1, "sentry-sample_rand="))
+      assert "mytracelight-sample_rand=" <> sample_rand =
+               Enum.find(entries, &String.starts_with?(&1, "mytracelight-sample_rand="))
 
       assert {value, ""} = Float.parse(sample_rand)
       assert value >= 0.0 and value < 1.0
-      refute Enum.any?(entries, &String.starts_with?(&1, "sentry-sample_rate="))
+      refute Enum.any?(entries, &String.starts_with?(&1, "mytracelight-sample_rate="))
     end
 
     test "samples locally when the W3C sampled bit is clear", %{bypass: bypass} do
@@ -318,14 +320,16 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
       assert [%{"description" => "job.step"}] = tx["spans"]
     end
 
-    test "starts a new trace when the upstream MyTraceLight organization differs", %{bypass: bypass} do
+    test "starts a new trace when the upstream MyTraceLight organization differs", %{
+      bypass: bypass
+    } do
       put_test_config(traces_sample_rate: 1.0, org_id: "1")
       ref = setup_bypass_envelope_collector(bypass)
 
       token =
         continue_remote_trace("01", "vendor=upstream", [
-          {"sentry-trace", "#{@trace_id}-#{@remote_span_id}-1"},
-          {"baggage", "sentry-org_id=2"}
+          {"mytracelight-trace", "#{@trace_id}-#{@remote_span_id}-1"},
+          {"baggage", "mytracelight-org_id=2"}
         ])
 
       run_job()
@@ -336,8 +340,8 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
       refute tx["contexts"]["trace"]["parent_span_id"]
     end
 
-    for {header, headers} <- [{"missing", []}, {"malformed", [{"sentry-trace", "invalid"}]}] do
-      test "starts a new trace in strict mode with a #{header} sentry-trace and no incoming org",
+    for {header, headers} <- [{"missing", []}, {"malformed", [{"mytracelight-trace", "invalid"}]}] do
+      test "starts a new trace in strict mode with a #{header} mytracelight-trace and no incoming org",
            %{bypass: bypass} do
         put_test_config(traces_sample_rate: 1.0, org_id: "1", strict_trace_continuation: true)
         ref = setup_bypass_envelope_collector(bypass)
@@ -384,7 +388,7 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
 
       {sampling_entries, propagated_vendor_entries} = Enum.split(downstream_tracestate, 3)
 
-      assert "sentry-sampled=true" in sampling_entries
+      assert "mytracelight-sampled=true" in sampling_entries
       assert propagated_vendor_entries == Enum.take(vendor_entries, 29)
     end
 
@@ -427,7 +431,7 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
     end
   end
 
-  describe "a trace continued through the sentry-trace header" do
+  describe "a trace continued through the mytracelight-trace header" do
     test "is not reported when the upstream did not sample it", %{bypass: bypass} do
       put_test_config(traces_sample_rate: 1.0)
       ref = setup_bypass_envelope_collector(bypass)
@@ -464,7 +468,7 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
 
       token =
         continue_remote_trace("00", "vendor=upstream", [
-          {"sentry-trace", "#{@trace_id}-#{@remote_span_id}"}
+          {"mytracelight-trace", "#{@trace_id}-#{@remote_span_id}"}
         ])
 
       run_job()
@@ -503,13 +507,13 @@ defmodule MyTraceLight.Opentelemetry.DistributedTracesTest do
 
   defp continue_mytracelight_trace(mytracelight_trace) do
     :otel_propagator_text_map.extract(MyTraceLight.OpenTelemetry.Propagator, [
-      {"sentry-trace", mytracelight_trace}
+      {"mytracelight-trace", mytracelight_trace}
     ])
   end
 
   defp continue_mytracelight_trace_with_baggage(baggage) do
     :otel_propagator_text_map.extract(MyTraceLight.OpenTelemetry.Propagator, [
-      {"sentry-trace", "#{@trace_id}-#{@remote_span_id}-1"},
+      {"mytracelight-trace", "#{@trace_id}-#{@remote_span_id}-1"},
       {"baggage", baggage}
     ])
   end

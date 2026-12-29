@@ -37,7 +37,6 @@ defmodule MyTraceLight.TelemetryProcessor do
       TelemetryProcessor.flush(processor)
 
   """
-  @moduledoc since: "12.0.0"
 
   use Supervisor
 

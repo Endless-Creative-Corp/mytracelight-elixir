@@ -1,9 +1,10 @@
 # Contributing to the MyTraceLight SDK for Elixir
 
-We welcome contributions to `mytracelight-elixir` by the community. See the [Contributing to Docs](https://docs.mytracelight.my.id/contributing/) page if you want to fix or update the documentation on the website.
+We welcome contributions to `mytracelight-elixir` by the community.
 
 ## How to Report a Problem
 
+Open an issue in the [issue tracker][issues].
 
 If you feel that you can fix or implement it yourself, please read a few paragraphs below to learn how to submit your changes.
 
@@ -57,30 +58,10 @@ Once all checks are passing locally, you are ready to [open a pull request](http
 
 ## Releasing a New Version
 
-*(Only relevant for MyTraceLight employees)*.
+Releases are made from the `main` branch by the "Release" workflow in the [repository][repo]:
 
-Prerequisites:
-
-  * All changes that should be released must be in the `master` branch.
-
-Manual Process:
-
-  * [On GitHub][repo], go to "Actions" and select the "Release" workflow.
-  * Click on "Run workflow" on the right side and make sure the `master` branch is selected.
-  * Set "Version to release" input field. Here you decide if it is a major, minor or patch release.
-  * Click "Run Workflow".
-
-This will trigger [Craft] to prepare everything needed for a release. (For more information see [craft prepare](https://github.com/getsentry/craft#craft-prepare-preparing-a-new-release)) At the end of this process, a release issue is created in the [`publish` repository][publish-repo]. (Example release issue: <https://github.com/getsentry/publish/issues/815>)
-
-Now one of the persons with release privileges (most probably your engineering manager) will review this Issue and then add the `accepted` label to the issue.
-
-There are always two persons involved in a release.
-
-If you are in a hurry and the release should be out immediately there is a Slack channel called `#proj-release-approval` where you can see your release issue and where you can ping people to please have a look immediately.
-
-When the release issue is labeled `accepted` [Craft] is triggered again to publish the release to all the right platforms. (See [craft publish](https://github.com/getsentry/craft#craft-publish-publishing-the-release) for more information). At the end of this process, the release issue on GitHub will be closed and the release is completed! Congratulations!
-
-There is a sequence diagram visualizing all this in the [README.md][publish-repo] of the `Publish` repository.
+  * Update `@version` in `mix.exs` and the `CHANGELOG.md`.
+  * Push a tag with the same version and a `v` prefix, for example `v1.0.0`. The workflow checks that the tag matches the package version, runs the tests, and publishes the package.
 
 ### Versioning Policy
 
@@ -96,11 +77,7 @@ A major release `N` implies the previous release `N-1` will no longer receive up
 
 ## Commit Message Guidelines
 
-See the documentation on commit messages here:
-
-<https://docs.mytracelight.my.id/develop/commit-messages/#commit-message-format>
+Use the [Conventional Commits](https://www.conventionalcommits.org/) format.
 
 [repo]: https://github.com/Endless-Creative-Corp/mytracelight-elixir
 [issues]: https://github.com/Endless-Creative-Corp/mytracelight-elixir/issues
-[Craft]: https://github.com/getsentry/craft
-[publish-repo]: https://github.com/getsentry/publish

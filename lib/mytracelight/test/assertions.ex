@@ -52,7 +52,6 @@ defmodule MyTraceLight.Test.Assertions do
       assert_mytracelight_metric(:counter, name: "clicks", timeout: 2000)
 
   """
-  @moduledoc since: "13.0.0"
 
   import ExUnit.Assertions, only: [flunk: 1]
 
@@ -117,12 +116,15 @@ defmodule MyTraceLight.Test.Assertions do
       assert_mytracelight_report(event, "tags" => %{"oban_queue" => "default"})
 
   """
-  @doc since: "13.0.0"
   def assert_mytracelight_report(type_or_item, criteria)
 
   @spec assert_mytracelight_report(:event | :transaction | :log | :metric, keyword()) ::
-          MyTraceLight.Event.t() | MyTraceLight.Transaction.t() | MyTraceLight.LogEvent.t() | MyTraceLight.Metric.t()
-  def assert_mytracelight_report(type, criteria) when type in [:event, :transaction, :log, :metric] do
+          MyTraceLight.Event.t()
+          | MyTraceLight.Transaction.t()
+          | MyTraceLight.LogEvent.t()
+          | MyTraceLight.Metric.t()
+  def assert_mytracelight_report(type, criteria)
+      when type in [:event, :transaction, :log, :metric] do
     {timeout, criteria} = Keyword.pop(criteria, :timeout, @default_timeout)
     label = type_label(type)
 
@@ -167,7 +169,6 @@ defmodule MyTraceLight.Test.Assertions do
       assert_mytracelight_log(:info, "slow path", timeout: 2000)
 
   """
-  @doc since: "13.0.0"
   @spec assert_mytracelight_log(MyTraceLight.LogEvent.level(), String.t() | Regex.t(), keyword()) ::
           MyTraceLight.LogEvent.t()
   def assert_mytracelight_log(level, body_pattern, extra_criteria \\ [])
@@ -211,8 +212,8 @@ defmodule MyTraceLight.Test.Assertions do
       assert_mytracelight_metric(:counter, name: "requests", timeout: 2000)
 
   """
-  @doc since: "13.0.0"
-  @spec assert_mytracelight_metric(:counter | :distribution | :gauge, keyword()) :: MyTraceLight.Metric.t()
+  @spec assert_mytracelight_metric(:counter | :distribution | :gauge, keyword()) ::
+          MyTraceLight.Metric.t()
   def assert_mytracelight_metric(type, criteria \\ [])
       when type in [:counter, :distribution, :gauge] do
     {timeout, criteria} = Keyword.pop(criteria, :timeout, @default_timeout)
@@ -241,7 +242,6 @@ defmodule MyTraceLight.Test.Assertions do
       event = find_mytracelight_report!(events, message: %{formatted: ~r/hello/})
 
   """
-  @doc since: "13.0.0"
   @spec find_mytracelight_report!([map()], keyword() | [{binary(), term()}]) :: map()
   def find_mytracelight_report!(items, criteria) when is_list(items) do
     find_item!(items, criteria, "report")
@@ -276,7 +276,6 @@ defmodule MyTraceLight.Test.Assertions do
       end
 
   """
-  @doc since: "13.1.0"
   @spec assert_mytracelight_transaction(reference(), keyword()) :: map()
   def assert_mytracelight_transaction(ref, criteria \\ []) when is_reference(ref) do
     {timeout, criteria} = Keyword.pop(criteria, :timeout, @default_timeout)
@@ -309,12 +308,14 @@ defmodule MyTraceLight.Test.Assertions do
       )
 
   """
-  @doc since: "13.1.0"
   @spec find_mytracelight_transaction!(reference(), keyword()) :: map()
   def find_mytracelight_transaction!(ref, criteria) when is_reference(ref) do
     {count, criteria} = Keyword.pop(criteria, :count, 1)
     {timeout, criteria} = Keyword.pop(criteria, :timeout, @default_timeout)
-    transactions = MyTraceLight.Test.collect_mytracelight_transactions(ref, count, timeout: timeout)
+
+    transactions =
+      MyTraceLight.Test.collect_mytracelight_transactions(ref, count, timeout: timeout)
+
     find_item!(transactions, criteria, "transaction")
   end
 
@@ -340,7 +341,6 @@ defmodule MyTraceLight.Test.Assertions do
       end
 
   """
-  @doc since: "13.1.0"
   @spec refute_mytracelight_check_in(reference(), timeout()) :: :ok
   def refute_mytracelight_check_in(ref, timeout \\ @refute_timeout) when is_reference(ref) do
     maybe_flush(@default_timeout)

@@ -53,14 +53,14 @@ defmodule MyTraceLight.ClientErrorTest do
       exception =
         ClientError.envelope_too_large(
           413,
-          [{"X-Sentry-Error", "envelope too large"}],
+          [{"X-MyTraceLight-Error", "envelope too large"}],
           "Payload Too Large"
         )
 
       assert Exception.message(exception) == """
              MyTraceLight failed to report event: the envelope was rejected due to exceeding size limits.
              HTTP Status: 413
-             Response Headers: [{"X-Sentry-Error", "envelope too large"}]
+             Response Headers: [{"X-MyTraceLight-Error", "envelope too large"}]
              Response Body: "Payload Too Large"
              """
     end

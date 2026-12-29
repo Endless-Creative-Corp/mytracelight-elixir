@@ -155,12 +155,14 @@ defmodule MyTraceLight.Opentelemetry.SpanProcessorTest do
     put_test_config(environment_name: "test", traces_sample_rate: 1.0)
 
     for {baggage, kept} <- [
-          {"sentry-trace_id=#{String.duplicate("a", 32)},sentry-sampled=true", :header},
-          {"sentry-trace_id=#{String.duplicate("a", 32)}," <> String.duplicate("x", 8192), nil}
+          {"mytracelight-trace_id=#{String.duplicate("a", 32)},mytracelight-sampled=true",
+           :header},
+          {"mytracelight-trace_id=#{String.duplicate("a", 32)}," <> String.duplicate("x", 8192),
+           nil}
         ] do
       token =
         :otel_propagator_text_map.extract(MyTraceLight.OpenTelemetry.Propagator, [
-          {"sentry-trace", "#{String.duplicate("a", 32)}-#{String.duplicate("b", 16)}-1"},
+          {"mytracelight-trace", "#{String.duplicate("a", 32)}-#{String.duplicate("b", 16)}-1"},
           {"baggage", baggage}
         ])
 
@@ -212,7 +214,8 @@ defmodule MyTraceLight.Opentelemetry.SpanProcessorTest do
       end)
 
     # Elixir < 1.15 pads the level, so the gap before the message is not always one space.
-    assert log =~ ~r/domain=(\w+\.)*mytracelight \[info\]\s+Failed to send transaction to MyTraceLight/
+    assert log =~
+             ~r/domain=(\w+\.)*mytracelight \[info\]\s+Failed to send transaction to MyTraceLight/
   end
 
   @tag span_storage: true
@@ -251,7 +254,12 @@ defmodule MyTraceLight.Opentelemetry.SpanProcessorTest do
       put_test_config(environment_name: "test", traces_sample_rate: 0.0)
 
       original_sampler = Application.get_env(:opentelemetry, :sampler)
-      Application.put_env(:opentelemetry, :sampler, {MyTraceLight.OpenTelemetry.Sampler, [drop: []]})
+
+      Application.put_env(
+        :opentelemetry,
+        :sampler,
+        {MyTraceLight.OpenTelemetry.Sampler, [drop: []]}
+      )
 
       test_pid = self()
 
@@ -290,7 +298,12 @@ defmodule MyTraceLight.Opentelemetry.SpanProcessorTest do
       put_test_config(environment_name: "test", traces_sample_rate: 0.5)
 
       original_sampler = Application.get_env(:opentelemetry, :sampler)
-      Application.put_env(:opentelemetry, :sampler, {MyTraceLight.OpenTelemetry.Sampler, [drop: []]})
+
+      Application.put_env(
+        :opentelemetry,
+        :sampler,
+        {MyTraceLight.OpenTelemetry.Sampler, [drop: []]}
+      )
 
       ref = setup_bypass_envelope_collector(bypass)
 
@@ -368,7 +381,12 @@ defmodule MyTraceLight.Opentelemetry.SpanProcessorTest do
       put_test_config(environment_name: "test", traces_sample_rate: 0.5)
 
       original_sampler = Application.get_env(:opentelemetry, :sampler)
-      Application.put_env(:opentelemetry, :sampler, {MyTraceLight.OpenTelemetry.Sampler, [drop: []]})
+
+      Application.put_env(
+        :opentelemetry,
+        :sampler,
+        {MyTraceLight.OpenTelemetry.Sampler, [drop: []]}
+      )
 
       ref = setup_bypass_envelope_collector(bypass)
 

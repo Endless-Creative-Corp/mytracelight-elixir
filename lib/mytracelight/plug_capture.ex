@@ -45,11 +45,6 @@ defmodule MyTraceLight.PlugCapture do
 
   ## Scrubbing Sensitive Data
 
-  > #### Since v9.1.0 {: .neutral}
-  >
-  > Scrubbing sensitive data in `MyTraceLight.PlugCapture` is available since v9.1.0
-  > of this library.
-
   Like `MyTraceLight.PlugContext`, this module also supports scrubbing sensitive data
   out of errors. However, this module has to do some *guessing* to figure
   out if there are `Plug.Conn` structs to scrub. Right now, the strategy we
@@ -69,7 +64,7 @@ defmodule MyTraceLight.PlugCapture do
 
   ## Options
 
-    * `:scrubber` (since v9.1.0) - a term of type `{module, function, args}` that
+    * `:scrubber` - a term of type `{module, function, args}` that
       will be invoked to scrub sensitive data from `Plug.Conn` structs. The
       `Plug.Conn` struct is prepended to `args` before invoking the function,
       so that the final function will be called as `apply(module, function, [conn | args])`.
@@ -98,8 +93,6 @@ defmodule MyTraceLight.PlugCapture do
         configurable via the `scrubber: [conn_private_allow_list: ...]` option
 
   ## Crashing Callbacks
-
-  *Available since 14.0.0.*
 
   If anything in the capture path raises, throws, or exits - the `:scrubber`
   callback, the scrubbing of the exception, or the reporting itself - this
@@ -149,13 +142,21 @@ defmodule MyTraceLight.PlugCapture do
             exception = Exception.normalize(:error, err.reason, err.stack)
 
             :ok =
-              MyTraceLight.PlugCapture.__capture_exception__(exception, err.stack, @__mytracelight_scrubber)
+              MyTraceLight.PlugCapture.__capture_exception__(
+                exception,
+                err.stack,
+                @__mytracelight_scrubber
+              )
 
             Plug.Conn.WrapperError.reraise(err)
 
           exc ->
             :ok =
-              MyTraceLight.PlugCapture.__capture_exception__(exc, __STACKTRACE__, @__mytracelight_scrubber)
+              MyTraceLight.PlugCapture.__capture_exception__(
+                exc,
+                __STACKTRACE__,
+                @__mytracelight_scrubber
+              )
 
             :erlang.raise(:error, exc, __STACKTRACE__)
         catch
@@ -200,12 +201,15 @@ defmodule MyTraceLight.PlugCapture do
   # `:scrubber` and mirror the conn's scrubbed params onto the standalone params arg.
   defp scrub_exception(exception, scrubber) do
     if is_struct(exception, Phoenix.ActionClauseError) do
-      case MyTraceLight.Callback.guard("MyTraceLight failed to scrub a Phoenix.ActionClauseError", fn ->
-             MyTraceLight.Scrubber.StacktraceScrubber.scrub(
-               exception,
-               &scrub_action_clause_args(&1, scrubber)
-             )
-           end) do
+      case MyTraceLight.Callback.guard(
+             "MyTraceLight failed to scrub a Phoenix.ActionClauseError",
+             fn ->
+               MyTraceLight.Scrubber.StacktraceScrubber.scrub(
+                 exception,
+                 &scrub_action_clause_args(&1, scrubber)
+               )
+             end
+           ) do
         {:ok, scrubbed} -> scrubbed
         :failed -> MyTraceLight.Scrubber.StacktraceScrubber.scrub(exception)
       end

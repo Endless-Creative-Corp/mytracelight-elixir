@@ -218,7 +218,7 @@ test.describe("W3C traceparent sampling", () => {
   test("starts a fresh trace when W3C baggage names another organization", async ({ request }) => {
     await configure(request, { traces_sample_rate: 1.0 });
 
-    const traceId = await sendRequest(request, "01", { baggage: "sentry-org_id=456" });
+    const traceId = await sendRequest(request, "01", { baggage: "mytracelight-org_id=456" });
     const trace = (await reportedRequest()).contexts?.trace;
 
     expect(trace?.trace_id).toMatch(/^[a-f0-9]{32}$/);

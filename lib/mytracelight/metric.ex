@@ -3,11 +3,10 @@ defmodule MyTraceLight.Metric do
   Represents a metric that can be sent to MyTraceLight.
 
   Metrics follow the MyTraceLight Metrics Protocol as defined in:
-  <https://docs.mytracelight.my.id/develop/sdk/telemetry/metrics/>
+  <https://app.mytracelight.my.id/docs>
 
   This module is used by `MyTraceLight.Metrics` to create and send metric data to MyTraceLight.
   """
-  @moduledoc since: "13.0.0"
 
   alias MyTraceLight.Config
 
@@ -53,22 +52,22 @@ defmodule MyTraceLight.Metric do
   @spec attach_default_attributes(t()) :: t()
   def attach_default_attributes(%__MODULE__{} = metric) do
     default_attrs = %{
-      "sentry.sdk.name" => "mytracelight.elixir",
-      "sentry.sdk.version" => @sdk_version
+      "mytracelight.sdk.name" => "mytracelight.elixir",
+      "mytracelight.sdk.version" => @sdk_version
     }
 
     # Add optional attributes if configured
     default_attrs =
       default_attrs
-      |> maybe_put_attr("sentry.environment", Config.environment_name())
-      |> maybe_put_attr("sentry.release", Config.release())
+      |> maybe_put_attr("mytracelight.environment", Config.environment_name())
+      |> maybe_put_attr("mytracelight.release", Config.release())
       |> maybe_put_attr("server.address", Config.server_name())
 
     # Merge with user attributes (user attributes take precedence)
     attributes =
       default_attrs
       |> Map.merge(metric.attributes)
-      |> Map.put("sentry.timestamp.sequence", next_sequence())
+      |> Map.put("mytracelight.timestamp.sequence", next_sequence())
 
     %{metric | attributes: attributes}
   end

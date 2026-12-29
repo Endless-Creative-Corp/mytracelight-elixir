@@ -308,7 +308,7 @@ defmodule MyTraceLight.ClientTest do
     test "logs API errors at the configured level", %{bypass: bypass} do
       Bypass.expect(bypass, "POST", "/api/1/envelope/", fn conn ->
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Error", "Rate limiting.")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Error", "Rate limiting.")
         |> Plug.Conn.resp(400, "{}")
       end)
 
@@ -329,7 +329,7 @@ defmodule MyTraceLight.ClientTest do
     test "returns an error if MyTraceLight server responds with error status", %{bypass: bypass} do
       Bypass.expect(bypass, "POST", "/api/1/envelope/", fn conn ->
         conn
-        |> Plug.Conn.put_resp_header("X-Sentry-Error", "Rate limiting.")
+        |> Plug.Conn.put_resp_header("X-MyTraceLight-Error", "Rate limiting.")
         |> Plug.Conn.resp(400, "{}")
       end)
 

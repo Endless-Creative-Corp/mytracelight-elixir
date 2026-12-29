@@ -8,7 +8,7 @@ defmodule MyTraceLight.Transport.RateLimiterTest do
 
   describe "parse_rate_limits_header/1" do
     test "parses single category limit" do
-      # X-Sentry-Rate-Limits: 60:error
+      # X-MyTraceLight-Rate-Limits: 60:error
       RateLimiter.update_rate_limits("60:error")
 
       assert RateLimiter.rate_limited?("error") == true
@@ -16,7 +16,7 @@ defmodule MyTraceLight.Transport.RateLimiterTest do
     end
 
     test "parses multiple categories with same limit" do
-      # X-Sentry-Rate-Limits: 60:error;transaction
+      # X-MyTraceLight-Rate-Limits: 60:error;transaction
       RateLimiter.update_rate_limits("60:error;transaction")
 
       assert RateLimiter.rate_limited?("error") == true
@@ -24,7 +24,7 @@ defmodule MyTraceLight.Transport.RateLimiterTest do
     end
 
     test "parses multiple limits separated by comma" do
-      # X-Sentry-Rate-Limits: 60:transaction, 2700:default;error
+      # X-MyTraceLight-Rate-Limits: 60:transaction, 2700:default;error
       RateLimiter.update_rate_limits("60:transaction, 2700:default;error")
 
       assert RateLimiter.rate_limited?("transaction") == true
@@ -33,7 +33,7 @@ defmodule MyTraceLight.Transport.RateLimiterTest do
     end
 
     test "parses empty categories as global limit" do
-      # X-Sentry-Rate-Limits: 60::organization
+      # X-MyTraceLight-Rate-Limits: 60::organization
       RateLimiter.update_rate_limits("60::organization")
 
       # Global limit affects all categories
@@ -42,14 +42,14 @@ defmodule MyTraceLight.Transport.RateLimiterTest do
     end
 
     test "ignores unknown dimensions" do
-      # X-Sentry-Rate-Limits: 60:error:organization:quota_exceeded
+      # X-MyTraceLight-Rate-Limits: 60:error:organization:quota_exceeded
       RateLimiter.update_rate_limits("60:error:organization:quota_exceeded")
 
       assert RateLimiter.rate_limited?("error") == true
     end
 
     test "handles malformed entries gracefully" do
-      # X-Sentry-Rate-Limits: invalid, 60:error, bad_format
+      # X-MyTraceLight-Rate-Limits: invalid, 60:error, bad_format
       RateLimiter.update_rate_limits("invalid, 60:error, bad_format")
 
       # Only the valid entry should be parsed
@@ -57,7 +57,7 @@ defmodule MyTraceLight.Transport.RateLimiterTest do
     end
 
     test "handles spaces after commas" do
-      # X-Sentry-Rate-Limits: 60:error, 120:transaction
+      # X-MyTraceLight-Rate-Limits: 60:error, 120:transaction
       RateLimiter.update_rate_limits("60:error, 120:transaction")
 
       assert RateLimiter.rate_limited?("error") == true
@@ -65,7 +65,7 @@ defmodule MyTraceLight.Transport.RateLimiterTest do
     end
 
     test "a byte category parsed from the header gates its count category" do
-      # X-Sentry-Rate-Limits: 60:log_byte:organization
+      # X-MyTraceLight-Rate-Limits: 60:log_byte:organization
       RateLimiter.update_rate_limits("60:log_byte:organization")
 
       assert RateLimiter.rate_limited?("log_byte") == true

@@ -21,7 +21,6 @@ defmodule MyTraceLight.Telemetry.Category do
     * `:low` - weight 2 (logs, metrics)
 
   """
-  @moduledoc since: "12.0.0"
 
   @typedoc "Telemetry category types."
   @type t :: :error | :check_in | :transaction | :log | :metric
@@ -206,7 +205,6 @@ defmodule MyTraceLight.Telemetry.Category do
       "trace_metric_byte"
 
   """
-  @doc since: "13.4.0"
   @spec byte_data_category(:log | :metric) :: String.t()
   def byte_data_category(:log), do: "log_byte"
   def byte_data_category(:metric), do: "trace_metric_byte"

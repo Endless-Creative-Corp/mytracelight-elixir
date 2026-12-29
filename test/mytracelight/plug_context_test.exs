@@ -106,7 +106,8 @@ defmodule MyTraceLight.PlugContextTest do
     |> put_req_header("x-secret-header", "secrets")
     |> call(header_scrubber: {__MODULE__, :header_scrubber})
 
-    assert %{"x-not-secret-header" => "not secrets"} == MyTraceLight.Context.get_all().request.headers
+    assert %{"x-not-secret-header" => "not secrets"} ==
+             MyTraceLight.Context.get_all().request.headers
   end
 
   test "allows configuring cookie scrubber", %{conn: conn} do
@@ -137,7 +138,8 @@ defmodule MyTraceLight.PlugContextTest do
     conn = conn(:get, "/secret-token/secret")
     call(conn, url_scrubber: {__MODULE__, :url_scrubber})
 
-    assert "http://www.example.com/secret-token/****" == MyTraceLight.Context.get_all().request.url
+    assert "http://www.example.com/secret-token/****" ==
+             MyTraceLight.Context.get_all().request.url
   end
 
   test "invokes the configured URL scrubber once while building the request context" do
@@ -153,7 +155,9 @@ defmodule MyTraceLight.PlugContextTest do
 
     assert_received :url_scrubber_called
     refute_received :url_scrubber_called
-    assert "http://www.example.com/secret-token/****" == MyTraceLight.Context.get_all().request.url
+
+    assert "http://www.example.com/secret-token/****" ==
+             MyTraceLight.Context.get_all().request.url
   end
 
   test "falls back to the default URL scrubber when a custom scrubber raises" do
@@ -176,7 +180,8 @@ defmodule MyTraceLight.PlugContextTest do
   test "falls back to the default URL scrubber when a custom scrubber throws" do
     conn = conn(:get, "/test?password=hunter2&hello=world")
 
-    log = capture_mytracelight_log(fn -> call(conn, url_scrubber: fn _conn -> throw(:boom) end) end)
+    log =
+      capture_mytracelight_log(fn -> call(conn, url_scrubber: fn _conn -> throw(:boom) end) end)
 
     assert "http://www.example.com/test?password=#{MyTraceLight.Scrubber.scrubbed_value()}&hello=world" ==
              MyTraceLight.Context.get_all().request.url
@@ -207,7 +212,9 @@ defmodule MyTraceLight.PlugContextTest do
         |> call(header_scrubber: fn _conn -> throw(:boom) end)
       end)
 
-    assert %{"content-type" => "application/json"} == MyTraceLight.Context.get_all().request.headers
+    assert %{"content-type" => "application/json"} ==
+             MyTraceLight.Context.get_all().request.headers
+
     assert log =~ ~r/domain=(\w+\.)*mytracelight \[error\]\s+:header_scrubber callback failed/
   end
 
@@ -232,7 +239,9 @@ defmodule MyTraceLight.PlugContextTest do
       end)
 
     assert %{"REMOTE_ADDR" => "10.0.0.1"} = MyTraceLight.Context.get_all().request.env
-    assert log =~ ~r/domain=(\w+\.)*mytracelight \[error\]\s+:remote_address_reader callback failed/
+
+    assert log =~
+             ~r/domain=(\w+\.)*mytracelight \[error\]\s+:remote_address_reader callback failed/
   end
 
   test "falls back to the default URL scrubber when a custom scrubber returns a non-binary" do

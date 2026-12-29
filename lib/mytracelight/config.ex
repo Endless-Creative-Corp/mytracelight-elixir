@@ -13,7 +13,6 @@ defmodule MyTraceLight.Config do
 
   The function receives an Oban job struct and should return a map of tags and their values to be added to MyTraceLight reported error.
   """
-  @typedoc since: "12.0.0"
   @type oban_tags_to_mytracelight_tags_function :: (map() -> map()) | {module(), atom()}
 
   integrations_schema = [
@@ -29,7 +28,6 @@ defmodule MyTraceLight.Config do
       if a check-in end event is reported after the specified `max_expected_check_in_time`,
       the SDK will not report it. This behavior helps manage resource usage effectively while still
       providing necessary tracking for your jobs.
-      *Available since 10.6.3*.
       """
     ],
     monitor_config_defaults: [
@@ -38,16 +36,15 @@ defmodule MyTraceLight.Config do
       doc: """
       Defaults to be used for the `monitor_config` when reporting cron jobs with one of the
       integrations. This supports all the keys defined in the [MyTraceLight
-      documentation](https://docs.mytracelight.my.id/develop/sdk/telemetry/check-ins/#monitor-upsert-support).
-      See also `MyTraceLight.CheckIn.new/1`. *Available since v10.8.0*.
+      documentation](https://app.mytracelight.my.id/docs).
+      See also `MyTraceLight.CheckIn.new/1`.
       """
     ],
     oban: [
       type: :keyword_list,
       doc: """
       Configuration for the [Oban](https://github.com/sorentwo/oban) integration. The Oban
-      integration requires at minumum Oban Pro v0.14 or Oban v.2.17.6. *Available
-      since v10.2.0*.
+      integration requires at minumum Oban Pro v0.14 or Oban v.2.17.6.
       """,
       keys: [
         capture_errors: [
@@ -56,7 +53,7 @@ defmodule MyTraceLight.Config do
           doc: """
           Whether to capture errors from Oban jobs. When enabled, the MyTraceLight SDK will capture
           errors that happen in Oban jobs, including when errors return `{:error, reason}`
-          tuples. *Available since 10.3.0*.
+          tuples.
           """
         ],
         oban_tags_to_mytracelight_tags: [
@@ -75,7 +72,7 @@ defmodule MyTraceLight.Config do
           ```
 
           This example transforms all Oban job tags into MyTraceLight tags prefixed
-          with `oban_tags.` and with a value of `true`. *Available since 12.0.0*.
+          with `oban_tags.` and with a value of `true`.
 
           If the function crashes, the failure is logged at the `:error` level and the event is
           still reported, carrying only the tags the integration adds itself (`oban_worker`,
@@ -100,7 +97,6 @@ defmodule MyTraceLight.Config do
           ```
 
           This example only reports errors on final retry attempts.
-          *Available since 12.0.0*.
 
           If the function crashes, the failure is logged at the `:error` level and the error is
           reported, as if the function had returned `true`. See the
@@ -109,7 +105,7 @@ defmodule MyTraceLight.Config do
         ],
         cron: [
           doc: """
-          Configuration options for configuring [*crons*](https://docs.mytracelight.my.id/product/crons/)
+          Configuration options for configuring [*crons*](https://app.mytracelight.my.id/docs)
           for Oban.
           """,
           type: :keyword_list,
@@ -119,7 +115,7 @@ defmodule MyTraceLight.Config do
               default: false,
               doc: """
               Whether to enable the Oban integration. When enabled, the MyTraceLight SDK will
-              capture check-ins for Oban jobs. *Available since v10.2.0*.
+              capture check-ins for Oban jobs.
               """
             ],
             monitor_slug_generator: [
@@ -128,7 +124,7 @@ defmodule MyTraceLight.Config do
               doc: """
               A `{module, function}` tuple that generates a monitor name based on the `Oban.Job` struct.
               The function is called with the `Oban.Job` as its arguments and must return a string.
-              This can be used to customize monitor slugs. *Available since v10.8.0*.
+              This can be used to customize monitor slugs.
 
               If the function crashes, the failure is logged at the `:error` level and the
               check-in is still sent, under the slug the integration derives from the worker
@@ -154,7 +150,7 @@ defmodule MyTraceLight.Config do
 
               This example only reports a failed check-in once all retries are exhausted. While
               retries remain the check-in is left open, so the retry that eventually succeeds
-              closes the same check-in. *Available since v13.5.0*.
+              closes the same check-in.
 
               If the function crashes, the failure is logged at the `:error` level and the failed
               check-in is reported, as if the function had returned `true`. See the
@@ -170,12 +166,11 @@ defmodule MyTraceLight.Config do
       type: :keyword_list,
       doc: """
       Configuration for the [Quantum](https://github.com/quantum-elixir/quantum-core) integration.
-      *Available since v10.2.0*.
       """,
       keys: [
         cron: [
           doc: """
-          Configuration options for configuring [*crons*](https://docs.mytracelight.my.id/product/crons/)
+          Configuration options for configuring [*crons*](https://app.mytracelight.my.id/docs)
           for Quantum.
           """,
           type: :keyword_list,
@@ -185,7 +180,7 @@ defmodule MyTraceLight.Config do
               default: false,
               doc: """
               Whether to enable the Quantum integration. When enabled, the MyTraceLight SDK will
-              capture check-ins for Quantum jobs. *Available since v10.2.0*.
+              capture check-ins for Quantum jobs.
               """
             ]
           ]
@@ -196,7 +191,6 @@ defmodule MyTraceLight.Config do
       type: :keyword_list,
       doc: """
       Configuration for the [Telemetry](https://hexdocs.pm/telemetry) integration.
-      *Available since v10.10.0*.
       """,
       keys: [
         report_handler_failures: [
@@ -253,7 +247,7 @@ defmodule MyTraceLight.Config do
       Crash reports are sent whether or not this option is enabled, so you do not need to
       turn it on to capture crashes. Both crashes and messages are gated by
       `:capture_level`. This mirrors the `:capture_log_messages` option of
-      `MyTraceLight.LoggerHandler`. *Available since v13.3.0*.
+      `MyTraceLight.LoggerHandler`.
       """
     ],
     capture_level: [
@@ -268,7 +262,7 @@ defmodule MyTraceLight.Config do
       `MyTraceLight.LoggerHandler`. When `:capture_log_messages` is `true`, this also gates
       which standalone `Logger` messages become captured events. This is independent of
       `:level`, which controls the level for structured logs sent to MyTraceLight's Logs
-      Protocol. *Available since v13.3.0*.
+      Protocol.
       """
     ],
     capture_metadata: [
@@ -279,7 +273,7 @@ defmodule MyTraceLight.Config do
       Logger metadata keys to include in captured MyTraceLight events from the auto-attached
       handler, added under `:extra` as `logger_metadata`. If set to `:all`, all metadata
       will be included. This is independent of `:metadata`, which controls metadata for
-      structured logs sent to MyTraceLight's Logs Protocol. *Available since v13.3.0*.
+      structured logs sent to MyTraceLight's Logs Protocol.
       """
     ],
     capture_excluded_domains: [
@@ -290,7 +284,7 @@ defmodule MyTraceLight.Config do
       Domains to exclude from **error events** captured by the auto-attached handler.
       Defaults to `[:cowboy]` to avoid double-reporting events already captured
       by `MyTraceLight.PlugCapture`. This is independent of `:excluded_domains`, which controls
-      structured logs sent to MyTraceLight's Logs Protocol. *Available since v13.3.0*.
+      structured logs sent to MyTraceLight's Logs Protocol.
       """
     ]
   ]
@@ -390,8 +384,6 @@ defmodule MyTraceLight.Config do
       has been handled. The trace is still propagated as sampled, so services called while
       handling the request still report their part of it. Dropped transactions are counted
       in client reports with the `event_processor` reason. Outgoing requests are not affected.
-
-      *Available since 14.0.0*.
       """
     ],
     included_environments: [
@@ -402,7 +394,7 @@ defmodule MyTraceLight.Config do
       **Deprecated**. The environments in which MyTraceLight can report events. If this is a list,
       then `:environment_name` needs to be in this list for events to be reported.
       If this is `:all`, then MyTraceLight will report events regardless of the value
-      of `:environment_name`. *This will be removed in v11.0.0*.
+      of `:environment_name`. *This will be removed in a future major version*.
       """
     ],
     release: [
@@ -437,8 +429,7 @@ defmodule MyTraceLight.Config do
       doc: """
       Send diagnostic client reports about discarded events, interval is set to send a report
       once every 30 seconds if any discarded events exist.
-      See [Client Reports](https://docs.mytracelight.my.id/develop/sdk/client-reports/) in MyTraceLight docs.
-      *Available since v10.8.0*.
+      See [Client Reports](https://app.mytracelight.my.id/docs) in MyTraceLight docs.
       """
     ],
     server_name: [
@@ -455,7 +446,7 @@ defmodule MyTraceLight.Config do
       The percentage of events to send to MyTraceLight. A value of `0.0` will deny sending any events,
       and a value of `1.0` will send 100% of events. Sampling is applied
       **after** the `:before_send` callback. See where [the MyTraceLight
-      documentation](https://docs.mytracelight.my.id/develop/sdk/sessions/#filter-order)
+      documentation](https://app.mytracelight.my.id/docs)
       suggests this. Must be between `0.0` and `1.0` (included).
       """
     ],
@@ -488,7 +479,7 @@ defmodule MyTraceLight.Config do
       The maximum length (in Unicode graphemes) of each inspected function argument reported in
       the `vars` of a stacktrace frame. Arguments are inspected and then truncated to this
       length. This guards against very large terms (such as big structs) blowing up the
-      size of an event. *Available since v13.2.0*.
+      size of an event.
       """
     ],
     report_deps: [
@@ -536,7 +527,7 @@ defmodule MyTraceLight.Config do
       Any time the SDK is about to report an event, it will check if it has already reported
       within the past 30 seconds. If it has, then it will not report the event again, and will
       log a message instead. Events are deduplicated by comparing their message, exception,
-      stacktrace, and fingerprint. *Available since v10.0.0*.
+      stacktrace, and fingerprint.
       """
     ],
     test_mode: [
@@ -548,7 +539,6 @@ defmodule MyTraceLight.Config do
       When `test_mode: true` is set, the SDK automatically activates per-test
       configuration isolation and ensures the test registry is started at
       application boot. See `MyTraceLight.Test` for the full testing guide.
-      *Available since v10.8.0*.
       """
     ],
     integrations: [
@@ -565,7 +555,6 @@ defmodule MyTraceLight.Config do
       default: [],
       doc: """
       Configuration for metrics the SDK collects on its own.
-      *Available since 14.0.0*.
       """,
       keys: [
         runtime: [
@@ -573,7 +562,6 @@ defmodule MyTraceLight.Config do
           default: [],
           doc: """
           Configuration for BEAM runtime metrics.
-          *Available since 14.0.0*.
           """,
           keys: [
             enabled: [
@@ -581,7 +569,6 @@ defmodule MyTraceLight.Config do
               default: false,
               doc: """
               Whether to report BEAM runtime metrics.
-              *Available since 14.0.0*.
               """
             ],
             version_attributes: [
@@ -595,7 +582,6 @@ defmodule MyTraceLight.Config do
               `process.runtime.engine.version` (the OTP release, such as `"27"`). Off by
               default: the versions change only on upgrade, and attaching them to every
               point starts a fresh series for each metric on every rolling deploy.
-              *Available since 14.0.0*.
               """
             ]
           ]
@@ -622,7 +608,6 @@ defmodule MyTraceLight.Config do
 
       Crashes are reported as captured MyTraceLight events whenever the handler is attached,
       independently of both opt-ins. The keys are documented under **Logs Options** below.
-      *Available since 12.0.0*.
       """
     ],
     org_id: [
@@ -633,19 +618,19 @@ defmodule MyTraceLight.Config do
       An explicit organization ID for trace continuation validation. If not set, the SDK
       will extract it from the DSN host (e.g., `o1234` from `o1234.ingest.mytracelight.my.id` gives `"1234"`).
       This is useful for self-hosted MyTraceLight or Relay setups where the org ID cannot be extracted
-      from the DSN. *Available since 12.1.0*.
+      from the DSN.
       """
     ],
     strict_trace_continuation: [
       type: :boolean,
       default: false,
       doc: """
-      When `true`, both the SDK's org ID and the incoming baggage `sentry-org_id` must be present
+      When `true`, both the SDK's org ID and the incoming baggage `mytracelight-org_id` must be present
       and match for a trace to be continued. Traces with a missing org ID on either side are rejected
       and a new trace is started. When `false` (the default), only a mismatch between two present
       org IDs will cause a new trace to be started. See the
-      [SDK spec](https://docs.mytracelight.my.id/develop/sdk/foundations/trace-propagation/#strict-trace-continuation)
-      for the full decision matrix. *Available since 12.1.0*.
+      [SDK spec](https://app.mytracelight.my.id/docs)
+      for the full decision matrix.
       """
     ],
     telemetry_processor_categories: [
@@ -665,8 +650,6 @@ defmodule MyTraceLight.Config do
         * `:transaction` - Performance transactions (medium priority, batch_size=1)
         * `:log` - Log events (accepted for backward compatibility, logs always use
           the TelemetryProcessor regardless of this setting)
-
-      *Available since 12.0.0*.
       """
     ],
     client_report_sender: [
@@ -680,8 +663,6 @@ defmodule MyTraceLight.Config do
       `test_mode: true` is enabled, `MyTraceLight.Test` starts one sender per test and
       points this at it, so outcomes are attributed to the test that produced
       them and never outlive it.
-
-      *Available since 14.0.0*.
       """
     ],
     namespace: [
@@ -707,8 +688,6 @@ defmodule MyTraceLight.Config do
       type_doc: "`t:keyword/0`",
       doc: """
       Configuration for how the SDK scrubs sensitive data out of captured events.
-
-      *Available since v13.2.0*.
       """,
       keys: [
         param_keys: [
@@ -730,8 +709,6 @@ defmodule MyTraceLight.Config do
           This does not affect header scrubbing, which uses its own list — see
           `MyTraceLight.Scrubber.default_header_keys/0` and the `:header_scrubber`
           option of `MyTraceLight.PlugContext`.
-
-          *Available since 14.0.0*.
           """
         ],
         conn_private_allow_list: [
@@ -749,8 +726,6 @@ defmodule MyTraceLight.Config do
           metadata — see `MyTraceLight.Scrubber.default_private_allow_list/0` — which is
           high-signal for triaging which controller/action failed. Set this option to
           extend or replace that list.
-
-          *Available since v13.2.0*.
           """
         ]
       ]
@@ -773,8 +748,7 @@ defmodule MyTraceLight.Config do
       doc: """
       A module that implements the `MyTraceLight.HTTPClient`
       behaviour. The default client uses
-      [Finch](https://github.com/sneako/finch) as the HTTP client;
-      this *changed from Hackney to Finch in v12.0.0*.
+      [Finch](https://github.com/sneako/finch) as the HTTP client.
       """
     ],
     send_max_attempts: [
@@ -844,7 +818,6 @@ defmodule MyTraceLight.Config do
       Overrides for the maximum number of items each telemetry buffer can hold.
       When a buffer reaches capacity, oldest items are dropped to make room.
       Default: error=100, check_in=100, transaction=1000, log=1000, metric=1000.
-      *Available since v12.0.0*.
       """
     ],
     telemetry_scheduler_weights: [
@@ -855,7 +828,6 @@ defmodule MyTraceLight.Config do
       Overrides for the weighted round-robin scheduler priority weights.
       Higher weights mean more sending slots for that priority level.
       Default: critical=5, high=4, medium=3, low=2.
-      *Available since v12.0.0*.
       """
     ],
     transport_capacity: [
@@ -866,7 +838,6 @@ defmodule MyTraceLight.Config do
       each log event counts as one item toward capacity. When the queue is full,
       the scheduler stops dequeuing from buffers until space becomes available.
       The transport queue processes one envelope at a time.
-      *Available since v12.0.0*.
       """
     ]
   ]
@@ -921,7 +892,7 @@ defmodule MyTraceLight.Config do
       doc: """
       The path to the source code map file. See
       [`mix mytracelight.package_source_code`](`Mix.Tasks.Mytracelight.PackageSourceCode`).
-      Defaults to a private path inside MyTraceLight's `priv` directory. *Available since v10.2.0*.
+      Defaults to a private path inside MyTraceLight's `priv` directory.
       """
     ],
     context_lines: [
@@ -942,8 +913,6 @@ defmodule MyTraceLight.Config do
       umbrella project) for them to show as "in-app" in stacktraces in MyTraceLight. We recommend using
       this option over `:in_app_module_allow_list`, unless you need more control over the exact
       modules to consider as "in-app".
-
-      *Available since v10.9.0*.
       """
     ],
     in_app_module_allow_list: [
@@ -976,8 +945,6 @@ defmodule MyTraceLight.Config do
       the failure is logged at the `:error` level and the event is not reported. See the
       [*Event Callbacks*](#module-event-callbacks) and [*Crashing
       Callbacks*](#module-crashing-callbacks) sections below for more information.
-
-      `:before_send` is available *since v10.0.0*. Before, it was called `:before_send_event`.
       """
     ],
     before_send_event: [
@@ -985,7 +952,7 @@ defmodule MyTraceLight.Config do
       type_doc: "`t:before_send_event_callback/0`",
       deprecated: "Use :before_send instead.",
       doc: """
-      Exactly the same as `:before_send`, but has been **deprecated since v10.0.0**.
+      Exactly the same as `:before_send`, but is **deprecated**.
       """
     ],
     after_send_event: [
@@ -1012,7 +979,6 @@ defmodule MyTraceLight.Config do
       If the callback crashes, the failure is logged at the `:error` level and the log event is
       not reported. See the [*Crashing Callbacks*](#module-crashing-callbacks) section below for
       more information.
-      *Available since v12.0.0*.
       """
     ],
     before_send_metric: [
@@ -1026,7 +992,6 @@ defmodule MyTraceLight.Config do
       If the callback crashes, the failure is logged at the `:error` level and the metric is not
       reported. See the [*Crashing Callbacks*](#module-crashing-callbacks) section below for more
       information.
-      *Available since v13.0.0*.
       """
     ]
   ]
@@ -1128,8 +1093,7 @@ defmodule MyTraceLight.Config do
   @spec dsn() :: nil | MyTraceLight.DSN.t()
   def dsn, do: get(:dsn)
 
-  # TODO: remove me on v11.0.0, :included_environments has been deprecated
-  # in v10.0.0.
+  # TODO: remove in the next major version, :included_environments is deprecated.
   @spec included_environments() :: :all | [String.t()]
   def included_environments, do: fetch!(:included_environments)
 
@@ -1202,7 +1166,8 @@ defmodule MyTraceLight.Config do
   @spec hackney_opts() :: keyword()
   def hackney_opts, do: fetch!(:hackney_opts)
 
-  @spec before_send() :: (MyTraceLight.Event.t() -> MyTraceLight.Event.t()) | {module(), atom()} | nil
+  @spec before_send() ::
+          (MyTraceLight.Event.t() -> MyTraceLight.Event.t()) | {module(), atom()} | nil
   def before_send, do: compose_send_callback(:before_send)
 
   @spec after_send_event() ::
@@ -1245,7 +1210,8 @@ defmodule MyTraceLight.Config do
        not is_nil(fetch!(:traces_sample_rate))) or not is_nil(get(:traces_sampler))
   end
 
-  @doc deprecated: "Use MyTraceLight.Test instead. This option will be removed in v13.0.0."
+  @doc deprecated:
+         "Use MyTraceLight.Test instead. This option will be removed in a future major version."
   @spec test_mode?() :: boolean()
   def test_mode?, do: fetch!(:test_mode)
 
@@ -1260,7 +1226,9 @@ defmodule MyTraceLight.Config do
   @spec telemetry_buffer_capacities() :: %{MyTraceLight.Telemetry.Category.t() => pos_integer()}
   def telemetry_buffer_capacities, do: fetch!(:telemetry_buffer_capacities)
 
-  @spec telemetry_scheduler_weights() :: %{MyTraceLight.Telemetry.Category.priority() => pos_integer()}
+  @spec telemetry_scheduler_weights() :: %{
+          MyTraceLight.Telemetry.Category.priority() => pos_integer()
+        }
   def telemetry_scheduler_weights, do: fetch!(:telemetry_scheduler_weights)
 
   @spec transport_capacity() :: pos_integer()
@@ -1297,11 +1265,15 @@ defmodule MyTraceLight.Config do
     do: category in telemetry_processor_categories()
 
   @spec before_send_log() ::
-          (MyTraceLight.LogEvent.t() -> MyTraceLight.LogEvent.t() | nil | false) | {module(), atom()} | nil
+          (MyTraceLight.LogEvent.t() -> MyTraceLight.LogEvent.t() | nil | false)
+          | {module(), atom()}
+          | nil
   def before_send_log, do: compose_send_callback(:before_send_log)
 
   @spec before_send_metric() ::
-          (MyTraceLight.Metric.t() -> MyTraceLight.Metric.t() | nil | false) | {module(), atom()} | nil
+          (MyTraceLight.Metric.t() -> MyTraceLight.Metric.t() | nil | false)
+          | {module(), atom()}
+          | nil
   def before_send_metric, do: compose_send_callback(:before_send_metric)
 
   # Composes the user-provided callback (under `key`) with an internal callback
@@ -1380,8 +1352,7 @@ defmodule MyTraceLight.Config do
     opts
   end
 
-  # TODO: remove me on v11.0.0, :included_environments has been deprecated
-  # in v10.0.0.
+  # TODO: remove in the next major version, :included_environments is deprecated.
   defp normalize_included_environments(config) do
     Keyword.update(config, :included_environments, :all, fn
       :all -> :all
@@ -1389,8 +1360,7 @@ defmodule MyTraceLight.Config do
     end)
   end
 
-  # TODO: remove me on v11.0.0, :included_environments has been deprecated
-  # in v10.0.0.
+  # TODO: remove in the next major version, :included_environments is deprecated.
   defp handle_deprecated_before_send(opts) do
     {before_send_event, opts} = Keyword.pop(opts, :before_send_event)
 

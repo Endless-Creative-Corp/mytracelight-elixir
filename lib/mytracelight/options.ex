@@ -20,14 +20,14 @@ defmodule MyTraceLight.Options do
       type_doc: "`t:module/0`",
       doc: """
       Same as the global `:client` configuration, but
-      applied only to this call. See the module documentation. *Available since v10.0.0*.
+      applied only to this call. See the module documentation.
       """
     ],
     sample_rate: [
       type: :float,
       doc: """
       Same as the global `:sample_rate` configuration, but applied only to
-      this call. See the module documentation. *Available since v10.0.0*.
+      this call. See the module documentation.
       """
     ],
     before_send: [
@@ -35,7 +35,7 @@ defmodule MyTraceLight.Options do
       type_doc: "`t:before_send_event_callback/0`",
       doc: """
       Same as the global `:before_send` configuration, but
-      applied only to this call. See the module documentation. *Available since v10.0.0*.
+      applied only to this call. See the module documentation.
       """
     ],
     after_send_event: [
@@ -43,7 +43,7 @@ defmodule MyTraceLight.Options do
       type_doc: "`t:after_send_event_callback/0`",
       doc: """
       Same as the global `:after_send_event` configuration, but
-      applied only to this call. See the module documentation. *Available since v10.0.0*.
+      applied only to this call. See the module documentation.
       """
     ],
 
@@ -169,7 +169,7 @@ defmodule MyTraceLight.Options do
       doc: """
       The parameters to use for message interpolation. This is only used if the
       `:message` option is present. This is not present by default. See
-      `MyTraceLight.capture_message/2`. *Available since v10.1.0*.
+      `MyTraceLight.capture_message/2`.
       """
     ],
     integration_meta: [

@@ -22,7 +22,9 @@ defmodule MyTraceLight.ConfigObanTagsToMyTraceLightTagsTest do
     test "accepts MFA tuple with exported function" do
       assert :ok =
                put_test_config(
-                 integrations: [oban: [oban_tags_to_mytracelight_tags: {TestTagsTransform, :transform}]]
+                 integrations: [
+                   oban: [oban_tags_to_mytracelight_tags: {TestTagsTransform, :transform}]
+                 ]
                )
 
       assert MyTraceLight.Config.integrations()[:oban][:oban_tags_to_mytracelight_tags] ==
@@ -32,7 +34,9 @@ defmodule MyTraceLight.ConfigObanTagsToMyTraceLightTagsTest do
     test "rejects MFA tuple with non-exported function" do
       assert_raise ArgumentError, ~r/function.*is not exported/, fn ->
         put_test_config(
-          integrations: [oban: [oban_tags_to_mytracelight_tags: {TestTagsTransform, :non_existent}]]
+          integrations: [
+            oban: [oban_tags_to_mytracelight_tags: {TestTagsTransform, :non_existent}]
+          ]
         )
       end
     end
@@ -102,7 +106,9 @@ defmodule MyTraceLight.ConfigObanTagsToMyTraceLightTagsTest do
                  integrations: [oban: [cron: [should_report_error_check_in_callback: nil]]]
                )
 
-      assert MyTraceLight.Config.integrations()[:oban][:cron][:should_report_error_check_in_callback] ==
+      assert MyTraceLight.Config.integrations()[:oban][:cron][
+               :should_report_error_check_in_callback
+             ] ==
                nil
     end
 
@@ -114,7 +120,9 @@ defmodule MyTraceLight.ConfigObanTagsToMyTraceLightTagsTest do
                  integrations: [oban: [cron: [should_report_error_check_in_callback: fun]]]
                )
 
-      assert MyTraceLight.Config.integrations()[:oban][:cron][:should_report_error_check_in_callback] ==
+      assert MyTraceLight.Config.integrations()[:oban][:cron][
+               :should_report_error_check_in_callback
+             ] ==
                fun
     end
 

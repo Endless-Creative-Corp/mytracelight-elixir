@@ -53,7 +53,7 @@ defmodule MyTraceLight.Opentelemetry.AsyncTracesTest do
 
       assert async_trace["trace_id"] == root_trace["trace_id"]
       assert async_trace["parent_span_id"] == root_trace["span_id"]
-      assert async_trace["data"]["sentry.parent_span_already_sent"] == true
+      assert async_trace["data"]["mytracelight.parent_span_already_sent"] == true
 
       assert [child_span] = async_tx["spans"]
       assert child_span["op"] == "async_child"
@@ -104,7 +104,7 @@ defmodule MyTraceLight.Opentelemetry.AsyncTracesTest do
 
       assert late_trace["trace_id"] == root_tx["contexts"]["trace"]["trace_id"]
       assert late_trace["parent_span_id"] == level_2_span["span_id"]
-      assert late_trace["data"]["sentry.parent_span_already_sent"] == true
+      assert late_trace["data"]["mytracelight.parent_span_already_sent"] == true
     end
   end
 
@@ -319,7 +319,7 @@ defmodule MyTraceLight.Opentelemetry.AsyncTracesTest do
 
       assert grandchild_trace["trace_id"] == root_tx["contexts"]["trace"]["trace_id"]
       assert grandchild_trace["parent_span_id"] == parent_span["span_id"]
-      assert grandchild_trace["data"]["sentry.parent_span_already_sent"] == true
+      assert grandchild_trace["data"]["mytracelight.parent_span_already_sent"] == true
     end
   end
 

@@ -11,7 +11,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() and
     ## Why This Is Needed
 
     When a browser requests a page with a LiveView, the HTTP request comes with distributed
-    tracing headers (`sentry-trace` and `baggage`). OpenTelemetry propagators extract
+    tracing headers (`mytracelight-trace` and `baggage`). OpenTelemetry propagators extract
     these headers and attach the trace context to the request process.
 
     However, Phoenix LiveView creates fresh BEAM processes for each lifecycle callback
@@ -79,11 +79,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() and
     The context is small (just trace ID and span ID) and will naturally expire with the
     session. It's kept in the session so that WebSocket LiveView connections can
     restore the trace context.
-
-    *Available since v10.8.0.*
     """
-
-    @moduledoc since: "10.8.0"
 
     @behaviour Plug
 
@@ -100,9 +96,8 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() and
     # else in the request (authorization, cookie, proxy headers, ...) must never
     # be persisted in the session by the header fallback below.
     #
-    # `sentry-trace` and `baggage` are MyTraceLight's own propagation headers:
-    # https://docs.mytracelight.my.id/develop/sdk/foundations/trace-propagation/
-    @trace_header_keys ~w(sentry-trace baggage)
+    # `mytracelight-trace` and `baggage` are MyTraceLight's own propagation headers.
+    @trace_header_keys ~w(mytracelight-trace baggage)
 
     @impl Plug
     def init(opts), do: opts
@@ -188,7 +183,7 @@ if MyTraceLight.OpenTelemetry.VersionChecker.tracing_compatible?() and
         |> Map.take(@trace_header_keys)
 
       # Check if we have trace headers
-      if Map.has_key?(headers_carrier, "sentry-trace") do
+      if Map.has_key?(headers_carrier, "mytracelight-trace") do
         # Return the headers directly as the carrier - this will be extracted
         # in the LiveView process by the Propagator
         headers_carrier
